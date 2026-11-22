@@ -105,7 +105,28 @@ for step in steps:
                 </details>
             </div>
             {% endif %}
-            {% if exercise.guidance.ai_steps %}
+{% if exercise.guidance.bank_hints %}
+    <div class="guidance">
+        <h3>단계별 복습 도움</h3>
+        {% for hint in exercise.guidance.bank_hints %}
+            <details>
+                <summary>{{ forloop.counter }}단계 힌트</summary>
+                <p>{{ hint }}</p>
+            </details>
+        {% endfor %}
+
+        {% if exercise.guidance.prerequisites %}
+            <p><strong>다시 볼 기초:</strong>
+                {{ exercise.guidance.prerequisites|join:", " }}
+            </p>
+        {% endif %}
+        {% if exercise.guidance.next_use %}
+            <p><strong>다음에 어디에 쓰이나요?</strong>
+                {{ exercise.guidance.next_use }}
+            </p>
+        {% endif %}
+    </div>
+{% elif exercise.guidance.ai_steps %}
                 <details class="guidance">
                     <summary>생성된 문제의 풀이 도움</summary>
                     <p>{{ exercise.guidance.ai_hint }}</p>
