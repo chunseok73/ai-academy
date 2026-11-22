@@ -1,0 +1,18 @@
+{
+  "id": "1.2.1-basic-01",
+  "topic_code": "1.2.1",
+  "title": "주문 번호의 앞부분 떼어내기",
+  "description": "주문 번호 order_code의 처음 네 글자와 마지막 세 글자를 각각 한 줄씩 출력하세요.",
+  "starter_code": "order_code = 'ORDR-257'\n\n# 앞의 네 글자와 뒤의 세 글자를 출력하세요.\n",
+  "expected_output": "ORDR\n257",
+  "hints": [
+    "문자열에서 일부를 꺼낼 때 대괄호와 콜론을 사용합니다.",
+    "처음 네 글자는 order_code[:4]입니다.",
+    "마지막 세 글자는 order_code[-3:]입니다."
+  ],
+  "prerequisites": [
+    "문자열",
+    "인덱스는 0부터 시작"
+  ],
+  "next_use": "파일 이름의 확장자나 규칙이 있는 식별자의 일부를 분리할 때 사용합니다."
+}

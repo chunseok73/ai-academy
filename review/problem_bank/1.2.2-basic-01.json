@@ -1,0 +1,18 @@
+{
+  "id": "1.2.2-basic-01",
+  "topic_code": "1.2.2",
+  "title": "이름의 공백을 정리해 안내문 만들기",
+  "description": "name의 양쪽 공백을 제거한 뒤 f-string으로 '민수님, 환영합니다!'를 출력하세요.",
+  "starter_code": "name = '  민수  '\n\n# 양쪽 공백을 제거하고 안내문을 출력하세요.\n",
+  "expected_output": "민수님, 환영합니다!",
+  "hints": [
+    "strip()은 문자열 양쪽의 공백을 제거합니다.",
+    "clean_name = name.strip()으로 정리한 이름을 저장하세요.",
+    "print(f'{clean_name}님, 환영합니다!')처럼 출력하세요."
+  ],
+  "prerequisites": [
+    "문자열",
+    "변수와 출력"
+  ],
+  "next_use": "사용자가 입력한 이름을 정리해 화면의 환영 문구나 알림 메시지에 표시할 때 사용합니다."
+}
