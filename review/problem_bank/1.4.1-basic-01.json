@@ -1,0 +1,18 @@
+{
+  "id": "1.4.1-basic-01",
+  "topic_code": "1.4.1",
+  "title": "함수로 물건값 계산하기",
+  "description": "가격(price)과 수량(quantity)을 매개변수로 받아 총액을 반환하는 calculate_total 함수를 완성하세요. 가격 1200원짜리 물건 3개의 총액을 출력하세요.",
+  "starter_code": "def calculate_total(price, quantity):\n    # 가격과 수량을 곱한 값을 반환하세요.\n    pass\n\nprint(calculate_total(1200, 3))\n",
+  "expected_output": "3600",
+  "hints": [
+    "함수의 괄호 안에 있는 price와 quantity가 매개변수입니다.",
+    "함수 밖으로 계산 결과를 전달하려면 return을 사용합니다.",
+    "pass를 지우고 return price * quantity를 적어보세요."
+  ],
+  "prerequisites": [
+    "변수와 곱셈 연산자",
+    "def로 함수 정의하기"
+  ],
+  "next_use": "장바구니의 상품별 금액이나 할인 전 총액을 계산하는 함수에 활용할 수 있습니다."
+}
