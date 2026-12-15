@@ -8,6 +8,11 @@ def local_model():
     return os.environ.get("OLLAMA_MODEL", "").strip() or "gemma3:4b"
 
 
+def hint_model():
+    # 학습 힌트 전용 모델. 설정이 없으면 응용문제와 같은 모델을 씁니다.
+    return os.environ.get("OLLAMA_HINT_MODEL", "").strip() or local_model()
+
+
 def cost_practice(focus):
     extended = any(word in focus for word in ("조금 응용", "세 금액", "세 번", "난이도 높"))
     parameters = ["first", "second", "third"] if extended else ["first", "second"]
