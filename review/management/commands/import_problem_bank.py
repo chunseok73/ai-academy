@@ -11,6 +11,51 @@ REVIEW_DIR = Path(__file__).resolve().parents[2]
 BANK_DIR = REVIEW_DIR / "problem_bank"
 INDEX_FILE = REVIEW_DIR / "curriculum_index.json"
 
+KINDS = ("code", "choice", "short", "order")
+TYPE_KEYS = ("kind", "language", "setup_sql", "choices", "answer",
+             "answers", "items", "explanation")
+
+def check_problem(name, problem):
+    """유형별 필수 항목을 검사하고 유형 이름을 돌려준다. kind가 없으면 code."""
+    kind = problem.get("kind", "code")
+    if kind not in KINDS:
+        raise CommandError(f"{name}: 알 수 없는 유형 '{kind}' (code/choice/short/order)")
+
+    required = ["id", "topic_code", "title", "description"]
+    if kind == "code":
+        required += ["starter_code", "expected_output", "hints"]
+    else:
+        required += ["explanation"]
+        required += {"choice": ["choices", "answer"],
+                     "short": ["answers"],
+                     "order": ["items"]}[kind]
+    missing = [key for key in required if key not in problem]
+    if missing:
+        raise CommandError(f"{name}: 빠진 항목 {missing}")
+
+    if kind == "code":
+        language = problem.get("language", "python")
+        if language not in ("python", "sql"):
+            raise CommandError(f"{name}: language는 python 또는 sql")
+        if "setup_sql" in problem and language != "sql":
+            raise CommandError(f"{name}: setup_sql은 language가 sql일 때만 씁니다")
+    elif kind == "choice":
+        choices = problem["choices"]
+        if not isinstance(choices, list) or len(choices) < 2:
+            raise CommandError(f"{name}: choices는 보기 2개 이상인 목록")
+        answer = problem["answer"]
+        if type(answer) is not int or not 1 <= answer <= len(choices):
+            raise CommandError(f"{name}: answer는 1~{len(choices)} 사이 번호")
+    elif kind == "short":
+        answers = problem["answers"]
+        if (not isinstance(answers, list) or not answers
+                or not all(isinstance(a, str) and a.strip() for a in answers)):
+            raise CommandError(f"{name}: answers는 빈 답 없는 허용 답 목록")
+    elif kind == "order":
+        items = problem["items"]
+        if not isinstance(items, list) or len(items) < 2 or len(set(items)) != len(items):
+            raise CommandError(f"{name}: items는 서로 다른 항목 2개 이상인 목록")
+    return kind
 
 class Command(BaseCommand):
     help = "문제 파일을 검사하고 가져올 목록을 미리 보여줍니다."
@@ -48,11 +93,7 @@ class Command(BaseCommand):
             except json.JSONDecodeError as error:
                 raise CommandError(f"{path.name}: JSON 형식 오류: {error}") from error
 
-            required = ("id", "topic_code", "title", "description",
-                        "starter_code", "expected_output", "hints")
-            missing = [name for name in required if name not in problem]
-            if missing:
-                raise CommandError(f"{path.name}: 빠진 항목 {missing}")
+            kind = check_problem(path.name, problem)            
 
             if problem["topic_code"] not in topic_codes:
                 raise CommandError(f"{path.name}: 목차에 없는 소분류 코드")
@@ -62,7 +103,7 @@ class Command(BaseCommand):
             problems.append(problem)            
 
             self.stdout.write(
-                f'{problem["topic_code"]} | {problem["id"]} | {problem["title"]}'
+                f'{problem["topic_code"]} | {kind} | {problem["id"]} | {problem["title"]}'
             )
 
         self.stdout.write(self.style.SUCCESS(f"검사 완료: {len(files)}개"))
@@ -136,17 +177,28 @@ class Command(BaseCommand):
                         "내용을 확인한 뒤 등록하세요."
                     )
 
+                kind = problem.get("kind", "code")
+                type_info = {"kind": kind}
+                for key in TYPE_KEYS[1:]:
+                    if key in problem:
+                        type_info[key] = problem[key]
+
+                old_guidance = dict(existing.guidance or {}) if existing else {}
+                for key in TYPE_KEYS:
+                    old_guidance.pop(key, None)
+
                 values = {
                     "title": problem["title"],
                     "description": problem["description"],
-                    "starter_code": problem["starter_code"],
-                    "expected_output": problem["expected_output"],
+                    "starter_code": problem.get("starter_code", ""),
+                    "expected_output": problem.get("expected_output", ""),
                     "guidance": {
-                        **((existing.guidance or {}) if existing else {}),
+                        **old_guidance,
                         "source_id": source_id,
-                        "bank_hints": problem["hints"],
+                        "bank_hints": problem.get("hints", []),
                         "prerequisites": problem.get("prerequisites", []),
                         "next_use": problem.get("next_use", ""),
+                        **type_info,
                     },
                 }
                 if existing:
