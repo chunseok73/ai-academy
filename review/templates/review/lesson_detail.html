@@ -46,6 +46,15 @@
         .blank-feedback[data-state="correct"] { color: #135b38; background: #e9f7ef; }
         .blank-feedback[data-state="incorrect"] { color: #8e2925; background: #fff1ef; }
         summary { cursor: pointer; color: #264781; }
+        .quiz-choices { border: 0; padding: 0; margin: 0 0 16px; }
+        .quiz-option { display: block; padding: 10px 14px; margin: 8px 0; border: 1px solid #dce3ee; border-radius: 8px; cursor: pointer; }
+        .quiz-option:has(input:checked) { border-color: #4878cd; background: #f3f6fb; }
+        .quiz-short { display: block; width: 100%; max-width: 480px; margin: 8px 0 16px; padding: 10px 12px; border: 1px solid #c8d3e4; border-radius: 8px; font: 16px Consolas, monospace; }
+        .quiz-order { padding-left: 24px; margin: 0 0 16px; }
+        .quiz-order li { padding: 8px 12px; margin: 6px 0; border: 1px solid #dce3ee; border-radius: 8px; background: #fff; }
+        .quiz-order li span { display: inline-block; min-width: 60%; }
+        .quiz-order button { padding: 4px 10px; }
+        .quiz-explanation, .quiz form { margin-top: 16px; }
     </style>
 </head>
 <body>
@@ -58,12 +67,14 @@
     {% endif %}    
     {% for exercise in exercises %}
     <article>
+        {% with kind=exercise.guidance.kind|default:"code" %}
         <h2>{{ exercise.title }}</h2>
         {% if exercise.guidance.practice_for %}
             <p>추가 연습 · <a href="{% url 'review:lesson_detail' lesson.id %}">수업으로 돌아가기</a></p>
         {% endif %}
         {% if exercise.is_completed %}<p>복습 완료</p>{% endif %}
         <div class="problem">{{ exercise.description|linebreaks }}</div>
+        {% if kind == "code" %}
         <h3>직접 작성해보세요</h3>
         <form id="practice-form-{{ exercise.id }}" method="post" action="{% url 'review:save_code' exercise.id %}">
             {% csrf_token %}
@@ -166,6 +177,9 @@ for step in steps:
             <p>현재 코드도 함께 저장돼요.</p>
         {% endif %}        
         </section>
+        {% else %}
+            {% include "review/quiz_exercise.html" %}
+        {% endif %}
         {% if exercise.practice_variants %}
             <details>
                 <summary>비슷한 문제 더 풀기</summary>
@@ -194,6 +208,7 @@ for step in steps:
                 </ul>
             </details>
         {% endif %}
+        {% if kind == "code" %}
         <details>
             <summary>AI에게 응용문제 요청</summary>
             <form method="post" action="{% url 'review:request_practice' exercise.id %}"
@@ -207,6 +222,8 @@ for step in steps:
                 <p role="status"></p>
             </form>
         </details>
+        {% endif %}
+        {% endwith %}
     </article>
     {% empty %}<p>등록된 문제가 없습니다.</p>{% endfor %}
 
@@ -327,6 +344,72 @@ for step in steps:
         });
     });
 
+    // choice·short·order 문제는 브라우저에서 채점합니다.
+    const tidy = (text) => text.trim().replace(/\s+/g, " ").toLowerCase();
+    document.querySelectorAll(".quiz").forEach((quiz) => {
+        const kind = quiz.dataset.kind;
+        const feedback = quiz.querySelector(".quiz-feedback");
+        const explanation = quiz.querySelector(".quiz-explanation");
+        const list = quiz.querySelector(".quiz-order");
+        let wrongTries = 0;
+        if (list) {
+            const items = [...list.children];
+            const inOrder = () => items.every((item, i) => item.dataset.answer === String(i + 1));
+            do {
+                for (let i = items.length - 1; i > 0; i -= 1) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [items[i], items[j]] = [items[j], items[i]];
+                }
+            } while (inOrder());
+            list.append(...items);
+            list.addEventListener("click", (event) => {
+                const button = event.target.closest("button");
+                if (!button) return;
+                const item = button.closest("li");
+                if (button.classList.contains("move-up") && item.previousElementSibling) {
+                    item.previousElementSibling.before(item);
+                } else if (button.classList.contains("move-down") && item.nextElementSibling) {
+                    item.nextElementSibling.after(item);
+                }
+                button.focus();
+                feedback.textContent = "";
+            });
+        }
+        const check = () => {
+            let state;
+            if (kind === "choice") {
+                const picked = quiz.querySelector("input[type=radio]:checked");
+                const answer = quiz.querySelector(".quiz-choices").dataset.answer;
+                state = !picked ? "incomplete" : picked.value === answer ? "correct" : "incorrect";
+            } else if (kind === "short") {
+                const value = tidy(quiz.querySelector(".quiz-short").value);
+                const answers = JSON.parse(quiz.querySelector("script[type='application/json']").textContent);
+                state = !value ? "incomplete" : answers.some((answer) => tidy(answer) === value) ? "correct" : "incorrect";
+            } else {
+                const order = [...list.children].map((item) => item.dataset.answer);
+                state = order.every((answer, i) => answer === String(i + 1)) ? "correct" : "incorrect";
+            }
+            if (state === "incorrect") wrongTries += 1;
+            feedback.dataset.state = state;
+            feedback.textContent = {
+                correct: "정답이에요. 해설도 확인해보세요.",
+                incorrect: wrongTries >= 2 ? "아직 아니에요. 해설을 열어 확인해보세요." : "아직 아니에요. 다시 생각해보세요.",
+                incomplete: "먼저 답을 고르거나 입력해주세요.",
+            }[state];
+            if (state === "correct" || wrongTries >= 2) explanation.hidden = false;
+        };
+        quiz.querySelector(".quiz-check").addEventListener("click", check);
+        quiz.querySelector(".quiz-short")?.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && !event.isComposing) {
+                event.preventDefault();
+                check();
+            }
+        });
+        quiz.querySelectorAll("input").forEach((input) => {
+            input.addEventListener("input", () => { feedback.textContent = ""; });
+        });
+    });
+
     function invalidateHint(article) {
         article.hintVersion = (article.hintVersion || 0) + 1;
         if (article.hintController) article.hintController.abort();
@@ -334,7 +417,9 @@ for step in steps:
     }
 
     document.querySelectorAll("article").forEach((article) => {
-        article.querySelector("textarea").addEventListener("input", () => {
+        const editor = article.querySelector("textarea");
+        if (!editor) return;
+        editor.addEventListener("input", () => {
             article.lastRun = null;
             invalidateHint(article);
             article.querySelector(".output-check").textContent = "코드가 바뀌었어요. 다시 실행해주세요.";
