@@ -1,4 +1,5 @@
 import json
+import sqlite3
 from datetime import date
 
 from django.db import transaction
@@ -39,6 +40,18 @@ def check_problem(name, problem):
             raise CommandError(f"{name}: language는 python 또는 sql")
         if "setup_sql" in problem and language != "sql":
             raise CommandError(f"{name}: setup_sql은 language가 sql일 때만 씁니다")
+        if language == "sql" and "setup_sql" in problem:
+            setup_sql = problem["setup_sql"]
+            if not isinstance(setup_sql, str) or not setup_sql.strip():
+                raise CommandError(f"{name}: setup_sql은 비어 있지 않은 문자열")
+            # 브라우저와 같은 SQLite로 준비 SQL이 실행되는지 미리 확인합니다.
+            connection = sqlite3.connect(":memory:")
+            try:
+                connection.executescript(setup_sql)
+            except sqlite3.Error as error:
+                raise CommandError(f"{name}: setup_sql 실행 오류: {error}") from error
+            finally:
+                connection.close()
     elif kind == "choice":
         choices = problem["choices"]
         if not isinstance(choices, list) or len(choices) < 2:

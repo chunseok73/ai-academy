@@ -42,6 +42,8 @@
         .guidance { margin: 16px 0; padding: 16px; border: 1px solid #d8c7f8; border-radius: 8px; }
         .guidance details + details { margin-top: 12px; }
         .guidance pre { padding: 12px; background: #17191e; color: #e9edf4; border-radius: 6px; overflow: auto; }
+        .sql-setup { margin: 0 0 12px; }
+        .sql-setup pre { padding: 12px; background: #f3f6fb; border-radius: 6px; overflow: auto; font: 14px/1.5 Consolas, monospace; }
         .blank-feedback:not(:empty) { padding: 10px 14px; border-radius: 6px; font-weight: 650; background: #f3f6fb; }
         .blank-feedback[data-state="correct"] { color: #135b38; background: #e9f7ef; }
         .blank-feedback[data-state="incorrect"] { color: #8e2925; background: #fff1ef; }
@@ -67,7 +69,7 @@
     {% endif %}    
     {% for exercise in exercises %}
     <article>
-        {% with kind=exercise.guidance.kind|default:"code" %}
+        {% with kind=exercise.guidance.kind|default:"code" language=exercise.guidance.language|default:"python" %}
         <h2>{{ exercise.title }}</h2>
         {% if exercise.guidance.practice_for %}
             <p>추가 연습 · <a href="{% url 'review:lesson_detail' lesson.id %}">수업으로 돌아가기</a></p>
@@ -79,13 +81,25 @@
         <form id="practice-form-{{ exercise.id }}" method="post" action="{% url 'review:save_code' exercise.id %}">
             {% csrf_token %}
             <div class="editor">
-                <div class="editor-bar">Python · main.py</div>
+                <div class="editor-bar">{% if language == "sql" %}SQL · query.sql{% else %}Python · main.py{% endif %}</div>
                 <div class="code-area">
                     <pre aria-hidden="true"></pre>
-                    <textarea name="code" maxlength="10000" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="파이썬 코드">{{ exercise.saved_code }}</textarea>
+                    <textarea name="code" maxlength="10000" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" data-language="{{ language }}" aria-label="{% if language == "sql" %}SQL 코드{% else %}파이썬 코드{% endif %}">{{ exercise.saved_code }}</textarea>
                 </div>
             </div>
+            {% if language == "sql" %}
+            <p class="editor-help">문장 끝에는 세미콜론(;)을 붙이세요. 결과는 첫 줄에 열 이름, 그 아래에 한 행씩 ‘값 | 값’ 모양으로 나와요. 작성한 SQL은 ‘풀이 저장’으로 보관할 수 있어요.</p>
+            {% if exercise.guidance.setup_sql %}
+            <details class="sql-setup">
+                <summary>준비된 테이블 보기</summary>
+                <p>실행하기를 누르면 아래 SQL이 먼저 실행돼 테이블과 데이터가 만들어져요.</p>
+                <pre>{{ exercise.guidance.setup_sql }}</pre>
+            </details>
+            <div class="sql-setup-data" hidden>{{ exercise.guidance.setup_sql|json_script }}</div>
+            {% endif %}
+            {% else %}
             <p class="editor-help">들여쓰기에는 공백 4칸을 사용하세요. 작성한 코드는 ‘풀이 저장’으로 보관할 수 있어요.</p>
+            {% endif %}
             <div class="actions">
             <button type="button" onclick="runCode(this)" class="run-button">실행하기</button>
             <button type="submit">풀이 저장</button>
@@ -151,7 +165,7 @@ for step in steps:
         </form>
         <section class="result" aria-label="실행 결과">
         <h3>실행 결과</h3>
-        <pre class="output">코드를 작성하고 실행하기를 누르세요.</pre>
+        <pre class="output">{% if language == "sql" %}SQL을 작성하고 실행하기를 누르세요.{% else %}코드를 작성하고 실행하기를 누르세요.{% endif %}</pre>
         <p class="output-check" role="status" aria-live="polite"></p>
         <details>
             {% if exercise.guidance.output_examples %}
@@ -208,7 +222,7 @@ for step in steps:
                 </ul>
             </details>
         {% endif %}
-        {% if kind == "code" %}
+        {% if kind == "code" and language != "sql" %}
         <details>
             <summary>AI에게 응용문제 요청</summary>
             <form method="post" action="{% url 'review:request_practice' exercise.id %}"
@@ -228,11 +242,14 @@ for step in steps:
     {% empty %}<p>등록된 문제가 없습니다.</p>{% endfor %}
 
 </main>
+    {% if sql_runner %}{{ sql_runner|json_script:"sql-runner" }}{% endif %}
     <script>
     // 함수를 문자열로 변환해 Worker를 만들므로 이중 줄바꿈 이스케이프가 필요 없습니다.
+    // SQL 문제는 Pyodide의 sqlite3로 setup_sql을 먼저 실행한 뒤 학생 SQL을 실행합니다.
     function pythonWorker() {
         importScripts("https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.js");
         self.onmessage = async (event) => {
+            const {code, language, setup, runner} = event.data;
             try {
                 const py = await loadPyodide();
                 let output = "";
@@ -242,10 +259,21 @@ for step in steps:
                 };
                 py.setStdout({batched: append});
                 py.setStderr({batched: append});
+                if (language === "sql") {
+                    await py.loadPackage("sqlite3");
+                    py.runPython(runner);
+                }
                 self.postMessage({type: "ready"});
                 try {
-                    await py.runPythonAsync(event.data);
-                    self.postMessage({type: "done", ok: true, text: output});
+                    if (language === "sql") {
+                        const result = py.globals.get("run_sql")(setup, code);
+                        const [text, ok] = result.toJs();
+                        result.destroy();
+                        self.postMessage({type: "done", ok: ok === true, text: text.slice(0, 24000)});
+                    } else {
+                        await py.runPythonAsync(code);
+                        self.postMessage({type: "done", ok: true, text: output});
+                    }
                 } catch (error) {
                     self.postMessage({type: "done", ok: false, text: (output + "\n" + String(error)).slice(-24000)});
                 }
@@ -254,6 +282,8 @@ for step in steps:
             }
         };
     }
+    const sqlRunnerData = document.getElementById("sql-runner");
+    const sqlRunner = sqlRunnerData ? JSON.parse(sqlRunnerData.textContent) : "";
     const workerSource = "(" + pythonWorker.toString() + ")();";
     const normalize = (text) => text.replace(/\r\n/g, "\n").trimEnd();
 
@@ -281,10 +311,34 @@ for step in steps:
         preview.scrollLeft = editor.scrollLeft;
     }
 
+    function highlightSql(editor, preview) {
+        const tokens = /--[^\n]*|'(?:''|[^'\n])*'|"(?:""|[^"\n])*"|\b(?:select|distinct|as|from|where|and|or|not|null|is|in|like|between|order|by|asc|desc|group|having|limit|join|inner|left|right|outer|on|union|all|insert|into|values|update|set|delete|create|table)\b|\b(?:count|sum|avg|min|max|upper|lower|length|round)\b|\b\d+(?:\.\d+)?\b/gi;
+        const fragment = document.createDocumentFragment();
+        let end = 0;
+        for (const match of editor.value.matchAll(tokens)) {
+            fragment.append(editor.value.slice(end, match.index));
+            const token = document.createElement("span");
+            const value = match[0];
+            if (value.startsWith("--")) token.className = "comment";
+            else if (value.startsWith("'") || value.startsWith('"')) token.className = "str";
+            else if (/^\d/.test(value)) token.className = "num";
+            else if (/^(count|sum|avg|min|max|upper|lower|length|round)$/i.test(value)) token.className = "builtin";
+            else token.className = "kw";
+            token.textContent = value;
+            fragment.append(token);
+            end = match.index + value.length;
+        }
+        fragment.append(editor.value.slice(end) + "\n");
+        preview.replaceChildren(fragment);
+        preview.scrollTop = editor.scrollTop;
+        preview.scrollLeft = editor.scrollLeft;
+    }
+
     document.querySelectorAll(".code-area").forEach((area) => {
         const editor = area.querySelector("textarea");
         const preview = area.querySelector("pre");
-        const refresh = () => highlightPython(editor, preview);
+        const highlight = editor.dataset.language === "sql" ? highlightSql : highlightPython;
+        const refresh = () => highlight(editor, preview);
         editor.addEventListener("input", refresh);
         editor.addEventListener("scroll", () => {
             preview.scrollTop = editor.scrollTop;
@@ -443,6 +497,8 @@ for step in steps:
             check.textContent = "실행됐어요. 예상 출력이 등록되지 않아 비교는 생략했어요.";
         } else if (normalize(output) === normalize(expected)) {
             check.textContent = input + "예상 출력과 일치해요. 문제에서 요구한 방법으로 풀었는지도 확인해주세요.";
+        } else if (article.querySelector("textarea")?.dataset.language === "sql") {
+            check.textContent = "예상 결과와 달라요. 아래 ‘예상 결과 확인’을 열어 열 이름과 행을 비교해보세요.";
         } else {
             check.textContent = input + `예상 출력 ${expected}과 달라요. 두 결과를 비교해보세요.`;
         }
@@ -454,13 +510,16 @@ for step in steps:
         const check = article.querySelector(".output-check");
         const editor = article.querySelector("textarea");
         const code = editor.value;
+        const language = editor.dataset.language || "python";
+        const setupData = article.querySelector(".sql-setup-data script");
+        const setup = setupData ? JSON.parse(setupData.textContent) : "";
         const hintButton = article.querySelector(".hint-button");
         invalidateHint(article);
         article.lastRun = null;
         check.textContent = "";
         button.disabled = true;
         hintButton.disabled = true;
-        output.textContent = "Python 실행 환경을 준비하고 있어요…";
+        output.textContent = language === "sql" ? "SQL 실행 환경을 준비하고 있어요…" : "Python 실행 환경을 준비하고 있어요…";
         let worker, url, timer, finished = false;
         function finish(text) {
             if (finished) return;
@@ -481,7 +540,9 @@ for step in steps:
                 if (data.type === "ready") {
                     clearTimeout(timer);
                     output.textContent = "코드 실행 중…";
-                    timer = setTimeout(() => finish("실행 시간이 5초를 초과했어요. 반복문 조건을 확인해주세요."), 5000);
+                    timer = setTimeout(() => finish(language === "sql"
+                        ? "실행 시간이 5초를 초과했어요. SQL 문장을 확인해주세요."
+                        : "실행 시간이 5초를 초과했어요. 반복문 조건을 확인해주세요."), 5000);
                     return;
                 }
                 if (editor.value !== code) {
@@ -501,7 +562,7 @@ for step in steps:
                 }
             };
             worker.onerror = () => finish("실행 환경을 불러오지 못했어요. 인터넷 연결을 확인해주세요.");
-            worker.postMessage(code);
+            worker.postMessage({code, language, setup, runner: language === "sql" ? sqlRunner : ""});
         } catch (error) {
             finish("실행 준비 오류: " + error.message);
         }

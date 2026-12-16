@@ -1,0 +1,21 @@
+{
+  "id": "2.2.1-sql-01",
+  "topic_code": "2.2.1",
+  "kind": "code",
+  "language": "sql",
+  "title": "이름과 월급에 한글 별칭 붙여 보기",
+  "description": "employees 테이블에서 직원 이름(name)과 월급(salary)만 조회하세요. 결과의 열 이름은 각각 '이름', '월급'으로 보이도록 별칭을 붙이세요. 행 순서는 테이블에 저장된 순서 그대로 두면 돼요.",
+  "setup_sql": "CREATE TABLE employees (\n    id INTEGER PRIMARY KEY,\n    name TEXT,\n    dept TEXT,\n    salary INTEGER\n);\nINSERT INTO employees (id, name, dept, salary) VALUES\n    (1, '김민수', '영업', 3200000),\n    (2, '이서연', '개발', 4100000),\n    (3, '박지훈', '영업', 3500000),\n    (4, '최유나', '인사', 3000000),\n    (5, '정하늘', '개발', 4500000);\n",
+  "starter_code": "-- employees 테이블에서 name과 salary를 조회하고 별칭을 붙이세요.\n",
+  "expected_output": "이름 | 월급\n김민수 | 3200000\n이서연 | 4100000\n박지훈 | 3500000\n최유나 | 3000000\n정하늘 | 4500000",
+  "hints": [
+    "SELECT 뒤에 보고 싶은 열 이름을 쉼표로 구분해 적고, FROM 뒤에 테이블 이름을 적어요.",
+    "열 이름 뒤에 AS와 새 이름을 쓰면 결과의 열 이름이 바뀌어요. name에는 이름, salary에는 월급을 붙여보세요.",
+    "SELECT 열 AS 별칭, 열 AS 별칭 FROM 테이블; 모양으로 한 문장을 완성하고 끝에 세미콜론을 붙인 뒤 실행해보세요."
+  ],
+  "prerequisites": [
+    "테이블·행·열의 뜻",
+    "SELECT 열 FROM 테이블"
+  ],
+  "next_use": "별칭은 계산한 값이나 집계 결과에 알아보기 쉬운 이름을 붙일 때 계속 써요. 2.3의 함수·집계에서 자주 다시 나와요."
+}
