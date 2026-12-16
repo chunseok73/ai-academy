@@ -1,0 +1,9 @@
+{
+  "id": "2.2.1-short-01",
+  "topic_code": "2.2.1",
+  "kind": "short",
+  "title": "열 이름에 별칭 붙이기",
+  "description": "SELECT salary ___ 월급 FROM employees; 에서 빈칸에 들어가, 결과의 열 이름을 '월급'으로 바꿔 보여주는 키워드를 쓰세요.",
+  "answers": ["AS"],
+  "explanation": "AS 뒤에 쓴 이름이 결과 표의 열 이름(별칭)이 돼요. 원래 테이블의 열 이름은 바뀌지 않아요. AS는 생략해도 되지만 적어두면 읽기 쉬워요."
+}

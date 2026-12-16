@@ -1,0 +1,15 @@
+{
+  "id": "2.2.1-choice-01",
+  "topic_code": "2.2.1",
+  "kind": "choice",
+  "title": "중복 없이 부서 목록 보기",
+  "description": "employees 테이블에서 부서(dept) 이름을 중복 없이 한 번씩만 보고 싶어요. 알맞은 SQL을 고르세요.",
+  "choices": [
+    "SELECT dept FROM employees;",
+    "SELECT DISTINCT dept FROM employees;",
+    "SELECT dept AS DISTINCT FROM employees;",
+    "SELECT dept FROM employees DISTINCT;"
+  ],
+  "answer": 2,
+  "explanation": "DISTINCT는 SELECT 바로 뒤에 써서 같은 값이 여러 번 나오면 한 번만 보여줘요. 1번은 중복까지 모두 나오고, 3번은 AS 뒤 별칭 자리에 DISTINCT를 써서 오류가 나요. 4번처럼 맨 뒤에 붙이는 문법은 없어요."
+}

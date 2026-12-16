@@ -1,0 +1,9 @@
+{
+  "id": "2.2.1-order-01",
+  "topic_code": "2.2.1",
+  "kind": "order",
+  "title": "SELECT 문 조각 순서 맞추기",
+  "description": "부서 이름을 중복 없이 '부서'라는 별칭으로 보여주는 SQL이 되도록 조각을 순서대로 놓으세요.",
+  "items": ["SELECT", "DISTINCT", "dept", "AS 부서", "FROM employees;"],
+  "explanation": "SELECT 바로 뒤에 DISTINCT가 오고, 그다음 열 이름과 별칭, 마지막에 FROM으로 테이블을 적어요. 완성하면 SELECT DISTINCT dept AS 부서 FROM employees; 예요."
+}
