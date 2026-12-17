@@ -1,0 +1,15 @@
+{
+  "id": "2.1.1-choice-01",
+  "topic_code": "2.1.1",
+  "kind": "choice",
+  "title": "조회만 하는 계정에 권한 주기",
+  "description": "report 계정은 orders 테이블의 주문 내역을 보기만 하고, 바꾸거나 지우면 안 돼요. report 계정에 줄 권한으로 알맞은 SQL을 고르세요.",
+  "choices": [
+    "GRANT ALL PRIVILEGES ON orders TO report;",
+    "GRANT SELECT ON orders TO report;",
+    "GRANT SELECT ON orders FROM report;",
+    "REVOKE SELECT ON orders TO report;"
+  ],
+  "answer": 2,
+  "explanation": "보기만 하면 되니 SELECT 권한 하나만 주는 2번이 맞아요. 1번은 수정·삭제까지 모든 권한을 줘서 최소 권한에 어긋나요. 3번은 GRANT에 FROM을 써서 오류가 나고, 4번은 권한을 거두는 REVOKE인 데다 FROM 자리에 TO를 썼어요."
+}

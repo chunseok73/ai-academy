@@ -72,7 +72,7 @@ class ProblemBankTests(SimpleTestCase):
             check_problem("x.json", problem)
 
     def test_sql_files_have_no_bom(self):
-        for path in BANK_DIR.glob("2.2.1-sql-*.json"):
+        for path in BANK_DIR.glob("*-sql-*.json"):
             with self.subTest(path.name):
                 self.assertFalse(path.read_bytes().startswith(b"\xef\xbb\xbf"))
 
@@ -128,11 +128,12 @@ class ConceptCardImportTests(TestCase):
 
     def test_apply_then_page_shows_card(self):
         out = StringIO()
+        card_count = len(list(CARD_DIR.glob("*.json")))
         call_command("import_concept_cards", "--apply", "--offering-id", str(self.offering.pk), stdout=out)
-        self.assertIn("새로 등록: 1개", out.getvalue())
+        self.assertIn(f"새로 등록: {card_count}개", out.getvalue())
         out = StringIO()
         call_command("import_concept_cards", "--apply", "--offering-id", str(self.offering.pk), stdout=out)
-        self.assertIn("변경 없음: 1개", out.getvalue())
+        self.assertIn(f"변경 없음: {card_count}개", out.getvalue())
 
         self.client.force_login(self.user)
         url = reverse("review:lesson_detail", args=[self.lesson.pk])

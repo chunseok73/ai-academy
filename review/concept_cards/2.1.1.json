@@ -1,0 +1,36 @@
+{
+  "topic_code": "2.1.1",
+  "title": "DB 사용자를 만들고 권한 나누기",
+  "summary": "DB에는 접속하는 사용자 계정이 따로 있고, 계정마다 할 수 있는 일(권한)이 정해져 있어요. 권한은 GRANT로 주고 REVOKE로 거두며, 필요한 만큼만 주는 것이 기본이에요.",
+  "points": [
+    {
+      "name": "CREATE USER 사용자 IDENTIFIED BY '비밀번호';",
+      "text": "DB에 접속할 계정을 만들어요. 새 계정은 처음에 테이블을 볼 권한이 없어서, 만든 뒤 필요한 권한을 따로 줘야 해요."
+    },
+    {
+      "name": "GRANT 권한 ON 대상 TO 사용자;",
+      "text": "권한을 줘요. 권한 자리에는 SELECT, INSERT, UPDATE, DELETE처럼 할 일을 쓰고, ON 뒤에는 테이블을, TO 뒤에는 받을 계정을 써요."
+    },
+    {
+      "name": "REVOKE 권한 ON 대상 FROM 사용자;",
+      "text": "줬던 권한을 거둬요. 줄 때는 TO, 거둘 때는 FROM이라는 점이 달라요."
+    },
+    {
+      "name": "최소 권한",
+      "text": "보기만 하는 사람이나 프로그램에는 SELECT만 줘요. 실수나 해킹이 있어도 데이터가 바뀌거나 지워지는 일을 줄일 수 있어요."
+    },
+    {
+      "name": "제품마다 다른 문법",
+      "text": "계정을 만드는 문법과 접속 권한은 MySQL, Oracle, PostgreSQL마다 조금씩 달라요. 아래 예시는 MySQL 기준이고, GRANT와 REVOKE의 기본 모양은 어디서나 같아요."
+    }
+  ],
+  "example": {
+    "language": "sql",
+    "code": "-- 주문 내역을 보기만 하는 report 계정 (MySQL 기준)\nCREATE USER report IDENTIFIED BY '비밀번호';\nGRANT SELECT ON shop.orders TO report;\n\n-- 더 이상 필요 없으면 권한을 거둬요.\nREVOKE SELECT ON shop.orders FROM report;"
+  },
+  "mistakes": [
+    "REVOKE에 TO를 쓰면 문법 오류가 나요. 권한을 거둘 때는 FROM을 써요.",
+    "편하다고 ALL PRIVILEGES로 모든 권한을 주면, 그 계정으로 테이블을 지우는 실수도 막을 수 없어요.",
+    "SELECT만 받은 계정으로 INSERT를 하면 권한 오류가 나요. 오류 메시지에 denied나 권한이라는 말이 보이면 SQL보다 계정 권한부터 확인해요."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "2.2.2-sql-01",
+  "topic_code": "2.2.2",
+  "kind": "code",
+  "language": "sql",
+  "title": "이메일이 없는 영업·인사 직원 찾기",
+  "description": "employees 테이블에서 부서(dept)가 '영업' 또는 '인사'이면서 이메일(email)이 등록되지 않은(NULL) 직원을 찾으세요. 결과에는 이름(name)과 부서(dept)만, 열 이름은 각각 '이름', '부서'로 보이게 하세요. 행 순서는 테이블에 저장된 순서 그대로 두면 돼요.",
+  "setup_sql": "CREATE TABLE employees (\n    id INTEGER PRIMARY KEY,\n    name TEXT,\n    dept TEXT,\n    email TEXT\n);\nINSERT INTO employees (id, name, dept, email) VALUES\n    (1, '김민수', '영업', 'minsu@academy.kr'),\n    (2, '이서연', '개발', NULL),\n    (3, '박지훈', '영업', NULL),\n    (4, '최유나', '인사', NULL),\n    (5, '정하늘', '개발', 'haneul@academy.kr'),\n    (6, '한지우', '인사', 'jiwoo@academy.kr');\n",
+  "starter_code": "-- 부서가 영업 또는 인사이고 email이 비어 있는 직원의 이름과 부서를 조회하세요.\n",
+  "expected_output": "이름 | 부서\n박지훈 | 영업\n최유나 | 인사",
+  "hints": [
+    "먼저 SELECT * FROM employees; 로 어떤 직원의 email이 NULL인지 확인해보세요.",
+    "부서 조건은 dept IN ('영업', '인사')로 쓸 수 있고, 비어 있는 값은 = NULL이 아니라 IS NULL로 찾아요.",
+    "두 조건을 AND로 이어 WHERE 뒤에 쓰고, SELECT에는 name AS 이름, dept AS 부서를 적은 뒤 두 행이 나오는지 실행해보세요."
+  ],
+  "prerequisites": [
+    "SELECT 열 AS 별칭 FROM 테이블",
+    "NULL의 뜻"
+  ],
+  "next_use": "조건으로 행을 고르는 WHERE는 UPDATE·DELETE에서도 똑같이 써요. 2.5.2에서 WHERE를 빠뜨리면 모든 행이 바뀌는 이유를 다시 보게 돼요."
+}
