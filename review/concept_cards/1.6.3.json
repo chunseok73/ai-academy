@@ -1,0 +1,32 @@
+{
+  "topic_code": "1.6.3",
+  "title": "PyInstaller로 실행 파일 만들기",
+  "summary": "패키징은 파이썬이 설치되지 않은 컴퓨터에서도 프로그램을 실행할 수 있게 하나로 묶는 일이에요. PyInstaller를 설치하고 터미널에서 명령 한 줄로 만들어요.",
+  "points": [
+    {
+      "name": "pip install pyinstaller",
+      "text": "PyInstaller를 설치해요. 컴퓨터마다 한 번만 하면 돼요."
+    },
+    {
+      "name": "pyinstaller --onefile game.py",
+      "text": "game.py가 있는 폴더에서 실행해요. --onefile은 결과를 실행 파일 하나로 묶어요."
+    },
+    {
+      "name": "--noconsole",
+      "text": "실행할 때 검은 콘솔 창이 같이 뜨지 않게 해요. turtle처럼 창이 있는 프로그램에 붙여요. --windowed와 같은 뜻이에요."
+    },
+    {
+      "name": "dist 폴더",
+      "text": "완성된 실행 파일이 들어가요. Windows에서는 game.exe예요. build 폴더와 game.spec은 만드는 중에 쓰는 파일이에요."
+    },
+    {
+      "name": "만든 운영체제용",
+      "text": "Windows에서 만든 .exe는 Windows에서만 실행돼요. macOS용은 macOS에서 따로 만들어요."
+    }
+  ],
+  "mistakes": [
+    "build 폴더 안의 파일을 실행하면 동작하지 않아요. 완성본은 dist 폴더에 있어요.",
+    "프로그램이 읽는 이미지나 소리 파일은 자동으로 들어가지 않아요. 실행 파일 옆에 같이 두거나 --add-data로 넣어요.",
+    "python game.py로 먼저 실행해 오류가 없는지 확인한 뒤 묶어요. 실행 파일에서는 오류 메시지를 보기 어려워요."
+  ]
+}

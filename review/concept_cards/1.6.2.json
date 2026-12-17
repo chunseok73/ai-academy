@@ -1,0 +1,36 @@
+{
+  "topic_code": "1.6.2",
+  "title": "키보드 이벤트로 거북이 움직이기",
+  "summary": "이벤트는 키를 누르거나 마우스를 누르는 것처럼 사용자가 한 일이에요. 키마다 실행할 함수를 onkey로 연결하고 listen()으로 키보드 입력을 받기 시작해요. 그림 창이 필요해서 내 컴퓨터에서 실행해요.",
+  "points": [
+    {
+      "name": "screen = turtle.Screen()",
+      "text": "그림 창을 다루는 객체예요. 키 연결과 입력 받기는 screen에서 해요."
+    },
+    {
+      "name": "screen.onkey(함수, '키')",
+      "text": "그 키를 눌렀을 때 실행할 함수를 연결해요. 함수 이름만 쓰고 괄호는 붙이지 않아요."
+    },
+    {
+      "name": "키 이름",
+      "text": "방향키는 'Up', 'Down', 'Left', 'Right', 스페이스는 'space', 글자는 'a'처럼 써요. 대소문자를 구분해요."
+    },
+    {
+      "name": "screen.listen()",
+      "text": "창이 키보드 입력을 받기 시작해요. 이 줄이 없으면 키를 눌러도 반응이 없어요."
+    },
+    {
+      "name": "turtle.done()",
+      "text": "창을 닫지 않고 이벤트를 계속 기다려요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import turtle\n\nscreen = turtle.Screen()\nt = turtle.Turtle()\n\ndef go_up():\n    t.setheading(90)\n    t.forward(20)\n\ndef go_right():\n    t.setheading(0)\n    t.forward(20)\n\nscreen.onkey(go_up, \"Up\")\nscreen.onkey(go_right, \"Right\")\nscreen.listen()\nturtle.done()"
+  },
+  "mistakes": [
+    "screen.onkey(go_up(), 'Up')처럼 괄호를 붙이면 연결할 때 함수가 한 번 실행되고, 키에는 아무 동작도 연결되지 않아요.",
+    "screen.listen()을 빠뜨리면 키를 눌러도 아무 일이 없어요.",
+    "'up'처럼 소문자로 쓰면 방향키를 알아듣지 못해요. 'Up'이에요."
+  ]
+}

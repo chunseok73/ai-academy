@@ -1,0 +1,33 @@
+{
+  "topic_code": "1.4.1",
+  "title": "함수의 매개변수와 반환값",
+  "summary": "함수는 자주 쓰는 코드를 이름으로 묶은 거예요. 매개변수로 값을 받아 일하고, return으로 결과를 돌려줘요.",
+  "points": [
+    {
+      "name": "def 이름(매개변수):",
+      "text": "함수를 만들어요. 만들기만 하면 실행되지 않고, 이름(값)으로 불러야 실행돼요."
+    },
+    {
+      "name": "매개변수와 인자",
+      "text": "함수를 만들 때 괄호 안 이름이 매개변수, 부를 때 넣는 값이 인자예요. 인자는 순서대로 매개변수에 들어가요."
+    },
+    {
+      "name": "return 값",
+      "text": "결과를 부른 곳으로 돌려주고 함수를 바로 끝내요. 돌려받은 값은 변수에 저장하거나 계산에 쓸 수 있어요."
+    },
+    {
+      "name": "return이 없으면",
+      "text": "함수는 None을 돌려줘요. print()는 화면에 보여 줄 뿐 값을 돌려주지 않아요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "def average(a, b):\n    return (a + b) / 2\n\ndef show(a, b):\n    print((a + b) / 2)\n\nresult = average(80, 90)\nprint(result + 1)\nvalue = show(80, 90)\nprint(value)",
+    "output": "86.0\n85.0\nNone"
+  },
+  "mistakes": [
+    "함수 안에서 print만 하고 return을 안 하면, 결과를 변수에 저장했을 때 None이 들어가요.",
+    "def로 함수를 만들고 부르지 않으면 아무것도 출력되지 않아요.",
+    "인자 개수가 매개변수와 다르면 TypeError가 나요."
+  ]
+}

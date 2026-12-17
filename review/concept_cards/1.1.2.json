@@ -1,0 +1,37 @@
+{
+  "topic_code": "1.1.2",
+  "title": "숫자·문자·불리언과 형변환",
+  "summary": "값에는 정수(int), 실수(float), 문자열(str), 불리언(bool) 같은 자료형이 있어요. 자료형이 다른 값을 함께 쓰려면 int(), float(), str()로 바꿔요.",
+  "points": [
+    {
+      "name": "int · float",
+      "text": "int는 3처럼 소수점 없는 수, float는 2.5처럼 소수점 있는 수예요. / 나눗셈의 결과는 항상 float예요."
+    },
+    {
+      "name": "/ · // · %",
+      "text": "/는 나눗셈, //는 몫, %는 나머지예요. 10 // 4는 2, 10 % 4는 2예요."
+    },
+    {
+      "name": "str",
+      "text": "따옴표로 감싼 글자예요. '3'은 숫자가 아니라 글자 3이라서 '3' * 2는 '33'이 돼요."
+    },
+    {
+      "name": "bool",
+      "text": "True와 False 두 값만 있어요. 비교 결과(5 > 3)가 bool이에요. bool(0)과 빈 문자열은 False예요."
+    },
+    {
+      "name": "int() · float() · str()",
+      "text": "값을 다른 자료형으로 바꾼 새 값을 만들어요. input()으로 받은 값은 항상 문자열이라 계산하려면 int()로 바꿔요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "a = \"3\"\nb = 2\nprint(a * b)\nprint(int(a) * b)\nprint(10 / 4, 10 // 4, 10 % 4)\nprint(str(b) + \"개\")\nprint(bool(0), bool(\"hi\"))",
+    "output": "33\n6\n2.5 2 2\n2개\nFalse True"
+  },
+  "mistakes": [
+    "'3' + 2처럼 문자열과 숫자를 + 하면 TypeError가 나요. str(2)로 글자를 만들거나 int('3')으로 숫자를 만들어요.",
+    "int('3.5')는 오류가 나요. 소수점이 있는 글자는 float('3.5')로 바꿔요.",
+    "True, False는 첫 글자가 대문자예요. true라고 쓰면 NameError가 나요."
+  ]
+}

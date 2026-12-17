@@ -1,0 +1,33 @@
+{
+  "topic_code": "1.5.2",
+  "title": "별칭(as)과 실행 위치",
+  "summary": "as로 모듈이나 함수에 짧은 별칭을 붙일 수 있어요. 프로그램을 어느 폴더에서 실행하느냐에 따라 import와 파일 열기가 찾는 위치가 달라져요.",
+  "points": [
+    {
+      "name": "import 모듈 as 별칭",
+      "text": "import datetime as dt처럼 짧은 이름을 붙여요. 그 뒤로는 별칭으로만 써요. pandas를 pd로 쓰는 것도 같은 방법이에요."
+    },
+    {
+      "name": "from 모듈 import 이름 as 별칭",
+      "text": "함수 하나에도 다른 이름을 붙일 수 있어요. 이름이 겹치거나 너무 길 때 써요."
+    },
+    {
+      "name": "import가 찾는 곳",
+      "text": "python main.py로 실행하면 main.py가 있는 폴더부터 모듈을 찾아요. 그다음 표준 라이브러리와 설치한 패키지를 찾아요."
+    },
+    {
+      "name": "현재 작업 폴더",
+      "text": "터미널이 지금 있는 폴더예요. open('data.txt')처럼 경로를 짧게 쓰면 이 폴더를 기준으로 파일을 찾아요. cd로 폴더를 옮길 수 있어요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import datetime as dt\nfrom math import sqrt as root\n\nday = dt.date(2026, 12, 17)\nprint(day.isoformat())\nprint(root(81))",
+    "output": "2026-12-17\n9.0"
+  },
+  "mistakes": [
+    "import numpy as np로 불러온 뒤 numpy.array()라고 쓰면 NameError가 나요. 별칭을 붙였으면 np로 써요.",
+    "내 파일 이름을 random.py나 math.py처럼 표준 모듈 이름으로 지으면, import random이 표준 모듈 대신 내 파일을 불러와요.",
+    "다른 폴더에서 실행하면 open('data.txt')가 FileNotFoundError를 낼 수 있어요. 터미널의 현재 폴더를 먼저 확인해요."
+  ]
+}

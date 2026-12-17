@@ -1,0 +1,18 @@
+{
+  "id": "1.5.1-basic-01",
+  "topic_code": "1.5.1",
+  "title": "모듈을 불러와 평균 구하기",
+  "description": "import statistics로 statistics 모듈을 불러와 statistics.mean()으로 scores의 평균을 구해 출력하세요. 그다음 from math import ceil로 ceil 함수만 불러와 평균을 올림한 값을 출력하세요.",
+  "starter_code": "# 필요한 모듈과 함수를 불러오세요.\n\nscores = [78, 85, 92, 88]\n\n# 평균을 average에 저장하고 출력하세요.\n# 평균을 올림한 값을 출력하세요.\n",
+  "expected_output": "85.75\n86",
+  "hints": [
+    "import statistics는 모듈 전체를, from math import ceil은 ceil 함수만 불러옵니다.",
+    "모듈 전체를 불러왔으면 statistics.mean(scores)처럼 모듈 이름과 점을 붙여 씁니다.",
+    "average = statistics.mean(scores)를 출력한 뒤 print(ceil(average))를 적어보세요."
+  ],
+  "prerequisites": [
+    "리스트",
+    "함수 호출"
+  ],
+  "next_use": "pandas, Django처럼 앞으로 쓰는 라이브러리도 모두 import로 불러와 씁니다."
+}

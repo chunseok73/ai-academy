@@ -1,0 +1,18 @@
+{
+  "id": "1.5.3-basic-01",
+  "topic_code": "1.5.3",
+  "title": "직접 실행할 때만 main() 부르기",
+  "description": "이 파일을 직접 실행할 때만 main()이 실행되도록 맨 아래에 실행 진입점 조건을 쓰고 main()을 부르세요. 결과로 '합계: 60'이 출력되어야 합니다.",
+  "starter_code": "def add_all(numbers):\n    return sum(numbers)\n\ndef main():\n    print(f'합계: {add_all([10, 20, 30])}')\n\n# 이 파일을 직접 실행할 때만 main()을 호출하세요.\n",
+  "expected_output": "합계: 60",
+  "hints": [
+    "직접 실행한 파일의 __name__에는 '__main__'이 들어 있습니다.",
+    "if __name__ == '__main__': 아래 줄을 4칸 들여 쓰면 직접 실행할 때만 그 줄이 실행됩니다.",
+    "맨 아래에 if __name__ == '__main__':을 쓰고 다음 줄에 들여 써서 main()을 적어보세요."
+  ],
+  "prerequisites": [
+    "함수 정의와 호출",
+    "if 조건문"
+  ],
+  "next_use": "여러 파일로 나눈 프로그램에서 시작 파일을 정할 때, 그리고 다른 파일에서 함수만 import해 다시 쓸 때 사용합니다."
+}

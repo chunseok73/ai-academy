@@ -1,0 +1,15 @@
+{
+  "id": "1.6.2-choice-01",
+  "topic_code": "1.6.2",
+  "kind": "choice",
+  "title": "스페이스 키에 반응하지 않는 거북이",
+  "description": "스페이스 키를 누를 때마다 거북이가 앞으로 가도록 아래처럼 썼어요. 그런데 실행하자마자 거북이가 한 번만 움직이고, 그 뒤로 스페이스를 눌러도 반응이 없어요. 원인을 고르세요.\nscreen.onkey(jump(), 'space')\nscreen.listen()\nturtle.done()",
+  "choices": [
+    "onkey에 jump()처럼 괄호를 붙여서, 연결할 때 함수가 바로 한 번 실행되고 키에는 함수가 연결되지 않았다.",
+    "listen()을 onkey보다 먼저 불러야 한다.",
+    "키 이름은 'space'가 아니라 'Space Bar'로 써야 한다.",
+    "turtle.done()이 키 입력을 막는다."
+  ],
+  "answer": 1,
+  "explanation": "onkey에는 함수 이름만 넘겨야 해요. jump()라고 쓰면 그 자리에서 함수가 실행돼 거북이가 한 번 움직이고, 키에는 jump의 결과(None)가 연결돼요. screen.onkey(jump, 'space')로 고치면 돼요. listen()은 onkey 뒤에 불러도 되고, 스페이스 키 이름은 'space'가 맞아요. turtle.done()은 이벤트를 기다리는 역할이에요."
+}

@@ -1,0 +1,33 @@
+{
+  "topic_code": "1.3.3",
+  "title": "break·continue와 중첩 반복",
+  "summary": "break는 반복을 바로 끝내고, continue는 이번 차례만 건너뛰어요. 반복 안에 반복을 넣으면 안쪽이 다 돈 뒤 바깥이 한 번 움직여요.",
+  "points": [
+    {
+      "name": "break",
+      "text": "가장 가까운 반복문을 즉시 끝내고 반복 아래 코드로 넘어가요."
+    },
+    {
+      "name": "continue",
+      "text": "아래 줄을 건너뛰고 다음 차례로 바로 넘어가요. 반복 자체는 계속돼요."
+    },
+    {
+      "name": "중첩 반복",
+      "text": "바깥 반복이 한 번 돌 때마다 안쪽 반복이 처음부터 끝까지 돌아요. 표나 구구단처럼 두 번호가 필요할 때 써요."
+    },
+    {
+      "name": "어느 반복을 멈추나",
+      "text": "중첩 반복 안의 break는 자기를 감싼 안쪽 반복만 멈춰요. 바깥 반복은 계속돼요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "for n in [3, 0, 7, 99, 5]:\n    if n == 0:\n        continue\n    if n == 99:\n        break\n    print(n)\n\nfor i in range(2, 4):\n    for j in range(1, 3):\n        print(f\"{i}x{j}={i * j}\")",
+    "output": "3\n7\n2x1=2\n2x2=4\n3x1=3\n3x2=6"
+  },
+  "mistakes": [
+    "while에서 조건 변수를 바꾸는 줄보다 continue가 먼저 오면, 변수가 그대로라 무한 반복이 될 수 있어요.",
+    "break가 바깥 반복까지 모두 끝낸다고 생각하기 쉬워요. 안쪽 반복 하나만 끝나요.",
+    "break와 continue는 반복문 안에서만 쓸 수 있어요. 반복 밖에서 쓰면 SyntaxError가 나요."
+  ]
+}

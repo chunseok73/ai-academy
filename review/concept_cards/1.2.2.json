@@ -1,0 +1,37 @@
+{
+  "topic_code": "1.2.2",
+  "title": "문자열 다듬기와 f-string 출력",
+  "summary": "strip(), split(), replace() 같은 메서드로 문자열을 다듬고, f-string으로 변수 값을 문장 안에 넣어 보여 줘요.",
+  "points": [
+    {
+      "name": "strip() · upper() · lower()",
+      "text": "양쪽 공백을 지우거나 대소문자를 바꾼 새 문자열을 돌려줘요. 원래 문자열은 그대로예요."
+    },
+    {
+      "name": "replace(찾을 것, 바꿀 것)",
+      "text": "찾은 글자를 모두 바꾼 새 문자열을 돌려줘요."
+    },
+    {
+      "name": "split() · join()",
+      "text": "split(',')는 쉼표를 기준으로 잘라 리스트를 만들고, ' / '.join(리스트)는 리스트를 하나의 문자열로 이어요."
+    },
+    {
+      "name": "f'{변수}'",
+      "text": "따옴표 앞에 f를 붙이면 중괄호 안의 변수나 식이 값으로 바뀌어요."
+    },
+    {
+      "name": "{값:,} · {값:.1f}",
+      "text": "f-string 중괄호 안에서 콜론 뒤에 형식을 줘요. ,는 천 단위 쉼표, .1f는 소수 첫째 자리까지예요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "item = \"  apple,banana,cherry  \"\nfruits = item.strip().split(\",\")\nprint(fruits)\nprint(\" / \".join(fruits).upper())\n\nprice = 1234.5\nprint(f\"가격: {price:,.1f}원\")\nprint(\"2026-12-17\".replace(\"-\", \".\"))",
+    "output": "['apple', 'banana', 'cherry']\nAPPLE / BANANA / CHERRY\n가격: 1,234.5원\n2026.12.17"
+  },
+  "mistakes": [
+    "name.strip()만 쓰고 저장하지 않으면 name은 그대로예요. name = name.strip()처럼 다시 저장해요.",
+    "f를 빠뜨리면 '{name}님'이 글자 그대로 나와요.",
+    "join()에 숫자가 든 리스트를 주면 오류가 나요. 먼저 str()로 글자로 바꿔요."
+  ]
+}

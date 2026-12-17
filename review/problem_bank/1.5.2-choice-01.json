@@ -1,0 +1,15 @@
+{
+  "id": "1.5.2-choice-01",
+  "topic_code": "1.5.2",
+  "kind": "choice",
+  "title": "다른 폴더에서 실행했을 때 파일 찾기",
+  "description": "project 폴더에 main.py와 data.txt가 함께 있어요. main.py는 open('data.txt')로 파일을 읽어요. 터미널이 project의 바로 위 폴더에 있는 상태에서 python project/main.py로 실행했더니 FileNotFoundError가 났어요. 알맞은 해결 방법을 고르세요.",
+  "choices": [
+    "cd project로 터미널의 현재 폴더를 옮긴 뒤 python main.py로 실행한다.",
+    "open('data.txt') 대신 import data로 파일을 불러온다.",
+    "main.py의 이름을 data.py로 바꾼다.",
+    "open(data.txt)처럼 따옴표를 빼고 쓴다."
+  ],
+  "answer": 1,
+  "explanation": "open('data.txt')처럼 짧게 쓴 경로는 터미널의 현재 폴더를 기준으로 찾아요. 위 폴더에서 실행하면 그곳에 data.txt가 없어서 오류가 나요. 1번처럼 project 폴더로 옮겨 실행하면 찾아요. 2번 import는 .py 모듈을 불러올 때 쓰고, 3번 파일 이름은 이 오류와 상관없어요. 4번은 data.txt를 변수로 읽어 NameError가 나요."
+}

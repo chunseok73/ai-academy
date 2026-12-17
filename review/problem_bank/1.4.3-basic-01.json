@@ -1,0 +1,18 @@
+{
+  "id": "1.4.3-basic-01",
+  "topic_code": "1.4.3",
+  "title": "통장 클래스로 입금하기",
+  "description": "BankAccount 클래스를 완성하세요. 생성자는 예금주 owner를 받아 저장하고, 잔액 balance는 0으로 시작합니다. deposit(amount) 메서드는 잔액에 amount를 더하고, show() 메서드는 '민수 잔액: 8000원' 형식의 문자열을 반환합니다. 5000원과 3000원을 입금한 뒤 결과를 출력하세요.",
+  "starter_code": "class BankAccount:\n    def __init__(self, owner):\n        # owner를 저장하고 balance를 0으로 시작하세요.\n        pass\n\n    def deposit(self, amount):\n        # 잔액에 amount를 더하세요.\n        pass\n\n    def show(self):\n        # '예금주 잔액: 금액원' 형식의 문자열을 반환하세요.\n        pass\n\naccount = BankAccount('민수')\naccount.deposit(5000)\naccount.deposit(3000)\nprint(account.show())\n",
+  "expected_output": "민수 잔액: 8000원",
+  "hints": [
+    "객체마다 따로 기억할 값은 self.owner, self.balance처럼 self에 저장합니다.",
+    "deposit에서는 self.balance += amount로 잔액을 늘리세요.",
+    "show에서는 return f'{self.owner} 잔액: {self.balance}원'을 적어보세요."
+  ],
+  "prerequisites": [
+    "함수의 매개변수와 반환값",
+    "f-string"
+  ],
+  "next_use": "회원, 상품, 주문처럼 값과 동작을 함께 가진 대상을 클래스로 만들 때 같은 방법을 씁니다. Django의 모델도 클래스로 만듭니다."
+}

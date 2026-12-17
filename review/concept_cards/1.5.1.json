@@ -1,0 +1,37 @@
+{
+  "topic_code": "1.5.1",
+  "title": "모듈과 패키지를 import로 불러오기",
+  "summary": "모듈은 함수와 변수를 담은 .py 파일이고, 패키지는 모듈을 모아 둔 폴더예요. import로 불러오면 다른 파일의 코드를 내 파일에서 쓸 수 있어요.",
+  "points": [
+    {
+      "name": "import 모듈",
+      "text": "모듈 전체를 불러와요. 쓸 때는 math.sqrt(49)처럼 모듈 이름과 점을 붙여요."
+    },
+    {
+      "name": "from 모듈 import 이름",
+      "text": "필요한 것만 불러와요. 쓸 때는 모듈 이름 없이 sqrt(49)처럼 바로 써요."
+    },
+    {
+      "name": "표준 라이브러리",
+      "text": "math, random, datetime처럼 파이썬에 들어 있는 모듈이에요. 설치 없이 바로 불러와요. 외부 패키지는 pip install로 먼저 설치해요."
+    },
+    {
+      "name": "내가 만든 모듈",
+      "text": "같은 폴더에 calc.py가 있으면 import calc로 불러와 calc.add(1, 2)처럼 써요. 파일 이름에서 .py는 빼고 적어요."
+    },
+    {
+      "name": "패키지",
+      "text": "모듈 여러 개를 담은 폴더예요. from 폴더 import 모듈처럼 점과 이름으로 찾아가요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import math\nfrom datetime import date\n\nprint(math.sqrt(49))\nprint(math.floor(3.7))\n\nchristmas = date(2026, 12, 25)\nprint(christmas.month, christmas.day)",
+    "output": "7.0\n3\n12 25"
+  },
+  "mistakes": [
+    "import math만 하고 sqrt(49)라고 쓰면 NameError가 나요. math.sqrt(49)로 쓰거나 from math import sqrt로 불러와요.",
+    "import calc.py처럼 확장자를 붙이면 오류가 나요. import calc예요.",
+    "설치하지 않은 외부 패키지를 불러오면 ModuleNotFoundError가 나요."
+  ]
+}

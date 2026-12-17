@@ -1,0 +1,37 @@
+{
+  "topic_code": "1.3.2",
+  "title": "for와 range로 정해진 만큼 반복하기",
+  "summary": "for는 리스트나 range가 주는 값을 하나씩 꺼내 반복해요. range(시작, 끝, 간격)은 끝 바로 앞까지의 숫자를 만들어요.",
+  "points": [
+    {
+      "name": "for 변수 in 목록:",
+      "text": "목록의 값을 앞에서부터 하나씩 변수에 넣고 안쪽 코드를 실행해요."
+    },
+    {
+      "name": "range(끝)",
+      "text": "0부터 끝 바로 앞까지예요. range(3)은 0, 1, 2예요."
+    },
+    {
+      "name": "range(시작, 끝, 간격)",
+      "text": "시작부터 간격만큼 건너뛰며 끝 바로 앞까지 만들어요."
+    },
+    {
+      "name": "enumerate(목록)",
+      "text": "번호와 값을 함께 꺼내요. for i, value in enumerate(목록):처럼 써요."
+    },
+    {
+      "name": "누적 변수",
+      "text": "합계를 구할 때는 반복 전에 total = 0을 만들고, 반복 안에서 total += 값을 해요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "for i in range(1, 4):\n    print(i, \"번째\")\n\nfruits = [\"사과\", \"배\"]\nfor index, fruit in enumerate(fruits):\n    print(index, fruit)\n\nprint(list(range(0, 10, 3)))",
+    "output": "1 번째\n2 번째\n3 번째\n0 사과\n1 배\n[0, 3, 6, 9]"
+  },
+  "mistakes": [
+    "range(1, 10)에는 10이 들어가지 않아요. 10까지 필요하면 range(1, 11)이에요.",
+    "total = 0을 반복 안에 쓰면 매번 0으로 돌아가 합계가 쌓이지 않아요.",
+    "합계를 마지막에 한 번만 보여 주려면 print는 반복 밖(들여쓰기 없이)에 써요."
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "topic_code": "1.4.2",
+  "title": "기본값·가변 인자와 변수의 범위",
+  "summary": "매개변수에 기본값을 주면 인자를 생략할 수 있고, *args로 개수가 정해지지 않은 인자를 받을 수 있어요. 함수 안에서 만든 변수는 함수 안에서만 쓰여요.",
+  "points": [
+    {
+      "name": "def f(a, b=10):",
+      "text": "b를 생략하면 10을 써요. 기본값이 있는 매개변수는 기본값이 없는 매개변수 뒤에 와야 해요."
+    },
+    {
+      "name": "*args",
+      "text": "넘긴 인자를 모두 튜플 하나로 받아요. 몇 개를 넘길지 모를 때 써요."
+    },
+    {
+      "name": "**kwargs",
+      "text": "이름=값으로 넘긴 인자를 딕셔너리 하나로 받아요."
+    },
+    {
+      "name": "키워드 인자",
+      "text": "f(1, b=5)처럼 매개변수 이름을 적어 넘기면 순서와 상관없이 그 매개변수에 들어가요."
+    },
+    {
+      "name": "지역 변수와 전역 변수",
+      "text": "함수 안에서 만든 변수는 함수가 끝나면 사라져요. 밖에 같은 이름이 있어도 함수 안에서 저장하면 안쪽 변수가 따로 생겨요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "def total(*prices, discount=0):\n    return sum(prices) - discount\n\nprint(total(1000, 2000))\nprint(total(1000, 2000, 500, discount=300))\n\nmessage = \"밖\"\ndef show():\n    message = \"안\"\n    print(message)\n\nshow()\nprint(message)",
+    "output": "3000\n3200\n안\n밖"
+  },
+  "mistakes": [
+    "def f(a=1, b):처럼 기본값 있는 매개변수를 앞에 쓰면 SyntaxError가 나요.",
+    "기본값으로 [] 같은 리스트를 쓰면 부를 때마다 같은 리스트를 함께 써서 값이 쌓여요. 기본값은 None으로 두고 안에서 새로 만들어요.",
+    "함수 안에서 만든 변수를 함수 밖에서 쓰면 NameError가 나요. 필요하면 return으로 돌려받아요."
+  ]
+}

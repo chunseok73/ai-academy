@@ -1,0 +1,33 @@
+{
+  "topic_code": "1.5.3",
+  "title": "실행 진입점 if __name__ == '__main__'",
+  "summary": "파일을 직접 실행할 때만 돌아갈 코드를 if __name__ == '__main__': 아래에 둬요. 다른 파일이 import할 때는 함수만 가져가고 그 코드는 실행되지 않아요.",
+  "points": [
+    {
+      "name": "__name__",
+      "text": "파이썬이 파일마다 정해 주는 이름이에요. 직접 실행한 파일은 '__main__', import된 파일은 모듈 이름(예: 'calc')이 들어가요."
+    },
+    {
+      "name": "if __name__ == '__main__':",
+      "text": "직접 실행했을 때만 참이에요. 시험 실행이나 프로그램 시작 코드를 여기에 둬요."
+    },
+    {
+      "name": "main() 함수",
+      "text": "시작 코드를 main() 함수로 묶고 진입점에서 main()을 부르면 흐름이 한눈에 보여요."
+    },
+    {
+      "name": "재사용",
+      "text": "진입점을 나눠 두면 다른 파일에서 import calc로 함수만 가져가도 시험용 출력이 섞이지 않아요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "def greet(name):\n    return f\"{name}님, 반가워요\"\n\ndef main():\n    print(greet(\"하늘\"))\n\nif __name__ == \"__main__\":\n    main()",
+    "output": "하늘님, 반가워요"
+  },
+  "mistakes": [
+    "밑줄은 앞뒤로 두 개씩이에요. _name_이나 '_main_'으로 쓰면 조건이 참이 되지 않아요.",
+    "'__main__'을 따옴표 없이 쓰면 NameError가 나요.",
+    "def main():만 만들고 진입점에서 main()을 부르지 않으면 아무것도 실행되지 않아요."
+  ]
+}

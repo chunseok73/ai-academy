@@ -1,0 +1,36 @@
+{
+  "topic_code": "1.6.1",
+  "title": "turtle로 도형 그리기",
+  "summary": "turtle은 화면 위 거북이에게 앞으로 가기와 돌기를 시켜 선을 그리는 모듈이에요. 반복문과 함께 쓰면 도형을 쉽게 그려요. 그림 창이 필요해서 복습 화면이 아니라 내 컴퓨터(IDLE, VS Code)에서 실행해요.",
+  "points": [
+    {
+      "name": "t = turtle.Turtle()",
+      "text": "거북이 한 마리를 만들어요. 처음에는 화면 가운데(0, 0)에서 오른쪽을 보고 있어요."
+    },
+    {
+      "name": "forward(거리) · left(각도)",
+      "text": "forward는 보는 방향으로 이동하며 선을 그리고, left·right는 그 자리에서 각도만큼 돌아요."
+    },
+    {
+      "name": "정다각형",
+      "text": "변을 그리고 도는 일을 변의 개수만큼 반복해요. 한 바퀴가 360도라서 정n각형은 한 번에 360 ÷ n도씩 돌아요."
+    },
+    {
+      "name": "penup() · goto(x, y) · pendown()",
+      "text": "펜을 들면 선 없이 이동하고, 내려야 다시 그려요. goto는 좌표로 바로 이동해요."
+    },
+    {
+      "name": "turtle.done()",
+      "text": "그리기가 끝난 뒤 창을 띄운 채로 기다려요. 마지막 줄에 써요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import turtle\n\nt = turtle.Turtle()\nt.shape(\"turtle\")\n\nfor _ in range(4):\n    t.forward(100)\n    t.left(90)\n\nt.penup()\nt.goto(-150, 0)\nt.pendown()\nt.circle(50)\n\nturtle.done()"
+  },
+  "mistakes": [
+    "파일 이름을 turtle.py로 지으면 import turtle이 내 파일을 불러와 AttributeError가 나요.",
+    "도는 각도는 도형의 안쪽 각이 아니에요. 정삼각형의 안쪽 각은 60도지만 거북이는 120도씩 돌아야 해요.",
+    "turtle.done()을 빠뜨리면 실행 환경에 따라 그림 창이 바로 닫혀요."
+  ]
+}
