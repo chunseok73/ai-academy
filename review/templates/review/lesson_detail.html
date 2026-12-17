@@ -12,7 +12,7 @@
         h1 { font-size: clamp(26px, 4vw, 36px); margin: 10px 0 24px; }
         h2 { margin: 0 0 8px; font-size: 23px; }
         h3 { margin: 0 0 8px; font-size: 16px; }
-        article { background: white; border: 1px solid #dce3ee; border-radius: 16px; padding: clamp(16px, 4vw, 32px); margin-bottom: 24px; }
+        article { background: white; border: 1px solid #dce3ee; border-radius: 16px; padding: clamp(16px, 4vw, 32px); margin-bottom: 24px; scroll-margin-top: 16px; }
         .problem { padding: 16px 20px; background: #f3f6fb; border-left: 4px solid #4878cd; margin: 16px 0 24px; border-radius: 6px; overflow-wrap: anywhere; }
         .problem p:first-child { margin-top: 0; }
         .problem p:last-child { margin-bottom: 0; }
@@ -68,7 +68,7 @@
         <p>{{ lesson.topic.code }} · {{ lesson.topic.breadcrumb }}</p>
     {% endif %}    
     {% for exercise in exercises %}
-    <article>
+    <article id="exercise-{{ exercise.id }}">
         {% with kind=exercise.guidance.kind|default:"code" language=exercise.guidance.language|default:"python" %}
         <h2>{{ exercise.title }}</h2>
         {% if exercise.guidance.practice_for %}

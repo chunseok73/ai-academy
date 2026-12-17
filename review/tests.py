@@ -1,7 +1,8 @@
 import json
 
 from django.core.management.base import CommandError
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
+from django.urls import reverse
 
 from .management.commands.import_problem_bank import BANK_DIR, check_problem
 from .sql_runner import run_sql, split_statements
@@ -71,3 +72,50 @@ class ProblemBankTests(SimpleTestCase):
         for path in BANK_DIR.glob("2.2.1-sql-*.json"):
             with self.subTest(path.name):
                 self.assertFalse(path.read_bytes().startswith(b"\xef\xbb\xbf"))
+
+
+class SaveCodeRedirectTests(TestCase):
+    """풀이 저장·복습 완료 뒤 맨 위가 아니라 누른 문제 자리로 돌아오는지 확인합니다."""
+
+    def setUp(self):
+        from datetime import date
+
+        from django.contrib.auth import get_user_model
+
+        from academy.models import Course, Offering
+        from .models import Exercise, Lesson
+
+        course = Course.objects.create(code="T1", name="시험 과정", description="시험")
+        offering = Offering.objects.create(
+            course=course, name="시험 반", instructor_name="강사",
+            start_date=date(2026, 1, 1), end_date=date(2026, 12, 31), schedule="평일",
+        )
+        self.lesson = Lesson.objects.create(offering=offering, title="시험 수업", lesson_date=date(2026, 1, 2))
+        self.exercise = Exercise.objects.create(lesson=self.lesson, title="문제", description="설명")
+        self.practice = Exercise.objects.create(
+            lesson=self.lesson, title="비슷한 문제", description="설명",
+            guidance={"practice_for": self.exercise.pk},
+        )
+        user = get_user_model().objects.create_user("staff", password="pw", is_staff=True)
+        self.client.force_login(user)
+
+    def test_save_returns_to_exercise(self):
+        response = self.client.post(reverse("review:save_code", args=[self.exercise.pk]), {"code": "print(1)"})
+        self.assertRedirects(
+            response, f"{reverse('review:lesson_detail', args=[self.lesson.pk])}#exercise-{self.exercise.pk}",
+            fetch_redirect_response=False,
+        )
+
+    def test_complete_on_practice_returns_to_exercise(self):
+        response = self.client.post(
+            reverse("review:save_code", args=[self.practice.pk]), {"code": "", "completion": "complete"},
+        )
+        self.assertRedirects(
+            response,
+            f"{reverse('review:lesson_detail', args=[self.lesson.pk])}?practice={self.practice.pk}#exercise-{self.practice.pk}",
+            fetch_redirect_response=False,
+        )
+
+    def test_page_has_exercise_anchor(self):
+        response = self.client.get(reverse("review:lesson_detail", args=[self.lesson.pk]))
+        self.assertContains(response, f'<article id="exercise-{self.exercise.pk}">')
