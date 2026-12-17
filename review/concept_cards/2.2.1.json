@@ -1,0 +1,34 @@
+{
+  "topic_code": "2.2.1",
+  "title": "SELECT로 필요한 열만 골라 보기",
+  "summary": "SELECT는 테이블에서 보고 싶은 열을 골라 결과 표로 보여 주는 문장이에요. 결과의 열 이름은 AS로 바꾸고, 같은 값이 여러 번 나오면 DISTINCT로 한 번씩만 볼 수 있어요.",
+  "points": [
+    {
+      "name": "SELECT 열 FROM 테이블;",
+      "text": "SELECT 뒤에 볼 열을 쉼표로 구분해 적고, FROM 뒤에 테이블 이름을 적어요. 모든 열을 볼 때는 열 이름 대신 *를 써요."
+    },
+    {
+      "name": "열 AS 별칭",
+      "text": "결과 표에 보이는 열 이름만 바꿔요. 테이블에 저장된 열 이름은 그대로예요. AS는 생략할 수 있지만 적어 두면 읽기 쉬워요."
+    },
+    {
+      "name": "SELECT DISTINCT 열",
+      "text": "같은 값이 여러 행에 있으면 한 번만 보여 줘요. DISTINCT는 SELECT 바로 뒤에 써요."
+    },
+    {
+      "name": "결과 순서",
+      "text": "ORDER BY가 없으면 DB가 행 순서를 약속하지 않아요. 이 복습의 문제는 테이블에 저장된 순서대로 나오는 것을 기준으로 해요. 순서를 정하는 방법은 2.2.3에서 배워요."
+    }
+  ],
+  "example": {
+    "language": "sql",
+    "setup_sql": "CREATE TABLE books (\n    id INTEGER PRIMARY KEY,\n    title TEXT,\n    author TEXT,\n    price INTEGER\n);\nINSERT INTO books (id, title, author, price) VALUES\n    (1, '파이썬 첫걸음', '한빛', 18000),\n    (2, 'SQL 입문', '정민', 22000),\n    (3, '데이터 읽기', '한빛', 25000);\n",
+    "code": "SELECT title AS 제목, price AS 가격\nFROM books;\n\nSELECT DISTINCT author AS 저자\nFROM books;",
+    "output": "제목 | 가격\n파이썬 첫걸음 | 18000\nSQL 입문 | 22000\n데이터 읽기 | 25000\n\n저자\n한빛\n정민"
+  },
+  "mistakes": [
+    "열 이름 사이의 쉼표를 빠뜨리면 뒤의 열 이름이 앞 열의 별칭이 돼요. SELECT name salary는 name 열을 salary라는 이름으로 보여 줘요.",
+    "DISTINCT를 문장 끝이나 AS 뒤에 쓰면 오류가 나요. 항상 SELECT 바로 뒤에 써요.",
+    "별칭에 띄어쓰기가 있으면 큰따옴표로 감싸요. 예: salary AS \"월 급여\""
+  ]
+}

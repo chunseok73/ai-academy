@@ -1,0 +1,48 @@
+{# 소분류 개념 카드. lesson_detail.html에서 card 값을 넘겨 include합니다. #}
+<style>
+    .concept-card { background: #fffdf5; border: 1px solid #ecdca8; border-radius: 16px; padding: clamp(16px, 4vw, 32px); margin-bottom: 24px; }
+    .concept-card .concept-label { margin: 0 0 4px; color: #8a6400; font-size: 14px; font-weight: 700; }
+    .concept-card h2 { margin: 0 0 8px; font-size: 23px; }
+    .concept-card .concept-summary { margin: 0 0 16px; }
+    .concept-card dl { margin: 0 0 16px; }
+    .concept-card dt { margin-top: 12px; font: 600 15px/1.5 Consolas, "IBM Plex Mono", monospace; color: #20334d; }
+    .concept-card dd { margin: 2px 0 0; }
+    .concept-card h3 { margin: 20px 0 8px; font-size: 16px; }
+    .concept-card pre { margin: 0 0 12px; padding: 14px 16px; border-radius: 8px; overflow: auto; white-space: pre; font: 15px/1.6 Consolas, "IBM Plex Mono", monospace; }
+    .concept-card .concept-code { background: #17191e; color: #e9edf4; }
+    .concept-card .concept-output { background: #141b28; color: #e6edf8; }
+    .concept-card .concept-setup pre { background: #f3f6fb; color: #182238; font-size: 14px; }
+    .concept-card ul { margin: 0; padding-left: 22px; }
+    .concept-card li + li { margin-top: 6px; }
+</style>
+<section class="concept-card" aria-labelledby="concept-card-title">
+    <p class="concept-label">개념 카드 · {{ code }}</p>
+    <h2 id="concept-card-title">{{ card.title }}</h2>
+    <p class="concept-summary">{{ card.summary }}</p>
+    <dl>
+        {% for point in card.points %}
+        <dt>{{ point.name }}</dt>
+        <dd>{{ point.text }}</dd>
+        {% endfor %}
+    </dl>
+    {% if card.example %}
+    <h3>예시</h3>
+    {% if card.example.setup_sql %}
+    <details class="concept-setup">
+        <summary>예시 테이블 보기</summary>
+        <pre>{{ card.example.setup_sql }}</pre>
+    </details>
+    {% endif %}
+    <pre class="concept-code">{{ card.example.code }}</pre>
+    {% if card.example.output %}
+    <p>실행 결과</p>
+    <pre class="concept-output">{{ card.example.output }}</pre>
+    {% endif %}
+    {% endif %}
+    {% if card.mistakes %}
+    <h3>자주 하는 실수</h3>
+    <ul>
+        {% for mistake in card.mistakes %}<li>{{ mistake }}</li>{% endfor %}
+    </ul>
+    {% endif %}
+</section>

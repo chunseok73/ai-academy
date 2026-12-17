@@ -67,6 +67,7 @@
     {% if lesson.topic %}
         <p>{{ lesson.topic.code }} · {{ lesson.topic.breadcrumb }}</p>
     {% endif %}    
+    {% if lesson.topic.concept_card and not request.GET.practice %}{% include "review/concept_card.html" with card=lesson.topic.concept_card code=lesson.topic.code only %}{% endif %}
     {% for exercise in exercises %}
     <article>
         {% with kind=exercise.guidance.kind|default:"code" language=exercise.guidance.language|default:"python" %}

@@ -13,6 +13,8 @@ class CurriculumTopic(models.Model):
     unit = models.CharField("중분류", max_length=100)
     title = models.CharField("소분류", max_length=100)
     order = models.PositiveIntegerField("표시 순서", default=0)
+    # import_concept_cards 명령이 review/concept_cards/*.json 내용을 넣습니다.
+    concept_card = models.JSONField("개념 카드", default=dict, blank=True)
 
     class Meta:
         ordering = ["order", "id"]

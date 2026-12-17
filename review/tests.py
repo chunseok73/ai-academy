@@ -1,8 +1,12 @@
 import json
+from io import StringIO
 
+from django.core.management import call_command
 from django.core.management.base import CommandError
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, TestCase
+from django.urls import reverse
 
+from .management.commands.import_concept_cards import CARD_DIR, check_card
 from .management.commands.import_problem_bank import BANK_DIR, check_problem
 from .sql_runner import run_sql, split_statements
 from .views import sql_output_hint, sql_syntax_hint
@@ -71,3 +75,73 @@ class ProblemBankTests(SimpleTestCase):
         for path in BANK_DIR.glob("2.2.1-sql-*.json"):
             with self.subTest(path.name):
                 self.assertFalse(path.read_bytes().startswith(b"\xef\xbb\xbf"))
+
+
+class ConceptCardFileTests(SimpleTestCase):
+    def test_every_card_file_passes_checks(self):
+        files = sorted(CARD_DIR.glob("*.json"))
+        self.assertTrue(files)
+        for path in files:
+            with self.subTest(path.name):
+                self.assertFalse(path.read_bytes().startswith(b"\xef\xbb\xbf"))
+                check_card(path.name, json.loads(path.read_text(encoding="utf-8")))
+
+    def test_wrong_example_output_is_rejected(self):
+        card = {
+            "topic_code": "2.2.1", "title": "x", "summary": "x",
+            "points": [{"name": "x", "text": "x"}],
+            "example": {"language": "sql", "setup_sql": SETUP,
+                        "code": "SELECT a FROM t;", "output": "a\n1"},
+        }
+        with self.assertRaises(CommandError):
+            check_card("x.json", card)
+        card["example"]["output"] = "a\n1\n2"
+        check_card("x.json", card)
+
+    def test_unknown_key_is_rejected(self):
+        card = {"topic_code": "2.2.1", "title": "x", "summary": "x",
+                "points": [{"name": "x", "text": "x"}], "mistake": []}
+        with self.assertRaises(CommandError):
+            check_card("x.json", card)
+
+
+class ConceptCardImportTests(TestCase):
+    def setUp(self):
+        from datetime import date
+        from django.contrib.auth import get_user_model
+        from academy.models import Course, Offering
+        from .models import CurriculumTopic, Lesson
+
+        course = Course.objects.create(code="AI", name="AI", description="x")
+        self.offering = Offering.objects.create(
+            course=course, name="1기", instructor_name="강사",
+            start_date=date(2026, 1, 1), end_date=date(2026, 12, 31),
+        )
+        topic = CurriculumTopic.objects.create(
+            course=course, code="2.2.1", section="DB", unit="데이터 조회",
+            title="SELECT·별칭·DISTINCT",
+        )
+        self.lesson = Lesson.objects.create(
+            offering=self.offering, topic=topic, title="2.2.1 복습", lesson_date=date(2026, 12, 1),
+        )
+        self.user = get_user_model().objects.create_user("staff", password="pw", is_staff=True)
+
+    def test_apply_then_page_shows_card(self):
+        out = StringIO()
+        call_command("import_concept_cards", "--apply", "--offering-id", str(self.offering.pk), stdout=out)
+        self.assertIn("새로 등록: 1개", out.getvalue())
+        out = StringIO()
+        call_command("import_concept_cards", "--apply", "--offering-id", str(self.offering.pk), stdout=out)
+        self.assertIn("변경 없음: 1개", out.getvalue())
+
+        self.client.force_login(self.user)
+        url = reverse("review:lesson_detail", args=[self.lesson.pk])
+        page = self.client.get(url)
+        self.assertContains(page, "개념 카드 · 2.2.1")
+        self.assertContains(page, "SELECT로 필요한 열만 골라 보기")
+        self.assertNotContains(self.client.get(url, {"practice": "999"}), "개념 카드 ·", status_code=404)
+
+    def test_page_without_card(self):
+        self.client.force_login(self.user)
+        page = self.client.get(reverse("review:lesson_detail", args=[self.lesson.pk]))
+        self.assertNotContains(page, "개념 카드 ·")
