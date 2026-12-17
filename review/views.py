@@ -186,9 +186,10 @@ def save_code(request, exercise_id):
     LearningProgress.objects.update_or_create(
         user=request.user, exercise=exercise, defaults=changes,
     )
-    if exercise.guidance.get("practice_for"):
-        return redirect(reverse("review:lesson_detail", args=[exercise.lesson_id], query={"practice": exercise.pk}))
-    return redirect("review:lesson_detail", lesson_id=exercise.lesson_id)
+    # 저장 뒤 맨 위가 아니라 방금 누른 문제 자리로 돌아오도록 문제 위치(#exercise-번호)를 붙입니다.
+    query = {"practice": exercise.pk} if exercise.guidance.get("practice_for") else None
+    url = reverse("review:lesson_detail", args=[exercise.lesson_id], query=query)
+    return redirect(f"{url}#exercise-{exercise.pk}")
 
 
 def normalize_output(text):
