@@ -7,17 +7,20 @@ DB나 서버는 건드리지 않고, 저장소 안의 JSON 파일만 만듭니�
 
 ## 필요한 입력
 
-`tools/textbook/input/` 아래에 이렇게 둡니다(저장소에는 올리지 않음, .gitignore).
+입력 폴더(INPUT_DIR) 하나에 이렇게 둡니다. 노트북 세션이 저장소의 `textbook/` 폴더로 올리면
+INPUT_DIR = `textbook`, 채널 첨부로 받으면 `tools/textbook/input/`(.gitignore)에 풀어 둡니다.
 
 ```
-input/
-  _src/vol02.txt ... vol11.txt      원고
+INPUT_DIR/
+  _src/vol01.txt ... vol29.txt      원고
   _src/units.js                     단원 목록(선택)
-  02권_자료형입력과조건문/practice/... 권 폴더의 practice (권별 ZIP을 풀면 나옴)
-  ...
+  02권_자료형입력과조건문/practice/... 권 폴더 (또는 volumes/ 아래)
+  02권_자료형입력과조건문.zip         폴더 대신 권별 ZIP도 됨 (또는 zips/ 아래, input_extracted/에 풀림)
 ```
 
 원고의 `@dir` 값이 권 폴더 이름입니다. `{{file:...}}`, `{{run:...}}`, `{{sql:...}}`는 그 폴더 기준 경로입니다.
+큰 데이터 파일(csv, 모델 파일)은 없어도 됩니다. 실행 결과는 원고의 ✔ 결과와 해답 파일로 확인합니다.
+교재 원본 폴더는 사이트 반영 브랜치에는 넣지 않습니다(서버에 올라가지 않게).
 
 ## 단계
 
@@ -50,5 +53,10 @@ input/
   `setup_sql`에 필요한 행만 넣고, MariaDB 전용 함수(`date_add`, `interval`, `if()`,
   `concat` 등)는 SQLite 문법으로 바꾼 뒤 `review.sql_runner.run_sql`로 예상 출력을 만듭니다.
   권한·프로시저·트리거처럼 SQLite에 없는 기능은 퀴즈형으로 바꿉니다.
+- **3번 영역 이후(NumPy·Pandas·시각화·Django·Git·TensorFlow·LLM·FastAPI·React)**: 사이트 실행기는
+  표준 Python만 돌려서(패키지를 불러오지 않음) 이 코드는 브라우저에서 실행되지 않습니다. 개념 카드는
+  그대로 옮기고, 문제는 "코드의 출력 고르기(choice)", "빈칸 단어(short)", "명령 순서(order)"로 만듭니다.
+  카드 예시는 교재 ✔ 결과를 output으로 붙입니다(파이썬 카드 output은 importer가 실행 검사하지 않음).
+  NumPy·Pandas는 Pyodide에서 돌릴 수 있으니 나중에 실행기에서 패키지를 불러오게 바꾸면 code 문제로 바꿀 수 있습니다.
 - **교재의 Slack 기록·수강생 메시지·로컬 경로(C:\...)는 옮기지 않습니다.**
 - 예상 출력은 반드시 실제 실행 결과로 채우고, 교재 ✔ 결과와 다르면 이유를 확인합니다.

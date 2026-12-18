@@ -18,11 +18,13 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 STAGING = HERE / "staging"
 TOPIC_MAP = HERE / "topic_map.json"
+UNIT_MAP = HERE / "unit_map.json"
 
 PRACTICE_RE = re.compile(r"^(?P<area>\d+) 실습 (?P<no>\d+)\s*(?P<title>.*)$")
 H1_PREFIX_RE = re.compile(r"^(?P<area>\d+) (?:Python 기초|SQL|[^ ]+) (?P<title>.+)$")
@@ -130,6 +132,36 @@ def run_python(voldir, rel, inputs, timeout=15):
     return {"ok": result.returncode == 0, "output": output}
 
 
+EXTRACT_DIR = HERE / "input_extracted"
+
+
+def find_volume_dir(input_dir, name):
+    """권 폴더를 찾습니다. 폴더가 없고 '<권 폴더>.zip'이 있으면 input_extracted/에 풉니다."""
+    if not name:
+        return None
+    for base in (input_dir, input_dir / "volumes"):
+        if (base / name).is_dir():
+            return base / name
+    for base in (input_dir, input_dir / "volumes", input_dir / "zips"):
+        archive = base / f"{name}.zip"
+        if archive.is_file():
+            target = EXTRACT_DIR / name
+            if not target.is_dir():
+                with zipfile.ZipFile(archive) as zf:
+                    for member in zf.namelist():
+                        dest = (target / member).resolve()
+                        if not str(dest).startswith(str(target.resolve())):
+                            raise SystemExit(f"{archive.name}: 폴더 밖을 가리키는 경로 {member}")
+                    zf.extractall(target)
+                # ZIP 안에 권 폴더가 한 겹 더 있으면 그 안을 씁니다.
+                inner = target / name
+                if inner.is_dir():
+                    return inner
+            inner = target / name
+            return inner if inner.is_dir() else target
+    return None
+
+
 def classify_h1(title):
     if title.startswith("힌트와 오류 해결"):
         return "hints"
@@ -142,8 +174,15 @@ def classify_h1(title):
     return "concept"
 
 
-def group(meta, blocks, voldir, do_run, topic_map):
-    """블록을 장(h1) → 절(h2)로 묶고 실습 번호별로 정리합니다."""
+def group(meta, blocks, voldir, do_run, topic_map, unit_map):
+    """블록을 장(h1) → 절(h2)로 묶고 실습 번호별로 정리합니다.
+
+    장의 소분류는 topic_map.json('권:장 제목')이 먼저이고, 없으면 그 장이 속한
+    교재 단원(@unit의 제목과 같은 장부터 다음 단원 전까지)의 unit_map.json 후보가
+    하나뿐일 때 그것을 씁니다.
+    """
+    unit_by_title = {u["title"]: u["id"] for u in meta["units"]}
+    unit = None
     chapters = []
     intro = []
     current = None
@@ -152,11 +191,23 @@ def group(meta, blocks, voldir, do_run, topic_map):
         if block["type"] == "h1":
             match = H1_PREFIX_RE.match(block["text"])
             short = match.group("title") if match else block["text"]
+            kind = classify_h1(block["text"])
+            unit = unit_by_title.get(block["text"], unit)
+            key = f'{meta.get("vol")}:{block["text"]}'
+            candidates = unit_map.get(unit, []) if unit else []
+            if key in topic_map:
+                topic_code = topic_map[key]
+            elif len(candidates) == 1 and kind in ("concept", "fill", "make"):
+                topic_code = candidates[0]
+            else:
+                topic_code = None
             current = {
                 "title": block["text"],
                 "short_title": short,
-                "kind": classify_h1(block["text"]),
-                "topic_code": topic_map.get(f'{meta.get("vol")}:{block["text"]}'),
+                "kind": kind,
+                "unit": unit if kind in ("concept", "fill", "make") else None,
+                "unit_candidates": candidates if topic_code is None else [],
+                "topic_code": topic_code,
                 "sections": [],
             }
             chapters.append(current)
@@ -229,6 +280,7 @@ def main():
 
     topic_map = json.loads(TOPIC_MAP.read_text(encoding="utf-8")) if TOPIC_MAP.exists() else {}
     topic_map = {k: v for k, v in topic_map.items() if not k.startswith("_")}
+    unit_map = json.loads(UNIT_MAP.read_text(encoding="utf-8")) if UNIT_MAP.exists() else {}
     STAGING.mkdir(exist_ok=True)
     only = set(args.only.split(",")) if args.only else None
 
@@ -238,15 +290,17 @@ def main():
         vol = meta.get("vol", src.stem[3:])
         if only and vol not in only:
             continue
-        voldir = args.input_dir / meta["dir"] if meta.get("dir") else None
-        if voldir is not None and not voldir.is_dir():
+        voldir = find_volume_dir(args.input_dir, meta.get("dir"))
+        if meta.get("dir") and voldir is None:
             print(f"{src.name}: 권 폴더 {meta['dir']} 없음 → 파일 내용·실행 결과 없이 원고만 정리")
             voldir = None
-        intro, chapters = group(meta, blocks, voldir, args.run, topic_map)
+        intro, chapters = group(meta, blocks, voldir, args.run, topic_map, unit_map)
         practices = collect_practices(chapters)
         for chapter in chapters:
             if chapter["kind"] in ("concept", "fill", "make") and chapter["topic_code"] is None:
-                unmapped.append(f'{vol}:{chapter["title"]}')
+                hint = (f' (단원 {chapter["unit"]} 후보: {", ".join(chapter["unit_candidates"]) or "사이트에 없음"})'
+                        if chapter["unit"] else " (단원 모름)")
+                unmapped.append(f'"{vol}:{chapter["title"]}"{hint}')
         out = {"meta": meta, "intro": intro, "chapters": chapters, "practices": practices}
         (STAGING / f"vol{vol}.json").write_text(
             json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
