@@ -7,8 +7,16 @@ DB나 서버는 건드리지 않고, 저장소 안의 JSON 파일만 만듭니�
 
 ## 필요한 입력
 
-입력 폴더(INPUT_DIR) 하나에 이렇게 둡니다. 노트북 세션이 저장소의 `textbook/` 폴더로 올리면
-INPUT_DIR = `textbook`, 채널 첨부로 받으면 `tools/textbook/input/`(.gitignore)에 풀어 둡니다.
+입력 폴더(INPUT_DIR) 하나에 이렇게 둡니다.
+
+- **저장소로 받을 때**: 원본 교재는 사이트 코드와 기록을 공유하지 않는 별도 브랜치
+  `textbook-source`(orphan 브랜치)의 `textbook/` 폴더에만 올립니다. 사이트 브랜치에는 절대 합치지 않습니다.
+  변환할 때는 `git worktree add ../textbook-source origin/textbook-source`로 따로 꺼내
+  INPUT_DIR = `../textbook-source/textbook`로 씁니다.
+- **채널 첨부로 받을 때**: `tools/textbook/input/`(.gitignore)에 풀어 둡니다.
+
+서버는 사이트 반영 브랜치만 `git fetch origin <브랜치>`로 받으므로 원본 교재는 서버에 내려가지 않습니다.
+서버에서 이름 없이 `git fetch`(모든 브랜치)를 하지 않습니다.
 
 ```
 INPUT_DIR/
@@ -20,7 +28,7 @@ INPUT_DIR/
 
 원고의 `@dir` 값이 권 폴더 이름입니다. `{{file:...}}`, `{{run:...}}`, `{{sql:...}}`는 그 폴더 기준 경로입니다.
 큰 데이터 파일(csv, 모델 파일)은 없어도 됩니다. 실행 결과는 원고의 ✔ 결과와 해답 파일로 확인합니다.
-교재 원본 폴더는 사이트 반영 브랜치에는 넣지 않습니다(서버에 올라가지 않게).
+사이트 반영 브랜치에 들어가는 것은 이 도구와 변환 결과 JSON(review/concept_cards, review/problem_bank)뿐입니다.
 
 ## 단계
 
