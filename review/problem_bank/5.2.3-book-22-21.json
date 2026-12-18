@@ -1,0 +1,23 @@
+{
+  "id": "5.2.3-book-22-21",
+  "topic_code": "5.2.3",
+  "title": "팀 저장소에서 충돌을 만들고 해결하는 순서",
+  "description": "팀장(leader)과 팀원(member)이 원격 저장소 team.git을 함께 써요. 두 사람이 hello.py의 같은 줄을 다르게 고쳐 충돌이 생겼을 때 해결하는 과정을 순서대로 놓으세요.",
+  "kind": "order",
+  "items": [
+    "팀원: member-work 브랜치에서 hello.py를 고쳐 commit하고 push",
+    "팀장: master에서 같은 줄을 다르게 고쳐 commit하고 push",
+    "팀원: git checkout master 뒤 git pull origin master",
+    "팀원: git merge member-work (CONFLICT 발생)",
+    "팀원: hello.py에서 <<<<<<< ======= >>>>>>> 표시를 지우고 남길 내용으로 고치기",
+    "팀원: git add hello.py 뒤 git commit으로 병합 완료",
+    "팀원: git push origin master"
+  ],
+  "explanation": "충돌은 같은 줄을 서로 다르게 고친 두 커밋을 합칠 때 생겨요. 먼저 최신 master를 받은 뒤 내 브랜치를 합치고, 충돌 표시를 지워 내용을 정한 다음 add와 commit으로 병합을 끝내요. 표시를 남긴 채 커밋하면 코드가 실행되지 않아요.",
+  "hints": [],
+  "prerequisites": [
+    "git push·pull",
+    "브랜치와 merge"
+  ],
+  "next_use": "GitHub의 풀 리퀘스트에서 충돌이 나도 같은 방법(받기 → 합치기 → 고치기 → 커밋)으로 해결해요."
+}

@@ -1,0 +1,37 @@
+{
+  "topic_code": "3.2.1",
+  "title": "Pandas Series·DataFrame과 행·열 고르기",
+  "summary": "Series는 이름표(index)가 붙은 1차원 데이터이고, DataFrame은 행과 열이 있는 표예요. 열은 df['열'], 행은 loc(이름표)나 iloc(위치)로 골라요.",
+  "points": [
+    {
+      "name": "pd.Series · pd.DataFrame",
+      "text": "import pandas as pd로 불러와요. pd.Series(리스트, index=[...])는 이름표 붙은 값, pd.DataFrame(딕셔너리)는 키가 열 이름인 표예요."
+    },
+    {
+      "name": "df['열'] · df[['열1', '열2']]",
+      "text": "열 하나는 Series로, 대괄호 두 겹으로 여러 열을 주면 DataFrame으로 나와요."
+    },
+    {
+      "name": "loc와 iloc",
+      "text": "loc는 이름표, iloc는 위치로 찾아요. 슬라이스에서 loc[0:1]은 끝을 포함하고, iloc[0:1]은 끝을 포함하지 않아요."
+    },
+    {
+      "name": "조건으로 고르기",
+      "text": "df[df['score'] >= 80]은 SQL의 WHERE처럼 True인 행만 남겨요. 조건 여러 개는 (조건1) & (조건2)처럼 괄호로 묶어요."
+    },
+    {
+      "name": "새 열 · 정렬",
+      "text": "df['새열'] = 식으로 열을 만들고, df.sort_values(by='score', ascending=False)로 정렬해요. 정렬은 새 표를 돌려줘요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"name\": [\"민지\", \"준호\", \"서연\", \"도윤\"],\n    \"score\": [88, 72, 95, 64],\n})\ndf[\"pass\"] = df[\"score\"] >= 70\n\nprint(df.loc[0:1])\nprint(df.iloc[0:1])\nprint(df[df[\"score\"] >= 80])\nprint(df.sort_values(by=\"score\", ascending=False)[\"name\"].tolist())",
+    "output": "  name  score  pass\n0   민지     88  True\n1   준호     72  True\n  name  score  pass\n0   민지     88  True\n  name  score  pass\n0   민지     88  True\n2   서연     95  True\n['서연', '민지', '준호', '도윤']"
+  },
+  "mistakes": [
+    "df.loc[0:2]와 df.iloc[0:2]의 행 수가 달라요. loc는 끝 이름표를 포함해서 3행, iloc는 2행이에요.",
+    "조건 두 개를 and로 이으면 오류가 나요. Series끼리는 &, |를 쓰고 각 조건을 괄호로 감싸요.",
+    "sort_values()나 조건 고르기는 원본을 바꾸지 않아요. 결과를 쓰려면 변수에 다시 저장해요."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "2.5.4-book-10-26",
+  "topic_code": "2.5.4",
+  "title": "직무별 평균 급여를 OUT으로 돌려주기",
+  "description": "직무를 받아 그 직무 사원의 평균 급여를 OUT 매개변수로 돌려주는 프로시저 study_avg_job을 만들었어요. 'MANAGER'로 호출해 결과를 보려면 어떻게 해야 할까요?\n\nCREATE PROCEDURE study_avg_job(IN p_job VARCHAR(9), OUT p_avg DECIMAL(7,2))\nBEGIN\n    SELECT AVG(sal) INTO p_avg FROM emp WHERE job = p_job;\nEND //",
+  "kind": "choice",
+  "choices": [
+    "CALL study_avg_job('MANAGER', @avg); 뒤에 SELECT @avg;",
+    "SELECT study_avg_job('MANAGER');",
+    "CALL study_avg_job('MANAGER'); 뒤에 SELECT p_avg;",
+    "CALL study_avg_job(@avg, 'MANAGER'); 뒤에 SELECT @avg;"
+  ],
+  "answer": 1,
+  "explanation": "OUT 매개변수 자리에는 결과를 받을 사용자 변수(@avg)를 넘겨요. 프로시저가 그 변수에 값을 넣으면 SELECT @avg로 확인해요. 매개변수 순서는 선언한 순서(직무, 결과)와 같아야 하고, p_avg는 프로시저 안에서만 쓰는 이름이라 밖에서는 보이지 않아요. MANAGER 세 명의 평균은 2758.33이에요.",
+  "hints": [],
+  "prerequisites": [
+    "IN / OUT 매개변수",
+    "SELECT ... INTO"
+  ],
+  "next_use": "함수가 return으로 값을 돌려주듯, 프로시저는 OUT 매개변수로 값을 돌려줘요."
+}

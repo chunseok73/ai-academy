@@ -1,0 +1,20 @@
+{
+  "id": "3.1.1-book-12-15",
+  "topic_code": "3.1.1",
+  "title": "월별 판매량을 분기별 표로 바꾸기",
+  "description": "1~12월 판매량 배열을 4행 3열(분기 × 월) 표로 바꾸고, 2분기와 분기별 마지막 달을 꺼내세요. None 세 곳을 고치면 돼요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import numpy as np\n\nsales = np.array([120, 135, 150, 160, 158, 170, 180, 175, 165, 150, 140, 190])\n\nquarters = None                    # 빈칸 1: sales를 4행 3열(분기 × 월)로\nprint(\"분기별 표:\")\nprint(quarters)\nprint(\"2분기(4~6월):\", None)        # 빈칸 2: quarters의 두 번째 행\nprint(\"분기별 마지막 달:\", None)     # 빈칸 3: quarters의 모든 행, 마지막 열\n",
+  "expected_output": "분기별 표:\n[[120 135 150]\n [160 158 170]\n [180 175 165]\n [150 140 190]]\n2분기(4~6월): [160 158 170]\n분기별 마지막 달: [150 170 165 190]",
+  "hints": [
+    "분기 4개 × 월 3개이니 sales.reshape(4, 3)이에요.",
+    "두 번째 행은 위치 번호 1이에요. 2차원 배열에 숫자 하나만 쓰면 행 하나가 나와요.",
+    "'모든 행'은 :, '마지막 열'은 -1이라 quarters[:, -1]이에요."
+  ],
+  "prerequisites": [
+    "리스트 인덱싱",
+    "import numpy as np"
+  ],
+  "next_use": "행·열 위치로 꺼내는 방법은 3.2.1에서 pandas의 iloc으로 그대로 이어져요."
+}

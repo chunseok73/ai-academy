@@ -1,0 +1,21 @@
+{
+  "id": "2.7.2-book-12-08",
+  "topic_code": "2.7.2",
+  "title": "점수 테이블 만들고 조회하기",
+  "description": "study_py_score 테이블을 지우고(drop table if exists) 다시 만든 뒤(name 기본키, score 정수 필수), 민수 88, 철수 95, 영희 72, 지영 64 네 행을 자리표시자로 넣고 commit하세요. 그다음 score가 80 이상인 행을 점수가 높은 순서로 조회해 '이름 점수' 모양으로 출력해요. 80도 자리표시자로 넘겨요. 교재는 MariaDB와 PyMySQL로 연습하지만, 여기서는 브라우저에서 바로 돌도록 같은 방식의 sqlite3를 써요. PyMySQL의 자리표시자는 %s, sqlite3는 ?인 것만 달라요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncur = con.cursor()\n# 1. drop table if exists / create table\n# 2. 네 행 넣고 commit\n# 3. score가 80 이상인 행을 높은 순서로 출력 (80도 ?로)\n",
+  "expected_output": "철수 95\n민수 88",
+  "hints": [
+    "순서는 connect → cursor → drop/create → insert 반복 → commit이에요.",
+    "조회는 'select name, score from study_py_score where score >= ? order by score desc'이고 값은 (80,)이에요.",
+    "fetchall()의 각 행은 (이름, 점수) 튜플이라 for name, score in rows:로 나눠 받아요."
+  ],
+  "prerequisites": [
+    "execute와 자리표시자",
+    "commit()",
+    "fetchall()"
+  ],
+  "next_use": "drop table if exists를 앞에 두면 두 번 실행해도 같은 결과가 나와요. 3.3.1에서는 같은 조회 결과를 pandas DataFrame으로 바로 받아요."
+}

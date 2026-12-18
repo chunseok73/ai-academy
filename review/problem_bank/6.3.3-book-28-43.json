@@ -1,0 +1,21 @@
+{
+  "id": "6.3.3-book-28-43",
+  "topic_code": "6.3.3",
+  "title": "같은 그룹이 좋아한 영화 추천 함수",
+  "description": "group_top(df, age, gender, k)는 같은 나이대·성별 그룹에서 평가가 10건 이상인 영화 중 좋아요 비율(like 평균)이 높은 순(같으면 제목 순)으로 k개를 추천해요. 빈칸에 들어갈 정렬은 무엇일까요?\n\ngroup = df[(df[\"user_age\"] == age) & (df[\"user_gender\"] == gender)]\ntable = group.groupby(\"title\")[\"like\"].agg([\"mean\", \"count\"])\ntable = table[table[\"count\"] >= 10].reset_index()\ntable = ___\nreturn table[\"title\"].head(k).tolist()",
+  "kind": "choice",
+  "choices": [
+    "table.sort_values([\"mean\", \"title\"], ascending=[False, True])",
+    "table.sort_values(\"mean\")",
+    "table.sort_values([\"mean\", \"title\"], ascending=False)",
+    "table.sort_index(ascending=False)"
+  ],
+  "answer": 1,
+  "explanation": "기준이 두 개면 리스트로 주고, 방향도 리스트로 하나씩 정해요. 좋아요 비율은 높은 순(False), 제목은 가나다 순(True)이에요. ascending=False 하나만 주면 제목도 거꾸로 정렬돼요. 10건 기준은 평가가 너무 적은 영화가 비율 100%로 위에 오는 것을 막아요.",
+  "hints": [],
+  "prerequisites": [
+    "groupby와 agg",
+    "sort_values"
+  ],
+  "next_use": "그룹 통계 추천은 모델 추천(6.3.3)과 비교하는 기준이 돼요."
+}

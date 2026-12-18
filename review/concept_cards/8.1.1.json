@@ -1,0 +1,36 @@
+{
+  "topic_code": "8.1.1",
+  "title": "JavaScript의 값·배열·객체",
+  "summary": "JavaScript는 브라우저에서 실행되는 언어예요. 변수는 let과 const로 만들고, 배열과 객체로 여러 값을 묶어요. Python과 비슷하지만 자동 자료형 변환에 주의해요.",
+  "points": [
+    {
+      "name": "let · const",
+      "text": "let은 다시 대입할 수 있는 변수, const는 다시 대입할 수 없는 변수예요. 바뀌지 않는 값은 const로 만들어요."
+    },
+    {
+      "name": "=== 와 ==",
+      "text": "== 는 자료형을 맞춘 뒤 비교해서 '1' == 1이 true예요. === 는 자료형까지 같아야 같아서 '1' === 1은 false예요. 보통 ===를 써요."
+    },
+    {
+      "name": "템플릿 문자열",
+      "text": "백틱(`)으로 감싸고 ${name}처럼 값을 넣어요. Python의 f'{name}'과 같아요."
+    },
+    {
+      "name": "배열 [ ]",
+      "text": "push로 뒤에 넣고, length로 개수를 세고, join(', ')으로 이어요. for (const x of 배열)로 하나씩 꺼내요."
+    },
+    {
+      "name": "객체 { 이름: 값 }",
+      "text": "const car = { brand: '현대' }처럼 만들고 car.brand로 꺼내요. Python의 딕셔너리와 비슷해요."
+    },
+    {
+      "name": "JSON.stringify · JSON.parse",
+      "text": "객체를 JSON 글자로 바꾸고, 글자를 다시 객체로 바꿔요. Python의 json.dumps, json.loads와 같아요."
+    }
+  ],
+  "mistakes": [
+    "'2' + 3은 오류 없이 '23'이 돼요(Python은 TypeError). 입력 칸의 값은 늘 글자라서 Number()로 바꾼 뒤 계산해요.",
+    "없는 함수를 부르면 Console에 빨간 ReferenceError가 찍히고 그 script의 나머지 줄은 실행되지 않아요. 화면이 안 바뀌면 Console부터 봐요.",
+    "const로 만든 변수에 다시 대입하면 TypeError가 나요. 바꿔야 하는 값은 let으로 만들어요."
+  ]
+}

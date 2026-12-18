@@ -1,0 +1,20 @@
+{
+  "id": "3.5.2-book-15-54",
+  "topic_code": "3.5.2",
+  "title": "인기 검색어만 골라 모으기",
+  "description": "인기 검색어 페이지의 HTML에서 광고를 뺀 검색어만 리스트로 모으려고 해요. 빈칸 두 곳을 고치세요. 교재는 연습 서버에서 페이지를 받아 오지만, 여기서는 받은 HTML을 글자로 넣어 두었어요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "from bs4 import BeautifulSoup\n\nhtml = \"\"\"\n<ol id=\"keywords\">\n  <li><span class=\"rank\">1</span><span class=\"word\"> 파이썬 </span></li>\n  <li><span class=\"rank\">2</span><span class=\"word\">장고</span></li>\n  <li class=\"ad\"><span class=\"label\">광고</span></li>\n  <li><span class=\"rank\">3</span><span class=\"word\"> 판다스</span></li>\n</ol>\n<ul id=\"news\"><li><span class=\"word\">뉴스</span></li></ul>\n\"\"\"\nsoup = BeautifulSoup(html, \"html.parser\")\n\nitems = []              # 빈칸 1: soup.select로 #keywords 바로 아래의 li를 모두 고르기\nwords = []\nfor li in items:\n    span = li.select_one(\".word\")\n    if span:\n        words.append(None)      # 빈칸 2: span의 글자를 앞뒤 공백 없이 꺼내기\n\nprint(\"li 개수:\", len(items))\nprint(\"검색어:\", words)\n",
+  "expected_output": "li 개수: 4\n검색어: ['파이썬', '장고', '판다스']",
+  "hints": [
+    "id는 #, 바로 아래 자식은 >로 써요: soup.select(\"#keywords > li\")",
+    "글자는 span.get_text(strip=True)로 앞뒤 공백 없이 꺼내요.",
+    "광고 li에는 .word가 없어서 if span:에서 걸러져요. #news의 li는 선택자에 맞지 않아서 처음부터 빠져요."
+  ],
+  "prerequisites": [
+    "CSS 선택자 # . >",
+    "for 반복문"
+  ],
+  "next_use": "선택자로 고른 글자를 리스트로 모으는 과정이 3.5.3에서 여러 페이지를 모아 표로 만드는 첫 단계예요."
+}

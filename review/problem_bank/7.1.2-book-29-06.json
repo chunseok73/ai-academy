@@ -1,0 +1,21 @@
+{
+  "id": "7.1.2-book-29-06",
+  "topic_code": "7.1.2",
+  "title": "LLM에 보낼 메시지 목록 만들기",
+  "description": "ask(question, system=None) 함수는 system이 있으면 시스템 메시지를 먼저 넣고, 그다음 사용자 질문을 넣어 LLM에 보내요. 알맞은 코드는 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "messages = [{\"role\": \"system\", \"content\": system}] if system else []; messages.append({\"role\": \"user\", \"content\": question})",
+    "messages = [{\"role\": \"user\", \"content\": question}, {\"role\": \"system\", \"content\": system}]",
+    "messages = {\"system\": system, \"user\": question}",
+    "messages = [question, system]"
+  ],
+  "answer": 1,
+  "explanation": "messages는 역할(role)과 내용(content)을 가진 딕셔너리의 리스트이고, 시스템 메시지가 맨 앞에 와요. system이 None이면 빈 리스트로 시작해 질문만 넣어요. 응답 글자는 res[\"choices\"][0][\"message\"][\"content\"].strip(), 토큰 수는 res[\"usage\"]에서 꺼내요. 같은 질문에 같은 답을 받으려면 temperature=0을 줘요.",
+  "hints": [],
+  "prerequisites": [
+    "딕셔너리와 리스트",
+    "requests.post와 JSON"
+  ],
+  "next_use": "대화 이력을 이어 갈 때(7.7.3)는 이 messages 리스트에 assistant 답과 다음 질문을 계속 덧붙여요."
+}

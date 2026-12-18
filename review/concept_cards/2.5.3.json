@@ -1,0 +1,37 @@
+{
+  "topic_code": "2.5.3",
+  "title": "제약조건으로 잘못된 값 막기와 뷰",
+  "summary": "제약조건은 테이블에 잘못된 값이 들어오지 못하게 막는 규칙이에요. 뷰는 SELECT 문장에 이름을 붙여 저장한 것이라 테이블처럼 조회할 수 있어요.",
+  "points": [
+    {
+      "name": "PRIMARY KEY · UNIQUE",
+      "text": "PRIMARY KEY는 행을 구별하는 열이라 값이 겹치거나 비면 안 돼요. UNIQUE는 키가 아닌 열(이메일 등)의 값이 겹치지 않게 막아요."
+    },
+    {
+      "name": "NOT NULL · CHECK",
+      "text": "NOT NULL은 빈 값을, CHECK (age >= 0)은 조건에 맞지 않는 값을 막아요."
+    },
+    {
+      "name": "FOREIGN KEY",
+      "text": "다른 테이블의 기본키를 가리켜요. 없는 고객의 주문을 넣거나, 주문이 남은 고객을 지우려 하면 막아요."
+    },
+    {
+      "name": "CREATE VIEW 이름 AS SELECT ...",
+      "text": "뷰는 데이터를 따로 저장하지 않고 SELECT 문장을 저장해요. 원래 테이블이 바뀌면 뷰 결과도 바로 바뀌어요."
+    },
+    {
+      "name": "뷰로 보여 줄 열 제한",
+      "text": "급여 열을 뺀 뷰만 보여 주면, 그 뷰만 볼 수 있는 사용자는 급여를 볼 수 없어요."
+    }
+  ],
+  "example": {
+    "language": "sql",
+    "code": "CREATE TABLE emp_small (\n    empno INTEGER PRIMARY KEY,\n    ename TEXT NOT NULL,\n    sal INTEGER CHECK (sal >= 0),\n    deptno INTEGER\n);\nINSERT INTO emp_small VALUES (1, 'KING', 5000, 10), (2, 'SMITH', 800, 20);\n\nCREATE VIEW v_emp AS\nSELECT empno, ename, deptno FROM emp_small;\n\nUPDATE emp_small SET deptno = 30 WHERE empno = 2;\nSELECT * FROM v_emp;",
+    "output": "empno | ename | deptno\n1 | KING | 10\n2 | SMITH | 30"
+  },
+  "mistakes": [
+    "제약조건에 걸리면 그 INSERT·UPDATE 전체가 실패해요. 오류 메시지의 제약 이름(UNIQUE, FOREIGN KEY 등)을 보고 어느 규칙인지 찾아요.",
+    "SQLite는 외래키 검사가 기본으로 꺼져 있어요. PRAGMA foreign_keys = ON;을 먼저 실행해야 막아 줘요.",
+    "뷰에 데이터를 저장했다고 생각하면 안 돼요. 뷰를 지워도 원래 테이블의 데이터는 그대로예요."
+  ]
+}

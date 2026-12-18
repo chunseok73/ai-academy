@@ -1,0 +1,37 @@
+{
+  "topic_code": "4.4.2",
+  "title": "파일 업로드 폼과 서버 검사",
+  "summary": "파일을 보내는 폼에는 enctype='multipart/form-data'를 붙이고, View에서는 request.FILES로 파일을 받아요. 확장자와 크기 검사는 서버에서 해요.",
+  "points": [
+    {
+      "name": "enctype=\"multipart/form-data\"",
+      "text": "폼이 파일 조각까지 나눠 보내게 해요. 빠뜨리면 파일 이름만 가고 request.FILES가 비어요."
+    },
+    {
+      "name": "request.FILES",
+      "text": "글자 칸은 request.POST, 파일 칸은 request.FILES.get('file')로 받아요. 파일 객체 f는 f.name(원래 이름), f.size(바이트)를 가져요."
+    },
+    {
+      "name": "저장",
+      "text": "Upload(title=..., file=f, orgfile=f.name).save()를 하면 Django가 파일을 upload_to 폴더에 저장하고 DB에 경로를 적어요."
+    },
+    {
+      "name": "확장자 검사",
+      "text": "os.path.splitext(f.name)[1].lower()로 확장자를 소문자로 꺼내 허용 목록과 비교해요. .exe 같은 실행 파일은 막아요."
+    },
+    {
+      "name": "크기 검사",
+      "text": "5MB 제한이면 f.size > 5 * 1024 * 1024로 비교해요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import os\n\nALLOWED = {\".jpg\", \".png\", \".pdf\", \".txt\"}\nLIMIT = 5 * 1024 * 1024\n\ndef check_upload(name, size):\n    ext = os.path.splitext(name)[1].lower()\n    if ext not in ALLOWED:\n        return f\"{ext} 파일은 올릴 수 없어요\"\n    if size > LIMIT:\n        return \"5MB보다 커요\"\n    return \"OK\"\n\nprint(check_upload(\"PHOTO.JPG\", 2048))\nprint(check_upload(\"setup.exe\", 100))\nprint(check_upload(\"report.pdf\", 6 * 1024 * 1024))",
+    "output": "OK\n.exe 파일은 올릴 수 없어요\n5MB보다 커요"
+  },
+  "mistakes": [
+    "폼에 enctype을 빠뜨려서 파일이 안 올라오는 일이 가장 흔해요. 폼 태그를 먼저 확인해요.",
+    "브라우저의 accept 속성이나 JavaScript 검사만 믿으면 안 돼요. 확장자와 크기는 서버에서 다시 검사해요.",
+    "확장자를 소문자로 바꾸지 않으면 PHOTO.JPG 같은 파일을 놓쳐요."
+  ]
+}

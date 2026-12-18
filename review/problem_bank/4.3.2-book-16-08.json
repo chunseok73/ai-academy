@@ -1,0 +1,21 @@
+{
+  "id": "4.3.2-book-16-08",
+  "topic_code": "4.3.2",
+  "title": "지역별 인원 JSON 요약하기",
+  "description": "차트용 주소(/chart/chart_data/)가 돌려준 JSON 글자를 읽어 지역별 인원을 요약하세요. 1) labels와 data를 짝지어 '서울시 4명'처럼 한 줄씩, 2) 합계, 3) 가장 많은 지역을 출력해요. 교재는 연습 서버에 requests로 요청하지만, 여기서는 받은 응답 글자를 넣어 두었어요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import json\n\nbody = '{\"labels\": [\"서울시\", \"부산시\", \"광주시\", \"대전시\", \"인천시\"], \"data\": [4, 2, 2, 1, 1]}'\n# 이 아래에 작성하세요. (json.loads로 dict로 바꾸기)\n",
+  "expected_output": "서울시 4명\n부산시 2명\n광주시 2명\n대전시 1명\n인천시 1명\n합계: 10명\n가장 많은 지역: 서울시",
+  "hints": [
+    "json.loads(body)로 글자를 dict로 바꿔요. requests를 쓸 때는 r.json()이 같은 일을 해요.",
+    "for label, n in zip(d[\"labels\"], d[\"data\"]):로 두 리스트를 짝지어요.",
+    "가장 많은 지역은 d[\"labels\"][d[\"data\"].index(max(d[\"data\"]))]예요."
+  ],
+  "prerequisites": [
+    "딕셔너리와 리스트",
+    "zip",
+    "f-string"
+  ],
+  "next_use": "Django View가 JsonResponse로 돌려준 이 모양을 8.2.2의 fetch가 받아 차트를 그려요."
+}

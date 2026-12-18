@@ -1,0 +1,21 @@
+{
+  "id": "1.6.1-book-06-47",
+  "topic_code": "1.6.1",
+  "title": "정다각형 함수의 회전 각도",
+  "description": "polygon(n, size, color) 함수로 3각형부터 8각형까지 그리려고 해요. 한 변을 그린 뒤 거북이가 몇 도씩 돌아야 n각형이 닫힐까요?\n\ndef polygon(n, size, color):\n    t.color(color)\n    for i in range(n):\n        t.forward(size)\n        t.left(___)",
+  "kind": "choice",
+  "choices": [
+    "360 / n",
+    "180 / n",
+    "(n - 2) * 180 / n",
+    "n * 360"
+  ],
+  "answer": 1,
+  "explanation": "거북이는 n번 돌아서 한 바퀴(360도)를 채워야 처음 방향으로 돌아와요. 그래서 한 번에 360 / n도씩 돌아요. (n - 2) * 180 / n은 도형의 안쪽 각이라 그 값만큼 돌면 도형이 닫히지 않아요. 교재 실습은 for n in range(3, 9):로 3부터 8까지 돌며 위치(x)를 90씩 옮기고 polygon(n, 180 / n, colors[n - 3])을 불러요.",
+  "hints": [],
+  "prerequisites": [
+    "turtle forward / left",
+    "함수 매개변수"
+  ],
+  "next_use": "매개변수로 모양을 바꾸는 함수는 같은 코드를 여러 번 쓰지 않게 해줘요."
+}

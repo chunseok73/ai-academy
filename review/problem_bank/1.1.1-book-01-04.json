@@ -1,0 +1,20 @@
+{
+  "id": "1.1.1-book-01-04",
+  "topic_code": "1.1.1",
+  "title": "상품 금액과 결제 금액 계산식 채우기",
+  "description": "가격 2500원짜리 상품 4개를 사고 배송비 500원을 내요. 두 개의 None을 계산식으로 바꿔서 상품 금액과 결제 금액이 나오게 하세요. 정답 숫자 10000, 10500을 직접 적지 말고 변수로 계산해야 해요. count를 2로 바꾸면 5000, 5500이 나와야 맞아요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "price = 2500\ncount = 4\nshipping = 500\nsubtotal = None      # 빈칸 1: 가격과 개수로 계산\nfinal_total = None   # 빈칸 2: subtotal과 배송비로 계산\nprint(\"상품 금액:\", subtotal)\nprint(\"결제 금액:\", final_total)\n",
+  "expected_output": "상품 금액: 10000\n결제 금액: 10500",
+  "hints": [
+    "상품 금액은 배송비를 더하기 전의 금액이에요. 먼저 가격과 개수만 생각해보세요.",
+    "곱셈 기호는 ×가 아니라 *예요. subtotal = price * count처럼 이름을 식에 써요.",
+    "결제 금액은 이미 만든 subtotal에 shipping을 더하면 돼요. count를 2로 바꿔 5000, 5500이 나오는지도 확인해보세요."
+  ],
+  "prerequisites": [
+    "변수에 값 넣기(=)",
+    "print로 여러 값 출력하기"
+  ],
+  "next_use": "변수로 계산식을 만들어 두면 값만 바꿔도 결과가 따라 바뀌어요. 1.2.3에서 조건에 따라 배송비를 다르게 정할 때 이 계산식을 그대로 써요."
+}

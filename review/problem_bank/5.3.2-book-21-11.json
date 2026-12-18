@@ -1,0 +1,21 @@
+{
+  "id": "5.3.2-book-21-11",
+  "topic_code": "5.3.2",
+  "title": "내 저장소를 만들고 잘못된 커밋 되돌리기",
+  "description": "새 폴더 my-repo를 저장소로 만들고, .gitignore를 추가하고, 일부러 잘못 고친 커밋을 기록을 남긴 채 되돌리려고 해요. 순서대로 놓으세요.",
+  "kind": "order",
+  "items": [
+    "git init",
+    "git config user.name \"내이름\" / git config user.email (--global 없이)",
+    "git add --all 뒤 git commit -m \"첫 번째 커밋\"",
+    ".gitignore에 *.log와 __pycache__/를 적고 add, commit",
+    "calc.py를 잘못 고쳐 git commit -am \"잘못 고친 커밋\"",
+    "git revert --no-edit HEAD"
+  ],
+  "explanation": "저장소를 만든 뒤 이 저장소에만 이름과 이메일을 정하고 첫 커밋을 해요. .gitignore도 파일이라 add와 commit을 해야 기록돼요. revert는 잘못 고친 커밋을 지우지 않고 되돌리는 새 커밋을 만들어서 git log에 둘 다 남아요. 파일 하나만 옛 버전으로 돌리려면 git restore --source=HEAD~2 calc.py처럼 써요.",
+  "hints": [],
+  "prerequisites": [
+    "git init·add·commit"
+  ],
+  "next_use": "커밋 메시지만 읽어도 무엇을 했는지 알 수 있게 쓰는 것이 좋은 기록이에요."
+}

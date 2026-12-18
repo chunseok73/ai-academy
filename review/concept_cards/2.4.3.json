@@ -1,0 +1,34 @@
+{
+  "topic_code": "2.4.3",
+  "title": "서브쿼리로 질문 안에 질문 넣기",
+  "summary": "서브쿼리는 괄호 안에 넣은 SELECT예요. 먼저 계산한 값이나 목록을 바깥 SELECT의 조건으로 써요.",
+  "points": [
+    {
+      "name": "값 하나를 돌려주는 서브쿼리",
+      "text": "WHERE sal > (SELECT AVG(sal) FROM emp)처럼 평균 같은 값 하나와 비교해요."
+    },
+    {
+      "name": "여러 값과 IN",
+      "text": "서브쿼리가 여러 행을 돌려주면 = 대신 IN을 써요. WHERE deptno IN (SELECT deptno FROM dept WHERE loc = 'DALLAS')."
+    },
+    {
+      "name": "상관 서브쿼리",
+      "text": "서브쿼리 안에서 바깥 행의 값(e.deptno)을 쓰면 바깥 행마다 다시 계산돼요. '그 사원 부서의 최고 급여'처럼 행마다 기준이 다를 때 써요."
+    },
+    {
+      "name": "조인과 비교",
+      "text": "같은 결과를 조인으로도 만들 수 있어요. 읽기 쉬운 쪽을 고르고, 결과가 같은지 확인해요."
+    }
+  ],
+  "example": {
+    "language": "sql",
+    "setup_sql": "CREATE TABLE dept (\n    deptno INTEGER PRIMARY KEY,\n    dname TEXT,\n    loc TEXT\n);\nCREATE TABLE emp (\n    empno INTEGER PRIMARY KEY,\n    ename TEXT,\n    job TEXT,\n    mgr INTEGER,\n    hiredate TEXT,\n    sal INTEGER,\n    comm INTEGER,\n    deptno INTEGER REFERENCES dept(deptno)\n);\nINSERT INTO dept VALUES\n    (10, 'ACCOUNTING', 'NEW YORK'),\n    (20, 'RESEARCH', 'DALLAS'),\n    (30, 'SALES', 'CHICAGO'),\n    (40, 'OPERATIONS', 'BOSTON');\nINSERT INTO emp VALUES\n    (7839, 'KING', 'PRESIDENT', NULL, '1981-11-17', 5000, NULL, 10),\n    (7566, 'JONES', 'MANAGER', 7839, '1981-04-02', 2975, NULL, 20),\n    (7788, 'SCOTT', 'ANALYST', 7566, '1987-04-19', 3000, NULL, 20),\n    (7369, 'SMITH', 'CLERK', 7788, '1980-12-17', 800, NULL, 20),\n    (7698, 'BLAKE', 'MANAGER', 7839, '1981-05-01', 2850, NULL, 30),\n    (7499, 'ALLEN', 'SALESMAN', 7698, '1981-02-20', 1600, 300, 30),\n    (7654, 'MARTIN', 'SALESMAN', 7698, '1981-09-28', 1250, 1400, 30);\n",
+    "code": "SELECT ename, sal\nFROM emp\nWHERE sal > (SELECT AVG(sal) FROM emp)\nORDER BY sal DESC;\n\nSELECT e.ename, e.deptno, e.sal\nFROM emp e\nWHERE e.sal = (SELECT MAX(sal) FROM emp WHERE deptno = e.deptno)\nORDER BY e.deptno;",
+    "output": "ename | sal\nKING | 5000\nSCOTT | 3000\nJONES | 2975\nBLAKE | 2850\n\nename | deptno | sal\nKING | 10 | 5000\nSCOTT | 20 | 3000\nBLAKE | 30 | 2850"
+  },
+  "mistakes": [
+    "서브쿼리가 여러 행을 돌려주는데 =로 비교하면 오류가 나거나(MariaDB) 첫 행만 쓰여요(SQLite). 여러 값이면 IN을 써요.",
+    "최고 급여가 같은 사람이 여럿이면 여러 행이 나와요. 한 명만 나올 거라고 단정하지 말고 결과를 확인해요.",
+    "서브쿼리를 괄호로 감싸지 않으면 문법 오류가 나요."
+  ]
+}

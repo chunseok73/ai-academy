@@ -1,0 +1,21 @@
+{
+  "id": "5.3.2-book-21-10",
+  "topic_code": "5.3.2",
+  "title": "커밋 전 상태로 파일까지 되돌리기",
+  "description": "memo.txt를 커밋한 뒤, 그 커밋을 없애고 파일 내용까지 커밋 전으로 완전히 돌리고 싶어요. 어떤 명령을 써야 할까요?",
+  "kind": "choice",
+  "choices": [
+    "git reset --hard HEAD~1",
+    "git reset --soft HEAD~1",
+    "git revert HEAD",
+    "git restore memo.txt"
+  ],
+  "answer": 1,
+  "explanation": "--hard는 커밋과 스테이지, 작업 폴더의 파일까지 모두 그 시점으로 돌려요. --soft는 커밋만 취소하고 변경은 스테이지에 남겨요. revert는 기록을 지우지 않고 되돌리는 새 커밋을 만들어서, 이미 push한 커밋을 되돌릴 때 써요. restore는 커밋하지 않은 변경만 되돌려요. reset --hard로 지운 커밋도 git reflog로 찾아 되살릴 수 있어요.",
+  "hints": [],
+  "prerequisites": [
+    "git add·commit",
+    "git log"
+  ],
+  "next_use": "혼자 쓰는 브랜치에서는 reset, 이미 공유한 커밋은 revert를 써요."
+}

@@ -1,0 +1,22 @@
+{
+  "id": "8.1.1-book-16-14",
+  "topic_code": "8.1.1",
+  "title": "부산시 사람 수 세기 조건",
+  "description": "addresses 배열에서 부산시 사람을 세어 화면에 '부산시 2명'을 표시하려고 해요. 빈칸에 들어갈 조건식을 쓰세요.\n\nconst city = \"부산시\";\nlet count = 0;\nfor (const a of addresses) {\n  if (___) {\n    count++;\n  }\n}\ndocument.getElementById(\"result\").innerText = `${city} ${count}명`;",
+  "kind": "short",
+  "answers": [
+    "a.addr === city",
+    "a.addr == city",
+    "city === a.addr",
+    "city == a.addr",
+    "a[\"addr\"] === city",
+    "a.addr === \"부산시\""
+  ],
+  "explanation": "객체의 값은 a.addr로 꺼내고, 같은지 비교는 ===를 써요(==는 자료형을 바꿔 가며 비교해서 뜻밖의 결과가 날 수 있어요). =는 대입이라 조건에 쓰면 안 돼요. 결과 글자는 백틱(`)으로 감싼 템플릿 문자열에 ${city}, ${count}를 넣어 만들어요.",
+  "hints": [],
+  "prerequisites": [
+    "JS 배열과 객체",
+    "for...of"
+  ],
+  "next_use": "같은 일을 8.1.2에서 addresses.filter(a => a.addr === city)로 한 줄에 해요."
+}

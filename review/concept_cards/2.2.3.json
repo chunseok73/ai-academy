@@ -1,0 +1,38 @@
+{
+  "topic_code": "2.2.3",
+  "title": "ORDER BY로 정렬하고 집합 연산으로 결과 합치기",
+  "summary": "ORDER BY는 결과 행의 순서를 정해요. UNION, INTERSECT, EXCEPT는 두 SELECT 결과를 하나로 합치거나 겹치는 부분만 남겨요.",
+  "points": [
+    {
+      "name": "ORDER BY 열",
+      "text": "SELECT 문장의 맨 끝에 써요. 기본은 작은 값부터(ASC)이고, 큰 값부터 보려면 DESC를 붙여요."
+    },
+    {
+      "name": "여러 열로 정렬",
+      "text": "ORDER BY deptno, sal DESC는 부서 번호로 먼저 정렬하고, 부서가 같으면 급여가 큰 순서로 정렬해요."
+    },
+    {
+      "name": "UNION · UNION ALL",
+      "text": "두 SELECT 결과를 위아래로 이어요. UNION은 겹치는 행을 하나만 남기고, UNION ALL은 그대로 모두 남겨요."
+    },
+    {
+      "name": "INTERSECT · EXCEPT",
+      "text": "INTERSECT는 양쪽에 모두 있는 행, EXCEPT는 위 결과에만 있는 행이에요. MariaDB·Oracle에서는 EXCEPT를 MINUS로 쓰기도 해요."
+    },
+    {
+      "name": "열 개수 맞추기",
+      "text": "집합 연산으로 합칠 두 SELECT는 열 개수와 순서가 같아야 해요. 결과의 열 이름은 첫 SELECT를 따라요."
+    }
+  ],
+  "example": {
+    "language": "sql",
+    "setup_sql": "CREATE TABLE dept (\n    deptno INTEGER PRIMARY KEY,\n    dname TEXT,\n    loc TEXT\n);\nCREATE TABLE emp (\n    empno INTEGER PRIMARY KEY,\n    ename TEXT,\n    job TEXT,\n    mgr INTEGER,\n    hiredate TEXT,\n    sal INTEGER,\n    comm INTEGER,\n    deptno INTEGER REFERENCES dept(deptno)\n);\nINSERT INTO dept VALUES\n    (10, 'ACCOUNTING', 'NEW YORK'),\n    (20, 'RESEARCH', 'DALLAS'),\n    (30, 'SALES', 'CHICAGO'),\n    (40, 'OPERATIONS', 'BOSTON');\nINSERT INTO emp VALUES\n    (7839, 'KING', 'PRESIDENT', NULL, '1981-11-17', 5000, NULL, 10),\n    (7566, 'JONES', 'MANAGER', 7839, '1981-04-02', 2975, NULL, 20),\n    (7788, 'SCOTT', 'ANALYST', 7566, '1987-04-19', 3000, NULL, 20),\n    (7369, 'SMITH', 'CLERK', 7788, '1980-12-17', 800, NULL, 20),\n    (7698, 'BLAKE', 'MANAGER', 7839, '1981-05-01', 2850, NULL, 30),\n    (7499, 'ALLEN', 'SALESMAN', 7698, '1981-02-20', 1600, 300, 30),\n    (7654, 'MARTIN', 'SALESMAN', 7698, '1981-09-28', 1250, 1400, 30);\n",
+    "code": "SELECT ename, deptno, sal\nFROM emp\nORDER BY deptno, sal DESC;\n\nSELECT ename FROM emp WHERE deptno = 20\nUNION\nSELECT ename FROM emp WHERE sal >= 2900\nORDER BY ename;",
+    "output": "ename | deptno | sal\nKING | 10 | 5000\nSCOTT | 20 | 3000\nJONES | 20 | 2975\nSMITH | 20 | 800\nBLAKE | 30 | 2850\nALLEN | 30 | 1600\nMARTIN | 30 | 1250\n\nename\nJONES\nKING\nSCOTT\nSMITH"
+  },
+  "mistakes": [
+    "ORDER BY 없이 나온 순서는 보장되지 않아요. 순서가 중요하면 꼭 ORDER BY를 써요.",
+    "집합 연산 결과를 정렬하려면 ORDER BY를 마지막 SELECT 뒤에 한 번만 써요. 각 SELECT마다 붙이면 오류가 나요.",
+    "UNION은 중복을 지우느라 시간이 더 걸려요. 중복이 없거나 상관없으면 UNION ALL을 써요."
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "topic_code": "6.1.1",
+  "title": "EDA로 분포·결측치 살펴보고 숫자로 바꾸기",
+  "summary": "모델에 넣기 전에 표와 그래프로 데이터를 살펴보는 일을 탐색적 데이터 분석(EDA)이라고 해요. 빈 값과 분포를 확인하고, 글자 열은 번호로, 크기가 다른 숫자는 0~1로 맞춰요.",
+  "points": [
+    {
+      "name": "먼저 볼 것",
+      "text": "df.info(), df.isna().sum(), df.describe(), df.nunique()로 행 수, 빈 값, 대표값, 값 종류 수를 봐요. 빈 값이 섞인 X로는 학습할 수 없어요."
+    },
+    {
+      "name": "분포와 그룹 평균",
+      "text": "value_counts()나 히스토그램으로 값이 어디에 몰렸는지 보고, groupby('genre')['rating'].mean()으로 그룹마다 차이가 있는지 봐요. 예측이 좋은지 판단하는 기준이 돼요."
+    },
+    {
+      "name": "글자 → 번호",
+      "text": "genre는 사전으로 번호를 붙이고(Label Encoding), 나이대처럼 순서가 있으면 순서대로, 성별처럼 두 값이면 0과 1로 바꿔요. Series.map(사전)으로 바꿔요."
+    },
+    {
+      "name": "Min-Max 정규화",
+      "text": "(값 - 최솟값) / (최댓값 - 최솟값)으로 0~1로 바꿔요. 연도처럼 큰 수를 그대로 넣으면 학습이 잘 되지 않아요."
+    },
+    {
+      "name": "전처리 정보 저장",
+      "text": "번호 사전과 최솟값·최댓값은 모델 파일에 들어가지 않아요. json으로 저장해 두고 예측할 때 그대로 써요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"genre\": [\"Action\", \"Comedy\", \"Action\", \"Animation\", \"Comedy\"],\n    \"user_age\": [\"20대\", \"30대\", \"20대\", \"10대\", \"50대이상\"],\n    \"year\": [1968, 2001, 2015, 2022, 1995],\n    \"rating\": [3.5, 4.0, 2.5, 4.5, 3.0],\n})\nprint(df.isna().sum().sum(), df[\"genre\"].nunique())\nprint(df.groupby(\"genre\")[\"rating\"].mean().to_dict())\n\ngenre_map = {g: i for i, g in enumerate(df[\"genre\"].unique())}\nage_map = {\"10대\": 1, \"20대\": 2, \"30대\": 3, \"40대\": 4, \"50대이상\": 5}\ndf[\"genre_num\"] = df[\"genre\"].map(genre_map)\ndf[\"age_num\"] = df[\"user_age\"].map(age_map)\ny_min, y_max = df[\"year\"].min(), df[\"year\"].max()\ndf[\"year_norm\"] = ((df[\"year\"] - y_min) / (y_max - y_min)).round(3)\nprint(df[[\"genre_num\", \"age_num\", \"year_norm\"]])",
+    "output": "0 3\n{'Action': 3.0, 'Animation': 4.5, 'Comedy': 3.5}\n   genre_num  age_num  year_norm\n0          0        2      0.000\n1          1        3      0.611\n2          0        2      0.870\n3          2        1      1.000\n4          1        5      0.500"
+  },
+  "mistakes": [
+    "unique() 순서로 번호를 붙이면 행 순서가 바뀔 때 같은 장르의 번호가 달라져요. 학습 때 만든 사전을 저장해 예측에도 써요.",
+    "map(사전)에 없는 값은 NaN이 돼요. 학습 때 없던 장르나 나이대가 들어오면 걸러 내거나 규칙을 다시 정해요.",
+    "제목처럼 겹칠 수 있는 값 대신 movie_id 같은 번호로 행을 구별해요."
+  ]
+}

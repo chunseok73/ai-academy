@@ -1,0 +1,21 @@
+{
+  "id": "4.5.1-book-20-60",
+  "topic_code": "4.5.1",
+  "title": "지역별 인원을 차트용 리스트로 만들기",
+  "description": "주소록에서 지역마다 인원을 세어, 인원이 많은 지역부터(같으면 지역 이름 순) 차트용 labels와 data 두 리스트를 만들려고 해요.\n\nrows = Address.objects.values('addr')___\nrows = rows.order_by(___)\nlabels = [r['addr'] for r in rows]\ndata = [r['cnt'] for r in rows]\n\n빈칸에 차례로 들어갈 것은 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    ".annotate(cnt=Count('id')), '-cnt', 'addr'",
+    ".count(), 'cnt'",
+    ".aggregate(cnt=Count('id')), '-addr'",
+    ".filter(cnt=Count('id')), 'addr', '-cnt'"
+  ],
+  "answer": 1,
+  "explanation": "values('addr') 뒤에 annotate(cnt=Count('id'))를 붙이면 SQL의 GROUP BY addr와 COUNT가 돼요. 결과의 각 행은 {'addr': ..., 'cnt': ...} 딕셔너리예요. aggregate는 전체를 하나의 값으로 합칠 때 써요. order_by('-cnt', 'addr')는 인원 내림차순, 같으면 지역 이름 오름차순이에요.",
+  "hints": [],
+  "prerequisites": [
+    "SQL GROUP BY와 COUNT",
+    "order_by"
+  ],
+  "next_use": "이렇게 만든 두 리스트를 JsonResponse로 돌려주면 Chart.js가 막대 차트를 그려요."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "8.1.2-book-16-15",
+  "topic_code": "8.1.2",
+  "title": "고른 지역의 이름 목록 보여 주기",
+  "description": "select에서 지역을 고르고 '보기' 버튼을 누르면 그 지역 사람 이름을 ul 목록으로 보여 주려고 해요. 버튼을 다시 눌러도 이전 목록이 남지 않아야 해요. 알맞은 코드는 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "const names = addresses.filter(a => a.addr === city).map(a => a.name); ul.innerHTML = \"\"; for (const n of names) ul.innerHTML += `<li>${n}</li>`;",
+    "const names = addresses.map(a => a.addr === city); for (const n of names) ul.innerHTML += `<li>${n}</li>`;",
+    "const names = addresses.filter(a => a.name); ul.innerHTML += names;",
+    "const names = addresses.find(a => a.addr === city).name; ul.innerHTML = names;"
+  ],
+  "answer": 1,
+  "explanation": "filter로 조건에 맞는 사람만 남기고 map으로 이름만 뽑아요. 목록을 다시 그리기 전에 ul.innerHTML = \"\"로 비우지 않으면 이전 목록이 남아요. map에 조건을 넣으면 true/false 배열이 되고, find는 맞는 첫 번째 한 명만 돌려줘요. 결과 문단에는 `${city} ${names.length}명: ${names.join(\", \")}`처럼 써요.",
+  "hints": [],
+  "prerequisites": [
+    "filter와 map",
+    "DOM innerHTML"
+  ],
+  "next_use": "filter·map으로 배열을 가공하는 방식은 8.3.3 React 목록 그리기에서 그대로 써요."
+}

@@ -1,0 +1,38 @@
+{
+  "topic_code": "2.3.3",
+  "title": "집계 함수와 GROUP BY·HAVING으로 묶어 세기",
+  "summary": "COUNT, SUM, AVG, MAX, MIN은 여러 행을 값 하나로 줄여요. GROUP BY로 묶으면 묶음마다 한 행씩 결과가 나오고, 묶음에 조건을 걸 때는 HAVING을 써요.",
+  "points": [
+    {
+      "name": "COUNT(*) · COUNT(열)",
+      "text": "COUNT(*)는 행 수, COUNT(comm)은 comm이 NULL이 아닌 행 수예요."
+    },
+    {
+      "name": "SUM · AVG · MAX · MIN",
+      "text": "합계, 평균, 최댓값, 최솟값이에요. 모두 NULL을 빼고 계산해요."
+    },
+    {
+      "name": "GROUP BY 열",
+      "text": "열 값이 같은 행끼리 묶어서 묶음마다 결과 한 행을 만들어요. SELECT에는 묶은 열과 집계 함수만 써요."
+    },
+    {
+      "name": "HAVING 조건",
+      "text": "묶은 결과에 거는 조건이에요. HAVING AVG(sal) >= 2000처럼 집계 값으로 걸러요."
+    },
+    {
+      "name": "처리 순서",
+      "text": "FROM → WHERE(행 거르기) → GROUP BY(묶기) → HAVING(묶음 거르기) → SELECT → ORDER BY 순서로 처리돼요."
+    }
+  ],
+  "example": {
+    "language": "sql",
+    "setup_sql": "CREATE TABLE dept (\n    deptno INTEGER PRIMARY KEY,\n    dname TEXT,\n    loc TEXT\n);\nCREATE TABLE emp (\n    empno INTEGER PRIMARY KEY,\n    ename TEXT,\n    job TEXT,\n    mgr INTEGER,\n    hiredate TEXT,\n    sal INTEGER,\n    comm INTEGER,\n    deptno INTEGER REFERENCES dept(deptno)\n);\nINSERT INTO dept VALUES\n    (10, 'ACCOUNTING', 'NEW YORK'),\n    (20, 'RESEARCH', 'DALLAS'),\n    (30, 'SALES', 'CHICAGO'),\n    (40, 'OPERATIONS', 'BOSTON');\nINSERT INTO emp VALUES\n    (7839, 'KING', 'PRESIDENT', NULL, '1981-11-17', 5000, NULL, 10),\n    (7566, 'JONES', 'MANAGER', 7839, '1981-04-02', 2975, NULL, 20),\n    (7788, 'SCOTT', 'ANALYST', 7566, '1987-04-19', 3000, NULL, 20),\n    (7369, 'SMITH', 'CLERK', 7788, '1980-12-17', 800, NULL, 20),\n    (7698, 'BLAKE', 'MANAGER', 7839, '1981-05-01', 2850, NULL, 30),\n    (7499, 'ALLEN', 'SALESMAN', 7698, '1981-02-20', 1600, 300, 30),\n    (7654, 'MARTIN', 'SALESMAN', 7698, '1981-09-28', 1250, 1400, 30);\n",
+    "code": "SELECT deptno,\n       COUNT(*) AS 인원,\n       COUNT(comm) AS 수당받는인원,\n       SUM(sal) AS 급여합계,\n       ROUND(AVG(sal), 1) AS 평균급여\nFROM emp\nGROUP BY deptno\nHAVING COUNT(*) >= 2\nORDER BY deptno;",
+    "output": "deptno | 인원 | 수당받는인원 | 급여합계 | 평균급여\n20 | 3 | 0 | 6775 | 2258.3\n30 | 3 | 2 | 5700 | 1900.0"
+  },
+  "mistakes": [
+    "WHERE AVG(sal) > 2000처럼 WHERE에 집계 함수를 쓰면 오류가 나요. 묶은 뒤의 조건은 HAVING에 써요.",
+    "GROUP BY deptno인데 SELECT에 ename을 쓰면, 묶음 안의 여러 이름 중 무엇을 보여 줄지 정할 수 없어요. 묶은 열이나 집계 함수만 써요.",
+    "AVG(comm)은 NULL인 행을 빼고 나누므로 전체 인원으로 나눈 평균과 달라요. 0으로 보고 싶으면 AVG(COALESCE(comm, 0))처럼 써요."
+  ]
+}

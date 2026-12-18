@@ -1,0 +1,33 @@
+{
+  "topic_code": "3.2.4",
+  "title": "상관관계로 두 값이 함께 움직이는지 보기",
+  "summary": "상관계수는 두 숫자 열이 함께 커지거나 작아지는 정도를 -1에서 1 사이 값으로 나타내요. df.corr()로 모든 숫자 열 쌍을 한 번에 구해요.",
+  "points": [
+    {
+      "name": "1에 가까움",
+      "text": "한쪽이 커지면 다른 쪽도 커져요. 운동 시간(Duration)과 소모 열량(Calories)은 0.92였어요."
+    },
+    {
+      "name": "0에 가까움",
+      "text": "함께 움직이는 경향이 거의 없어요. 맥박(Pulse)과 열량은 0.03이었어요."
+    },
+    {
+      "name": "-1에 가까움",
+      "text": "한쪽이 커지면 다른 쪽은 작아져요. -0.16처럼 0에 가까운 음수는 약한 음의 관계예요."
+    },
+    {
+      "name": "df.corr()",
+      "text": "숫자 열끼리 모든 쌍의 상관계수 표를 만들어요. 대각선이 1.00인 것은 자기 자신과의 상관이라서예요. 두 열만 보려면 df['A'].corr(df['B'])를 써요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"Duration\": [30, 45, 60, 60, 90, 120],\n    \"Calories\": [240, 260, 400, 310, 520, 600],\n    \"Pulse\": [110, 117, 104, 103, 109, 112],\n})\nprint(df.corr().round(2))\nprint(round(df[\"Duration\"].corr(df[\"Calories\"]), 2))",
+    "output": "          Duration  Calories  Pulse\nDuration      1.00      0.97   0.03\nCalories      0.97      1.00  -0.03\nPulse         0.03     -0.03   1.00\n0.97"
+  },
+  "mistakes": [
+    "상관계수가 크다고 한쪽이 다른 쪽의 원인이라는 뜻은 아니에요. '함께 움직인다'까지만 말할 수 있어요.",
+    "글자 열이 섞여 있으면 corr()가 오류를 낼 수 있어요. df.corr(numeric_only=True)나 숫자 열만 골라 계산해요.",
+    "빈 값과 잘못된 값을 정리하지 않고 계산하면 상관계수가 달라져요. 정리한 뒤 계산해요."
+  ]
+}

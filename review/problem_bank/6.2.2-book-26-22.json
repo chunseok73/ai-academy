@@ -1,0 +1,20 @@
+{
+  "id": "6.2.2-book-26-22",
+  "topic_code": "6.2.2",
+  "title": "회귀 평가 지표 직접 계산하기",
+  "description": "정답 평점 5개와 예측 5개로 MAE, MSE, RMSE, R²를 numpy로 계산해요. 빈칸 두 줄을 고치세요. 교재는 scikit-learn 결과와 비교하지만 여기서는 numpy만 써요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import numpy as np\n\ny_true = np.array([4.0, 3.5, 5.0, 2.0, 4.5])     # 정답 평점\ny_pred = np.array([3.8, 3.9, 4.1, 3.0, 4.4])     # 모델의 예측\n\nerr = y_pred - y_true\nmae = np.mean(err)                               # 빈칸 1: 평균 \"절대\" 오차\nmse = np.mean(err ** 2)\nrmse = mse / 2                                   # 빈칸 2: MSE의 제곱근\nr2 = 1 - np.sum(err ** 2) / np.sum((y_true - y_true.mean()) ** 2)\n\nprint(f\"MAE {mae:.3f}  MSE {mse:.3f}  RMSE {rmse:.3f}  R² {r2:.3f}\")\n",
+  "expected_output": "MAE 0.520  MSE 0.404  RMSE 0.636  R² 0.619",
+  "hints": [
+    "오차를 그대로 평균하면 +0.2와 -0.2가 서로 지워져요. 평균 전에 np.abs로 절댓값을 씌워요.",
+    "제곱근은 np.sqrt예요. RMSE는 MSE의 단위를 정답과 같게 돌린 값이에요.",
+    "MAE 0.520, RMSE 0.636이 나오면 맞아요."
+  ],
+  "prerequisites": [
+    "numpy 배열 연산",
+    "np.mean"
+  ],
+  "next_use": "MAE는 '평균적으로 몇 점 틀리는지'를 그대로 말해줘서 결과를 설명할 때 쓰기 좋아요."
+}

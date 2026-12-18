@@ -1,0 +1,21 @@
+{
+  "id": "5.3.3-book-24-41",
+  "topic_code": "5.3.3",
+  "title": "팀 규칙 파일(AGENTS.md)에 넣을 내용",
+  "description": "팀 프로젝트 폴더에 AI 코딩 도구와 팀원이 함께 읽을 규칙 파일 AGENTS.md와 .env.example을 만들어요. 알맞지 않은 것은 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    ".env.example에 실제 DJANGO_SECRET_KEY 값을 적어 두기",
+    "## 프로젝트 개요, ## 실행 방법, ## 테스트, ## 수정 금지, ## 코딩 규칙처럼 제목을 나누기",
+    "실행 방법에 가상환경 만들기, pip install -r requirements.txt, migrate, runserver를 순서대로 적기",
+    "수정 금지에 migrations 폴더나 배포 설정처럼 함부로 바꾸면 안 되는 곳을 적기"
+  ],
+  "answer": 1,
+  "explanation": ".env.example은 어떤 환경변수가 필요한지 알려 주는 견본이라 DJANGO_SECRET_KEY= 처럼 = 뒤를 비워 둬요. 실제 값은 .env에만 두고 .gitignore로 저장소에 올리지 않아요. 나머지는 팀원이 이 파일만 읽고도 프로젝트를 실행하고 테스트할 수 있게 해주는 좋은 규칙이에요.",
+  "hints": [],
+  "prerequisites": [
+    "환경변수와 .env",
+    ".gitignore"
+  ],
+  "next_use": "규칙 파일이 있으면 AI 도구에 작업을 맡길 때도 같은 규칙을 지키게 할 수 있어요."
+}

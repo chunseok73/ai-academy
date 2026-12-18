@@ -1,0 +1,22 @@
+{
+  "id": "2.3.3-book-08-12",
+  "topic_code": "2.3.3",
+  "title": "사원이 4명 이상인 부서 통계",
+  "description": "부서 이름별 사원 수(cnt)와 평균 급여(avg_sal, 소수 첫째 자리까지)를 구하되, 사원 수가 4명 이상인 부서만 평균 급여가 높은 순서로 보이게 ___ 네 곳을 채우세요. 조인, GROUP BY, HAVING, 정렬을 함께 써요. 표는 교재의 scott 예제(dept, emp, salgrade)를 SQLite로 옮긴 것이에요.",
+  "kind": "code",
+  "language": "sql",
+  "setup_sql": "CREATE TABLE dept (\n    deptno INTEGER PRIMARY KEY,\n    dname TEXT,\n    loc TEXT\n);\nCREATE TABLE emp (\n    empno INTEGER PRIMARY KEY,\n    ename TEXT,\n    job TEXT,\n    mgr INTEGER,\n    hiredate TEXT,\n    sal INTEGER,\n    comm INTEGER,\n    deptno INTEGER REFERENCES dept(deptno)\n);\nCREATE TABLE salgrade (\n    grade INTEGER,\n    losal INTEGER,\n    hisal INTEGER\n);\nINSERT INTO dept VALUES\n    (10, 'ACCOUNTING', 'NEW YORK'),\n    (20, 'RESEARCH', 'DALLAS'),\n    (30, 'SALES', 'CHICAGO'),\n    (40, 'OPERATIONS', 'BOSTON');\nINSERT INTO emp VALUES\n    (7369, 'SMITH', 'CLERK', 7902, '1980-12-17', 800, NULL, 20),\n    (7499, 'ALLEN', 'SALESMAN', 7698, '1981-02-20', 1600, 300, 30),\n    (7521, 'WARD', 'SALESMAN', 7698, '1981-02-22', 1250, 500, 30),\n    (7566, 'JONES', 'MANAGER', 7839, '1981-04-02', 2975, NULL, 20),\n    (7654, 'MARTIN', 'SALESMAN', 7698, '1981-09-28', 1250, 1400, 30),\n    (7698, 'BLAKE', 'MANAGER', 7839, '1981-05-01', 2850, NULL, 30),\n    (7782, 'CLARK', 'MANAGER', 7839, '1981-06-09', 2450, NULL, 10),\n    (7788, 'SCOTT', 'ANALYST', 7566, '1987-04-19', 3000, NULL, 20),\n    (7839, 'KING', 'PRESIDENT', NULL, '1981-11-17', 5000, NULL, 10),\n    (7844, 'TURNER', 'SALESMAN', 7698, '1981-09-08', 1500, 0, 30),\n    (7876, 'ADAMS', 'CLERK', 7788, '1987-05-23', 1100, NULL, 20),\n    (7900, 'JAMES', 'CLERK', 7698, '1981-12-03', 950, NULL, 30),\n    (7902, 'FORD', 'ANALYST', 7566, '1981-12-03', 3000, NULL, 20),\n    (7934, 'MILLER', 'CLERK', 7782, '1982-01-23', 1300, NULL, 10);\nINSERT INTO salgrade VALUES\n    (1, 700, 1200),\n    (2, 1201, 1400),\n    (3, 1401, 2000),\n    (4, 2001, 3000),\n    (5, 3001, 9999);\n",
+  "starter_code": "SELECT d.dname, COUNT(*) AS cnt, ROUND(AVG(e.sal), 1) AS avg_sal\nFROM emp e JOIN dept d ON e.deptno = ___\nGROUP BY ___\n___ COUNT(*) >= 4\nORDER BY ___ DESC;\n",
+  "expected_output": "dname | cnt | avg_sal\nRESEARCH | 5 | 2175.0\nSALES | 6 | 1566.7",
+  "hints": [
+    "조인 조건은 '사원의 부서 번호 = 부서의 부서 번호'예요.",
+    "부서 이름별로 묶으니 SELECT에 쓴 d.dname으로 GROUP BY 해요.",
+    "묶은 뒤의 조건이라 WHERE가 아니라 HAVING이에요. 정렬은 별칭 avg_sal로 해요."
+  ],
+  "prerequisites": [
+    "JOIN ... ON",
+    "COUNT, AVG, ROUND",
+    "GROUP BY"
+  ],
+  "next_use": "WHERE는 묶기 전 행을, HAVING은 묶은 뒤 그룹을 걸러요. 3.2.4에서 pandas의 groupby로 같은 통계를 만들 때 이 구분이 그대로 쓰여요."
+}

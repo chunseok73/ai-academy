@@ -1,0 +1,22 @@
+{
+  "id": "3.5.3-book-15-55",
+  "topic_code": "3.5.3",
+  "title": "여러 페이지 표를 모아 요약하기",
+  "description": "시세 페이지 1~2쪽의 표를 모아 요약하려고 해요. 페이지마다 pd.read_html(StringIO(글자), header=0)[0]으로 표를 읽어 pages 리스트에 담았어요. 두 표를 하나로 합치고, 빈 행을 지우고, 날짜 오름차순으로 정렬하는 한 줄로 알맞은 것은 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "df = pd.concat(pages, ignore_index=True).dropna().sort_values(by=\"날짜\")",
+    "df = pages[0] + pages[1]",
+    "df = pd.merge(pages[0], pages[1]).fillna(0)",
+    "df = pd.concat(pages).sort_values(by=\"날짜\", ascending=False)"
+  ],
+  "answer": 1,
+  "explanation": "위아래로 이어 붙이는 것은 pd.concat이고, ignore_index=True로 행 번호를 새로 매겨요. 페이지 표에 있는 빈 줄은 dropna()로 지워요(안 지우면 20행이 아니라 28행이 돼요). 최고 종가의 날짜는 df.loc[df[\"종가\"].idxmax()]로 그 행을 꺼내 확인하고, 마지막에 to_csv(경로, index=False, encoding=\"utf-8-sig\")로 저장해요. +는 같은 칸의 값을 더하고, merge는 옆으로 붙이는 조인이에요.",
+  "hints": [],
+  "prerequisites": [
+    "read_html",
+    "dropna",
+    "sort_values"
+  ],
+  "next_use": "여러 번 요청해 모은 표를 하나로 합치는 방법은 API 여러 페이지를 받을 때도 똑같이 써요."
+}

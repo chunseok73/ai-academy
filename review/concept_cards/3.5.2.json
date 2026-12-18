@@ -1,0 +1,37 @@
+{
+  "topic_code": "3.5.2",
+  "title": "BeautifulSoup과 CSS 선택자로 원하는 태그 꺼내기",
+  "summary": "BeautifulSoup은 HTML 글자를 태그 나무 구조로 바꿔 줘요. find, find_all이나 CSS 선택자를 쓰는 select, select_one으로 원하는 태그를 찾아 글자와 속성을 꺼내요.",
+  "points": [
+    {
+      "name": "BeautifulSoup(html, 'html.parser')",
+      "text": "HTML 글자를 읽어 soup 객체를 만들어요. soup.title처럼 태그 이름으로 첫 태그를 찾을 수 있어요."
+    },
+    {
+      "name": "find · find_all",
+      "text": "find('a')는 첫 태그 하나, find_all('a')는 모두를 리스트로 돌려줘요. class는 예약어라 class_='story'로 써요."
+    },
+    {
+      "name": "get_text(strip=True) · ['href']",
+      "text": "태그를 빼고 글자만 꺼내고, strip=True로 앞뒤 공백을 없애요. 속성은 a['href']나 a.get('href')로 읽어요."
+    },
+    {
+      "name": "select · select_one",
+      "text": "CSS 선택자로 찾아요. #keywords는 id, .word는 class, #keywords > li는 바로 아래 li, li:nth-child(1)은 첫 번째 li예요."
+    },
+    {
+      "name": "없을 때 확인",
+      "text": "select_one과 find는 못 찾으면 None을 돌려줘요. if span:으로 확인한 뒤 글자를 꺼내요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "from bs4 import BeautifulSoup\n\nhtml = '''\n<ul id=\"keywords\">\n  <li><span class=\"word\"> 파이썬 설치 </span></li>\n  <li><span class=\"word\">변수</span></li>\n  <li>광고</li>\n</ul>\n<a href=\"/next?page=2\">다음</a>\n'''\nsoup = BeautifulSoup(html, \"html.parser\")\nfor li in soup.select(\"#keywords > li\"):\n    span = li.select_one(\".word\")\n    if span:\n        print(span.get_text(strip=True))\nprint(soup.find(\"a\")[\"href\"])",
+    "output": "파이썬 설치\n변수\n/next?page=2"
+  },
+  "mistakes": [
+    "None에 get_text()를 부르면 AttributeError가 나요. 광고처럼 모양이 다른 항목이 섞여 있으면 먼저 None인지 확인해요.",
+    "속성이 없는 태그에 a['href']를 쓰면 KeyError가 나요. 없을 수도 있으면 a.get('href')로 읽어요.",
+    "class_ 대신 class='word'라고 쓰면 문법 오류가 나요."
+  ]
+}

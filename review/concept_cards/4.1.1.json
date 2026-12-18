@@ -1,0 +1,40 @@
+{
+  "topic_code": "4.1.1",
+  "title": "가상환경에 Django 설치하고 프로젝트·앱 만들기",
+  "summary": "Django 프로젝트는 가상환경에 Django를 설치한 뒤 startproject로 만들고, 기능마다 startapp으로 앱을 만들어 settings.py에 등록해요.",
+  "points": [
+    {
+      "name": "가상환경",
+      "text": "python -m venv venv로 만들고 활성화한 뒤 pip install django를 해요. 프로젝트마다 패키지 버전을 따로 관리할 수 있어요."
+    },
+    {
+      "name": "django-admin startproject 이름 .",
+      "text": "manage.py와 설정 폴더(settings.py, urls.py, wsgi.py, asgi.py)를 만들어요. manage.py는 모든 명령의 입구예요."
+    },
+    {
+      "name": "python manage.py startapp 앱이름",
+      "text": "views.py, models.py, admin.py, migrations/ 폴더가 있는 앱을 만들어요. urls.py는 직접 만들어요."
+    },
+    {
+      "name": "INSTALLED_APPS에 등록",
+      "text": "settings.py의 INSTALLED_APPS에 'studyapp' 또는 'studyapp.apps.StudyappConfig'를 넣어야 Django가 앱의 templates, static, models를 찾아요."
+    },
+    {
+      "name": "runserver · migrate · check",
+      "text": "runserver는 개발용 서버를 8000번 포트로 켜고 Ctrl+C로 꺼요. migrate는 기본 앱 테이블을 만들고, check는 설정 오류를 찾아 줘요."
+    },
+    {
+      "name": "MTV 구조",
+      "text": "Model(models.py)은 데이터, Template(templates/*.html)은 화면 모양, View(views.py)는 요청을 받아 응답을 만드는 함수예요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "# 터미널 명령 (Windows는 python 대신 py를 써도 돼요)\n# python -m venv venv\n# venv\\Scripts\\activate        (macOS·리눅스: source venv/bin/activate)\n# pip install django\n# django-admin startproject pj_study .\n# python manage.py startapp studyapp\n# python manage.py migrate\n# python manage.py runserver\n\n# pj_study/settings.py\nINSTALLED_APPS = [\n    \"django.contrib.admin\",\n    \"django.contrib.auth\",\n    \"django.contrib.contenttypes\",\n    \"django.contrib.sessions\",\n    \"django.contrib.messages\",\n    \"django.contrib.staticfiles\",\n    \"studyapp\",\n]"
+  },
+  "mistakes": [
+    "앱을 만들고 INSTALLED_APPS에 등록하지 않으면 템플릿을 못 찾거나(TemplateDoesNotExist) 모델 테이블이 생기지 않아요.",
+    "가상환경을 활성화하지 않고 pip install하면 다른 곳에 설치되어 'No module named django' 오류가 나요.",
+    "runserver의 'unapplied migration(s)' 경고는 migrate를 아직 안 했다는 뜻이에요. python manage.py migrate로 없어져요."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "3.4.1-book-15-47",
+  "topic_code": "3.4.1",
+  "title": "운동 시간별 기록 수 막대그래프",
+  "description": "운동 시간별 기록 수를 막대그래프로 그리려고 해요.\n\ncounts = df[\"Duration\"].value_counts().sort_index()\nkind = \"line\"\ncounts.plot(kind=kind, figsize=(6, 3), color=\"green\")\nplt.title(\"\")\nplt.xlabel(\"\")\n\n막대그래프로 바꾸고 제목 '운동 시간별 기록 수', x축 이름 '운동 시간(분)'을 넣으려면 어떻게 고쳐야 할까요?",
+  "kind": "choice",
+  "choices": [
+    "kind = \"bar\", plt.title(\"운동 시간별 기록 수\"), plt.xlabel(\"운동 시간(분)\")",
+    "kind = \"hist\", plt.title(\"운동 시간별 기록 수\"), plt.xlabel(\"운동 시간(분)\")",
+    "kind = \"bar\", plt.xlabel(\"운동 시간별 기록 수\"), plt.title(\"운동 시간(분)\")",
+    "kind = \"pie\", plt.suptitle(\"운동 시간별 기록 수\"), plt.ylabel(\"운동 시간(분)\")"
+  ],
+  "answer": 1,
+  "explanation": "세로 막대는 kind=\"bar\", 가로 막대는 \"barh\"예요. hist는 값을 구간으로 나눠 세는 그래프라 이미 센 counts에는 맞지 않아요. 제목은 plt.title, x축 이름은 plt.xlabel이에요. 한글이 네모로 보이면 그리기 전에 plt.rcParams[\"font.family\"] = \"Malgun Gothic\"을 넣어요.",
+  "hints": [],
+  "prerequisites": [
+    "value_counts",
+    "matplotlib.pyplot"
+  ],
+  "next_use": "그래프 종류는 '무엇을 보여 줄지'로 골라요. 개수 비교는 막대, 흐름은 선, 관계는 산점도예요."
+}

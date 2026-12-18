@@ -1,0 +1,37 @@
+{
+  "topic_code": "2.7.1",
+  "title": "Python에서 DB에 연결하고 커서 만들기",
+  "summary": "Python 프로그램은 드라이버를 통해 DB에 연결해요. 연결 객체로 커서를 만들고, 커서로 SQL을 보내고 결과를 받아요.",
+  "points": [
+    {
+      "name": "드라이버",
+      "text": "DB와 대화하는 라이브러리예요. MariaDB는 PyMySQL(pip install pymysql), SQLite는 Python에 들어 있는 sqlite3를 써요."
+    },
+    {
+      "name": "connect(...)",
+      "text": "PyMySQL은 host, port(3306), database, user, password, charset('utf8mb4')를 넘겨요. sqlite3.connect('파일.db')는 파일 이름만 넘기고, ':memory:'는 메모리에만 DB를 만들어요."
+    },
+    {
+      "name": "con.cursor()",
+      "text": "SQL을 보내고 결과를 받는 커서를 만들어요. 한 연결에서 커서를 여러 개 만들 수 있어요."
+    },
+    {
+      "name": "con.close()",
+      "text": "다 쓴 연결은 닫아요. 연결에 실패하면 예외가 나므로 try·except로 받아요."
+    },
+    {
+      "name": "자리표시자로 값 넘기기",
+      "text": "사용자가 입력한 값은 SQL 문장에 직접 붙이지 않고 자리표시자로 넘겨요. PyMySQL은 %s, sqlite3는 ?를 써요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncur = con.cursor()\ncur.execute(\"CREATE TABLE member (name TEXT, point INTEGER)\")\ncur.execute(\"INSERT INTO member VALUES ('철수', 500), ('영희', 700)\")\n\nkeyword = \"철수' OR '1'='1\"\ncur.execute(\"SELECT name FROM member WHERE name = ?\", (keyword,))\nprint(\"자리표시자:\", cur.fetchall())\n\ncur.execute(f\"SELECT name FROM member WHERE name = '{keyword}'\")\nprint(\"f-string:\", cur.fetchall())\ncon.close()",
+    "output": "자리표시자: []\nf-string: [('철수',), ('영희',)]"
+  },
+  "mistakes": [
+    "f-string으로 사용자 입력을 SQL에 붙이면, 입력 안의 작은따옴표 때문에 조건이 바뀌는 SQL 주입이 생겨요. 값은 항상 자리표시자로 넘겨요.",
+    "비밀번호를 코드에 그대로 적어 GitHub에 올리면 누구나 볼 수 있어요. 설정 파일이나 환경 변수로 빼요.",
+    "한글이 깨지면 PyMySQL 연결에 charset='utf8mb4'를 넣었는지 확인해요."
+  ]
+}

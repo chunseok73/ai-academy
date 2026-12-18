@@ -1,0 +1,21 @@
+{
+  "id": "3.5.1-book-16-07",
+  "topic_code": "3.5.1",
+  "title": "이메일 중복확인 요청 보내기",
+  "description": "회원가입 화면의 '중복확인'을 Python으로 흉내 내요. /check_email/ 주소에 email 값을 보내고, 응답 JSON의 is_exists 값으로 결과를 고르려고 해요.\n\nr = requests.get(base + \"/check_email/\", params=___, timeout=5)\nis_exists = ___\n\n빈칸에 차례로 들어갈 것은 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "{\"email\": email}, r.json()[\"is_exists\"]",
+    "\"email=\" + email, r.text[\"is_exists\"]",
+    "{\"email\": email}, r.status_code",
+    "email, r.json"
+  ],
+  "answer": 1,
+  "explanation": "params에 딕셔너리를 주면 requests가 주소 뒤에 ?email=...을 알맞게 붙여줘요(한글이나 @도 안전하게 바꿔요). 응답 글자가 JSON이면 r.json()으로 dict를 받아 키로 값을 꺼내요. r.text는 그냥 글자라 키로 꺼낼 수 없고, r.json은 괄호를 붙여 불러야 해요.",
+  "hints": [],
+  "prerequisites": [
+    "딕셔너리",
+    "requests.get"
+  ],
+  "next_use": "같은 요청을 브라우저에서는 8.2.2의 fetch로 보내요. Django 쪽에서는 4.3.2의 JsonResponse가 이 JSON을 만들어요."
+}

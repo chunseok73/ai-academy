@@ -1,0 +1,23 @@
+{
+  "id": "5.2.2-book-22-20",
+  "topic_code": "5.2.2",
+  "title": "두 사람이 원격 저장소를 함께 쓰는 순서",
+  "description": "팀장 a가 memo.txt를 원격 저장소에 올렸고, 팀원 b가 그것을 clone했어요. 이제 a가 '2'를 더해 올리고, b가 받은 뒤 fix 브랜치에서 '3'을 더해 master에 합치고, 다시 a가 받으려고 해요. 순서대로 놓으세요.",
+  "kind": "order",
+  "items": [
+    "a: git commit -am \"메모 2\" 뒤 git push origin master",
+    "b: git pull origin master",
+    "b: git checkout -b fix 뒤 memo에 3을 더해 git commit -am \"메모 3\"",
+    "b: git checkout master",
+    "b: git merge fix",
+    "b: git push origin master",
+    "a: git pull origin master"
+  ],
+  "explanation": "b가 받으려면 a가 먼저 push해야 해요. 브랜치를 합칠 때는 받는 쪽 브랜치(master)로 옮긴 뒤 merge해요. fix에서 merge master를 하면 반대 방향으로 합쳐져요. 마지막에 b가 push한 것을 a가 pull하면 둘 다 memo가 1 2 3이 돼요.",
+  "hints": [],
+  "prerequisites": [
+    "git add·commit",
+    "브랜치 만들기"
+  ],
+  "next_use": "pull → 작업 → commit → push 순서가 5.2.3 GitHub 협업의 기본 흐름이에요."
+}

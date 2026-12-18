@@ -1,0 +1,21 @@
+{
+  "id": "6.1.2-book-25-12",
+  "topic_code": "6.1.2",
+  "title": "전처리 정보를 JSON에 저장할 수 있게 만들기",
+  "description": "영화 데이터 전처리 함수 prepare(df)에서 연도 정규화에 쓸 최솟값과 최댓값을 prep 딕셔너리에 담아 나중에 JSON으로 저장하려고 해요. 알맞은 코드는 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "prep[\"year_min\"] = int(df[\"year\"].min()); prep[\"year_max\"] = int(df[\"year\"].max())",
+    "prep[\"year_min\"] = df[\"year\"].min(); prep[\"year_max\"] = df[\"year\"].max()",
+    "prep[\"year_min\"] = df[\"year\"]; prep[\"year_max\"] = df[\"year\"].values",
+    "prep[\"year\"] = (df[\"year\"] - df[\"year\"].min()) / df[\"year\"].max()"
+  ],
+  "answer": 1,
+  "explanation": "pandas의 min()은 numpy int64를 돌려주는데, json 모듈은 이 자료형을 저장하지 못해요. int(...)로 Python 정수로 바꿔 넣어요. 정규화 식은 (값 - 최솟값) / (최댓값 - 최솟값)이고, 성별은 (df[\"user_gender\"] == \"M\").astype(int)로 바꿔요. 마지막에 X = df[[네 열]].values, y = df[\"rating\"].values로 모델 입력과 정답을 만들어요.",
+  "hints": [],
+  "prerequisites": [
+    "pandas min/max",
+    "json 모듈"
+  ],
+  "next_use": "학습 때 만든 prep을 6.4.2에서 파일로 저장해 예측할 때 다시 써요."
+}

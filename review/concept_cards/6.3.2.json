@@ -1,0 +1,37 @@
+{
+  "topic_code": "6.3.2",
+  "title": "손실 함수 고르기와 TensorBoard로 학습 기록 보기",
+  "summary": "예측하려는 것이 숫자인지, 둘 중 하나인지, 여럿 중 하나인지에 따라 마지막 층과 손실 함수를 짝지어 골라요. 학습 과정은 TensorBoard 그래프로 확인해요.",
+  "points": [
+    {
+      "name": "회귀",
+      "text": "Dense(1), loss='mse', metrics=['mae']로 평점 같은 숫자를 예측해요."
+    },
+    {
+      "name": "이진 분류",
+      "text": "Dense(1, activation='sigmoid'), loss='binary_crossentropy', metrics=['accuracy']로 좋아요/별로를 예측해요."
+    },
+    {
+      "name": "다중 분류",
+      "text": "Dense(10, activation='softmax'), loss='sparse_categorical_crossentropy'로 장르 10개 중 하나를 맞혀요. softmax는 점수들을 합이 1인 확률로 바꿔요."
+    },
+    {
+      "name": "sparse의 뜻",
+      "text": "정답을 [0, 0, 1] 같은 목록 대신 번호(2) 하나로 준다는 뜻이에요."
+    },
+    {
+      "name": "TensorBoard 콜백",
+      "text": "tf.keras.callbacks.TensorBoard(log_dir=폴더)를 fit의 callbacks에 넣으면 epoch마다 loss와 accuracy를 기록해요. tensorboard --logdir 폴더로 켜고 http://localhost:6006을 열어요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import numpy as np\n\nscores = np.array([2.0, 0.5, 0.1])\nprob = np.exp(scores) / np.exp(scores).sum()\nprint(\"softmax:\", prob.round(3), \"합\", prob.sum().round(3))\n\nfor answer in [0, 2]:\n    loss = -np.log(prob[answer])\n    print(f\"정답 {answer}번일 때 손실 {loss:.3f}\")",
+    "output": "softmax: [0.728 0.163 0.109] 합 1.0\n정답 0번일 때 손실 0.317\n정답 2번일 때 손실 2.217"
+  },
+  "mistakes": [
+    "손실 함수와 마지막 층이 짝이 안 맞으면 학습이 이상하게 돼요. 다중 분류에 sigmoid 하나를 쓰지 않아요.",
+    "Windows에서 기록 폴더 경로에 한글이 있으면 기록 파일을 못 만들 수 있어요. C:\\tflogs처럼 영문 경로를 써요.",
+    "log_dir를 실행마다 같은 폴더로 쓰면 기록이 섞여요. 날짜-시각 폴더를 만들어 실행마다 나눠요."
+  ]
+}

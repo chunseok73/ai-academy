@@ -1,0 +1,40 @@
+{
+  "topic_code": "4.2.3",
+  "title": "ORM으로 수정·삭제하고 화면에 연결하기",
+  "summary": "수정은 행을 찾아 속성을 바꾼 뒤 save()하고, 삭제는 delete()를 불러요. 데이터를 바꾸는 요청은 POST로만 받고 {% csrf_token %}을 붙여요.",
+  "points": [
+    {
+      "name": "get → 속성 바꾸기 → save()",
+      "text": "id가 있는 객체의 save()는 INSERT가 아니라 UPDATE예요. 한 행을 고칠 때 써요."
+    },
+    {
+      "name": "filter(...).update(열=값)",
+      "text": "조건에 맞는 여러 행을 한 번에 UPDATE하고 바뀐 행 수를 돌려줘요."
+    },
+    {
+      "name": "delete()",
+      "text": "row.delete()는 한 행을, filter(...).delete()는 맞는 행을 모두 지워요. (지운 수, 모델별 수)를 돌려줘요."
+    },
+    {
+      "name": "수정 화면",
+      "text": "update View는 찾은 객체를 폼에 미리 채워 보여 주고, update_ok/2/처럼 주소에 든 번호로 다시 찾아 값을 바꿔요."
+    },
+    {
+      "name": "삭제는 POST로",
+      "text": "GET으로 지우게 만들면 링크 미리 보기나 검색 로봇의 요청에도 데이터가 지워질 수 있어요. 폼 method='post'와 {% csrf_token %}을 써요."
+    },
+    {
+      "name": "confirm()으로 한 번 더 묻기",
+      "text": "<form onsubmit=\"return confirm('지울까요?')\">처럼 쓰면 [취소]를 눌렀을 때 폼이 전송되지 않아요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "from django.shortcuts import get_object_or_404, redirect\nfrom django.views.decorators.http import require_POST\nfrom .models import Address\n\ndef update_ok(request, id):\n    row = get_object_or_404(Address, id=id)\n    row.name = request.POST.get(\"name\", row.name)\n    row.addr = request.POST.get(\"addr\", row.addr)\n    row.save()\n    return redirect(\"detail\", id=row.id)\n\n@require_POST\ndef delete(request, id):\n    get_object_or_404(Address, id=id).delete()\n    return redirect(\"list\")\n\n# list.html 의 삭제 버튼\n# <form method=\"post\" action=\"{% url 'delete' row.id %}\"\n#       onsubmit=\"return confirm('{{ row.name|escapejs }}을(를) 지울까요?')\">\n#   {% csrf_token %}<button>삭제</button>\n# </form>"
+  },
+  "mistakes": [
+    "삭제를 <a href='/delete/3/'> 링크(GET)로 만들면 의도하지 않은 요청에도 지워져요. POST 폼으로 바꿔요.",
+    "속성만 바꾸고 save()를 빠뜨리면 DB에는 반영되지 않아요.",
+    "이미 지운 번호를 다시 지우려 하면 get_object_or_404가 404를 돌려줘요. 정상 동작이에요."
+  ]
+}

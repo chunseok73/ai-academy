@@ -1,0 +1,21 @@
+{
+  "id": "1.3.2-book-03-23",
+  "topic_code": "1.3.2",
+  "title": "점수 리스트로 평균과 최고점 구하기",
+  "description": "점수 리스트로 평균, 최고점, 90점 이상 인원을 구하세요. for 한 번으로 합계, 최고점, 90점 이상 인원을 모두 구하고, sum과 max 함수는 쓰지 않아요. 평균은 합계 ÷ len(scores)예요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "scores = [78, 92, 85, 64, 97, 88]\n# 출력 예:\n# 평균: 84.0\n# 최고점: 97\n# 90점 이상: 2 명\n# 여기에 직접 작성하세요. (sum, max를 쓰지 않고 for로 만들어 봐요)\n",
+  "expected_output": "평균: 84.0\n최고점: 97\n90점 이상: 2 명",
+  "hints": [
+    "반복 전에 세 변수를 준비해요. total = 0, best = scores[0], high = 0",
+    "반복 안에서 total += s를 하고, s가 best보다 크면 best를 s로 바꿔요.",
+    "90점 이상이면 high를 1 늘려요. 출력은 반복이 끝난 뒤(들여쓰기 없이) 해요."
+  ],
+  "prerequisites": [
+    "for 반복문",
+    "if 안에서 변수 바꾸기",
+    "len()"
+  ],
+  "next_use": "합계·최댓값·개수 세기는 2.3.1에서 SUM, MAX, COUNT로, 3.2.4에서 pandas의 sum(), max()로 다시 만나요."
+}

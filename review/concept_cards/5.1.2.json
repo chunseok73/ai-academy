@@ -1,0 +1,40 @@
+{
+  "topic_code": "5.1.2",
+  "title": "WSGI 파일과 프로젝트 경로 맞추기",
+  "summary": "WSGI는 웹 서버가 Python 웹 프로그램을 부르는 약속이에요. WSGI 파일에 프로젝트 폴더와 settings 모듈을 알려 주고, 코드를 고친 뒤에는 Reload로 다시 읽게 해요.",
+  "points": [
+    {
+      "name": "application",
+      "text": "웹 서버는 WSGI 파일 안의 application을 불러요. Django의 get_wsgi_application()이 그 application을 만들어요."
+    },
+    {
+      "name": "sys.path에 프로젝트 폴더",
+      "text": "웹 서버는 내 프로젝트가 어디 있는지 몰라요. WSGI 파일에서 sys.path에 manage.py가 있는 폴더를 넣어요."
+    },
+    {
+      "name": "DJANGO_SETTINGS_MODULE",
+      "text": "어떤 settings를 쓸지 알려 줘요. 'pj_django.settings'처럼 '설정 폴더.settings'로 적어요."
+    },
+    {
+      "name": "서버에만 있는 값",
+      "text": "WSGI 파일은 서버에만 있고 Git에 올라가지 않아서, 서버용 환경 변수나 비밀 키를 정해 두기 좋아요."
+    },
+    {
+      "name": "Reload",
+      "text": "코드나 settings를 고친 뒤 Reload하지 않으면 웹 서버는 이전 코드를 계속 써요."
+    },
+    {
+      "name": "정적 파일 경로 등록",
+      "text": "정적 파일은 웹 서버가 내보내요. /static/ 주소를 staticfiles 폴더에, /media/ 주소를 media 폴더에 이어 줘요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "# /var/www/myid_pythonanywhere_com_wsgi.py\nimport os\nimport sys\n\npath = \"/home/myid/soos_apps/pj_django\"\nif path not in sys.path:\n    sys.path.insert(0, path)\n\nos.environ[\"DJANGO_SETTINGS_MODULE\"] = \"pj_django.settings\"\nos.environ[\"DEPLOY\"] = \"1\"\n\nfrom django.core.wsgi import get_wsgi_application\napplication = get_wsgi_application()"
+  },
+  "mistakes": [
+    "sys.path에 설정 폴더(pj_django/pj_django)를 넣으면 'No module named pj_django' 오류가 나요. manage.py가 있는 바깥 폴더를 넣어요.",
+    "Static files 경로를 등록하지 않으면 페이지는 열려도 CSS가 404라 모양이 깨져 보여요.",
+    "git pull만 하고 Reload를 빼먹으면 바뀐 코드가 반영되지 않아요."
+  ]
+}

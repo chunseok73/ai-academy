@@ -1,0 +1,36 @@
+{
+  "topic_code": "6.4.3",
+  "title": "저장한 파일만으로 예측하고 결과 비교하기",
+  "summary": "서비스에서는 학습 코드 없이 저장한 모델과 전처리 정보만 불러와 예측해요. 저장 전과 같은 입력에 같은 답이 나오는지 확인한 뒤 써요.",
+  "points": [
+    {
+      "name": "두 파일 불러오기",
+      "text": "tf.keras.models.load_model('movie_model.keras')와 json.load로 모델과 전처리 정보를 불러와요."
+    },
+    {
+      "name": "같은 규칙으로 바꾸기",
+      "text": "새 입력도 저장한 genre_map, age_map, year_min·year_max로 똑같이 숫자로 바꿔요."
+    },
+    {
+      "name": "x[prep['features']]",
+      "text": "입력 열 순서를 저장한 목록에서 가져오면 코드를 고치다가 순서가 바뀌는 실수를 막아요."
+    },
+    {
+      "name": "결과 비교",
+      "text": "같은 입력의 예측 확률이 저장 전과 같으면 제대로 저장된 거예요."
+    },
+    {
+      "name": "웹 서버에 넣기",
+      "text": "Django 같은 서버가 켜질 때 모델을 한 번 불러 두고, 요청마다 예측 함수만 부르면 학습 없이 바로 답할 수 있어요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import json\nimport pandas as pd\nimport tensorflow as tf\n\nmodel = tf.keras.models.load_model(\"movie_model.keras\")\nwith open(\"preprocess.json\", encoding=\"utf-8\") as f:\n    prep = json.load(f)\n\ndef recommend(movies, age, gender, top=5):\n    x = pd.DataFrame({\n        \"genre_num\": movies[\"genre\"].map(prep[\"genre_map\"]),\n        \"age_num\": prep[\"age_map\"][age],\n        \"gender_num\": 1 if gender == \"M\" else 0,\n        \"year_norm\": (movies[\"year\"] - prep[\"year_min\"]) / (prep[\"year_max\"] - prep[\"year_min\"]),\n    })\n    movies = movies.assign(prob=model.predict(x[prep[\"features\"]], verbose=0).ravel())\n    return movies.sort_values(\"prob\", ascending=False).head(top)"
+  },
+  "mistakes": [
+    "요청이 올 때마다 load_model을 부르면 느려요. 서버가 켜질 때 한 번만 불러요.",
+    "학습 때 없던 값(새 장르)은 사전에 없어 NaN이 돼요. 모델에 넣기 전에 걸러요.",
+    "저장 전후 결과가 다르면 전처리 규칙이나 열 순서가 달라졌는지 먼저 확인해요."
+  ]
+}

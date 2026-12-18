@@ -1,0 +1,36 @@
+{
+  "topic_code": "8.1.2",
+  "title": "함수·이벤트와 DOM으로 화면 바꾸기",
+  "summary": "브라우저는 HTML 태그마다 객체를 만들어 DOM이라는 나무로 묶어요. JavaScript 함수는 이벤트가 일어날 때 DOM에서 태그를 찾아 값을 읽고 화면을 바꿔요.",
+  "points": [
+    {
+      "name": "function · 화살표 함수",
+      "text": "function check() { ... }나 const add = (a, b) => a + b로 함수를 만들어요. Python의 def, lambda와 비슷해요."
+    },
+    {
+      "name": "document.getElementById('email')",
+      "text": "id가 email인 태그 객체를 찾아요. .value는 입력 칸의 글자(늘 문자열)예요."
+    },
+    {
+      "name": "innerText · style",
+      "text": "msg.innerText = '...'로 태그 안 글자를 바꾸고, msg.style.color = 'red'로 꾸밈을 바꿔요. innerHTML은 태그까지 해석해요."
+    },
+    {
+      "name": "이벤트",
+      "text": "onclick=\"check()\"처럼 쓰면 클릭할 때 check()가 실행돼요. onkeydown, onload, onsubmit도 같은 방식이에요."
+    },
+    {
+      "name": "배열 가공",
+      "text": "trim()으로 앞뒤 공백을 지우고, map, filter로 배열을 바꾸거나 골라요."
+    },
+    {
+      "name": "location.href = 주소",
+      "text": "다른 주소로 이동해요. 확인 뒤 삭제 주소로 보내는 데 써요."
+    }
+  ],
+  "mistakes": [
+    "공백만 넣은 값도 길이가 0이 아니에요. value.trim()으로 공백을 지운 뒤 비었는지 확인해요.",
+    "script가 태그보다 위에 있으면 getElementById가 null을 돌려줘요. script를 body 끝에 두거나 onload 뒤에 찾아요.",
+    "사용자가 입력한 글자를 innerHTML에 넣으면 태그로 해석돼 위험해요. 글자는 innerText로 넣어요."
+  ]
+}

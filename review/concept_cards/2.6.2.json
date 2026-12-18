@@ -1,0 +1,36 @@
+{
+  "topic_code": "2.6.2",
+  "title": "1:1·1:N·N:M 관계를 테이블로 옮기기",
+  "summary": "두 엔터티 사이의 관계는 한쪽 행 하나에 다른 쪽 행이 몇 개 이어지는지로 나눠요. 관계 종류에 따라 외래키를 어디에 둘지가 정해져요.",
+  "points": [
+    {
+      "name": "1:1",
+      "text": "사람 하나에 여권 하나처럼 서로 하나씩 이어져요. 한쪽 테이블에 다른 쪽 기본키를 외래키로 두고 UNIQUE를 걸어요."
+    },
+    {
+      "name": "1:N",
+      "text": "부서 하나에 사원 여럿처럼 이어져요. 여럿 쪽(N, 사원) 테이블에 하나 쪽(1, 부서)의 기본키를 외래키로 둬요. emp.deptno → dept.deptno가 이 관계예요."
+    },
+    {
+      "name": "N:M",
+      "text": "회원 여럿이 테이프 여럿을 빌리는 관계예요. 테이블 두 개만으로는 저장할 수 없어서 대여(rental) 같은 관계 테이블을 두고 양쪽 기본키를 외래키로 가져요."
+    },
+    {
+      "name": "관계 테이블의 정보",
+      "text": "대여일, 반납일, 연체료처럼 '빌린 사건'에 속하는 정보는 관계 테이블에 둬요."
+    },
+    {
+      "name": "ERD 읽기",
+      "text": "ERD는 엔터티를 상자로, 관계를 선으로 그린 그림이에요. 선 끝의 표시로 1인지 N인지 읽어요."
+    }
+  ],
+  "example": {
+    "language": "sql",
+    "code": "CREATE TABLE member (member_id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE tape (tape_id INTEGER PRIMARY KEY, title TEXT);\nCREATE TABLE rental (\n    rental_id INTEGER PRIMARY KEY,\n    member_id INTEGER REFERENCES member(member_id),\n    tape_id INTEGER REFERENCES tape(tape_id),\n    rented_on TEXT\n);\nINSERT INTO member VALUES (1, '철수'), (2, '영희');\nINSERT INTO tape VALUES (10, '라이언 일병 구하기'), (11, '타이타닉');\nINSERT INTO rental (member_id, tape_id, rented_on) VALUES\n    (1, 10, '2026-12-01'), (1, 11, '2026-12-03'), (2, 10, '2026-12-05');\n\nSELECT m.name, t.title, r.rented_on\nFROM rental r\nJOIN member m ON r.member_id = m.member_id\nJOIN tape t ON r.tape_id = t.tape_id\nORDER BY r.rented_on;",
+    "output": "name | title | rented_on\n철수 | 라이언 일병 구하기 | 2026-12-01\n철수 | 타이타닉 | 2026-12-03\n영희 | 라이언 일병 구하기 | 2026-12-05"
+  },
+  "mistakes": [
+    "N:M 관계를 외래키 하나로 처리하면 한 회원이 한 테이프만 빌릴 수 있는 구조가 돼요. 관계 테이블을 둬요.",
+    "1:N에서 외래키를 하나 쪽(부서)에 두면 부서 한 행에 사원을 하나만 적을 수 있어요. 외래키는 여럿 쪽에 둬요."
+  ]
+}

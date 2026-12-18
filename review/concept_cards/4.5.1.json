@@ -1,0 +1,40 @@
+{
+  "topic_code": "4.5.1",
+  "title": "ORM으로 날짜별 집계하고 Chart.js로 그리기",
+  "summary": "values()와 annotate()로 그룹별 개수를 세고, 그 결과를 JSON으로 보내면 화면의 Chart.js가 막대나 선 차트로 그려요.",
+  "points": [
+    {
+      "name": "values('열').annotate(cnt=Count('id'))",
+      "text": "values 다음에 annotate를 쓰면 그 열로 묶어서 세요. SQL의 GROUP BY addr, COUNT(id)와 같아요."
+    },
+    {
+      "name": "order_by('-cnt', 'addr')",
+      "text": "많은 순서로 정렬하고, 개수가 같으면 이름순으로 순서를 고정해요."
+    },
+    {
+      "name": "aggregate(...)",
+      "text": "테이블 전체를 한 줄로 집계해서 딕셔너리 하나를 돌려줘요. aggregate(total=Count('id'))."
+    },
+    {
+      "name": "TruncDate('rdate')",
+      "text": "날짜·시각에서 날짜만 잘라요. annotate(d=TruncDate('rdate')).values('d').annotate(cnt=Count('id'))로 날짜별 개수를 세요."
+    },
+    {
+      "name": "new Chart(캔버스, {type, data, options})",
+      "text": "Chart.js 한 줄로 차트를 그려요. data.labels는 가로축 이름, datasets[0].data는 값이에요."
+    },
+    {
+      "name": "chart.destroy()",
+      "text": "같은 캔버스에 다시 그리기 전에 이전 차트를 지워요. 안 지우면 'Canvas is already in use' 오류가 나요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "from django.db.models import Count\nfrom django.db.models.functions import TruncDate\nfrom django.http import JsonResponse\nfrom .models import Address\n\ndef chart_data(request):\n    rows = (Address.objects.values(\"addr\")\n            .annotate(cnt=Count(\"id\"))\n            .order_by(\"-cnt\", \"addr\"))\n    return JsonResponse({\"labels\": [r[\"addr\"] for r in rows],\n                         \"values\": [r[\"cnt\"] for r in rows]})\n\ndef chart_by_day(request):\n    rows = (Address.objects.annotate(d=TruncDate(\"rdate\"))\n            .values(\"d\").annotate(cnt=Count(\"id\")).order_by(\"d\"))\n    return JsonResponse({\"rows\": list(rows)})"
+  },
+  "mistakes": [
+    "values 없이 annotate를 쓰면 행 하나하나가 묶음이라 모두 1이 나와요. 묶을 열을 values로 먼저 정해요.",
+    "order_by('-cnt')만 쓰면 개수가 같은 묶음의 순서가 실행마다 달라질 수 있어요. 두 번째 정렬 기준을 넣어요.",
+    "차트가 안 나오면 JSON 주소를 브라우저에서 직접 열어 데이터부터 확인해요. 데이터 문제인지 그리기 문제인지 나눠 볼 수 있어요."
+  ]
+}

@@ -22,6 +22,14 @@
     {
       "name": "제품마다 다른 문법",
       "text": "계정을 만드는 문법과 접속 권한은 MySQL, Oracle, PostgreSQL마다 조금씩 달라요. 아래 예시는 MySQL 기준이고, GRANT와 REVOKE의 기본 모양은 어디서나 같아요."
+    },
+    {
+      "name": "GRANT USAGE",
+      "text": "접속만 할 수 있는 권한이에요. 사용자를 막 만들면 이 상태라서, 쓸 스키마에 필요한 권한을 따로 GRANT해야 해요."
+    },
+    {
+      "name": "스키마.*",
+      "text": "GRANT ALL PRIVILEGES ON python_schema.* TO scott@localhost는 python_schema 안의 모든 테이블에 모든 작업을 허락한다는 뜻이에요."
     }
   ],
   "example": {

@@ -1,0 +1,21 @@
+{
+  "id": "4.2.4-book-18-41",
+  "topic_code": "4.2.4",
+  "title": "이름이나 주소로 검색하기",
+  "description": "검색 페이지에서 q로 받은 글자가 이름(name)에 있거나 주소(addr)에 있는 사람을 id 순으로 보여 주려고 해요. q가 비어 있으면 아무도 보여 주지 않아요. 알맞은 View 코드는 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "q = request.GET.get('q', '').strip(); rows = Address.objects.none(); if q: rows = Address.objects.filter(Q(name__contains=q) | Q(addr__contains=q)).order_by('id')",
+    "q = request.POST['q']; rows = Address.objects.filter(name=q, addr=q)",
+    "q = request.GET.get('q', ''); rows = Address.objects.filter(name__contains=q).filter(addr__contains=q)",
+    "q = request.GET['q']; rows = Address.objects.filter(Q(name=q) & Q(addr=q))"
+  ],
+  "answer": 1,
+  "explanation": "주소 뒤 ?q=...로 온 값은 request.GET.get('q', '')로 읽어요. 값이 없을 때 오류 대신 빈 글자를 받으려고 기본값을 줘요. '이거나'는 Q 객체를 |로 이어요. filter(..., ...)나 filter().filter()는 '그리고'예요. __contains는 '들어 있다'(SQL의 LIKE '%q%')예요. Address.objects.none()은 빈 쿼리셋이라 템플릿의 length와 empty가 그대로 동작해요. '순'으로 검색하면 이순신과 유관순이 나와요.",
+  "hints": [],
+  "prerequisites": [
+    "filter와 order_by",
+    "request.GET"
+  ],
+  "next_use": "Q 객체로 조건을 묶는 방법은 검색 기능이 있는 모든 페이지에서 써요."
+}

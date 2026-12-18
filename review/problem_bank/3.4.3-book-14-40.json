@@ -1,0 +1,21 @@
+{
+  "id": "3.4.3-book-14-40",
+  "topic_code": "3.4.3",
+  "title": "정리한 뒤 운동 시간별로 요약하기",
+  "description": "운동 기록 표를 정리한 뒤 요약하세요. 1) 중복 행을 지우고, 2) Date가 빈 행을 지우고, 3) Duration이 120을 넘으면 120으로 맞추고, 4) Calories의 빈 값은 평균(mean)으로 채워요. 그다음 정리 뒤 행 수, Duration별 Calories 평균(소수 첫째 자리), Duration과 Calories의 상관계수(소수 둘째 자리)를 출력하세요. 450분이 120분으로 바뀐 기록 때문에 상관계수가 어떻게 달라지는지 생각해보세요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"Duration\": [60, 60, 45, 45, 450, 60, 45, 60],\n    \"Date\": [\"2020/12/01\", \"2020/12/02\", \"2020/12/03\", \"2020/12/03\", \"2020/12/04\", None, \"2020/12/06\", \"2020/12/07\"],\n    \"Pulse\": [110, 117, 103, 103, 109, 102, 100, 98],\n    \"Maxpulse\": [130, 145, 135, 135, 175, 127, 120, 120],\n    \"Calories\": [409.1, 479.0, 340.0, 340.0, 282.4, 300.0, None, 250.7],\n})\n\n# 여기에 정리와 요약 코드를 작성하세요.\n",
+  "expected_output": "정리 뒤 행 수: 6\nDuration별 Calories 평균\nDuration\n45     346.1\n60     379.6\n120    282.4\nName: Calories, dtype: float64\nDuration-Calories 상관계수: -0.34",
+  "hints": [
+    "정리 순서는 3.2.3 실습과 같고, 채우는 값만 median 대신 mean이에요.",
+    "Duration별 평균은 df.groupby(\"Duration\")[\"Calories\"].mean().round(1)이에요.",
+    "상관계수는 round(df[\"Duration\"].corr(df[\"Calories\"]), 2)예요."
+  ],
+  "prerequisites": [
+    "drop_duplicates / dropna",
+    "fillna",
+    "groupby"
+  ],
+  "next_use": "정리 방법에 따라 결론(상관계수)이 달라질 수 있어요. 분석 결과를 말할 때는 어떤 정리를 했는지 근거로 함께 적어요."
+}

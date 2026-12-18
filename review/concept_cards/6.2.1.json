@@ -1,0 +1,40 @@
+{
+  "topic_code": "6.2.1",
+  "title": "Dense 층을 쌓고 compile·fit으로 학습하기",
+  "summary": "TensorFlow Keras에서는 Sequential로 Dense 층을 쌓아 모델을 만들고, compile로 학습 방법과 오차를 정한 뒤 fit으로 학습해요.",
+  "points": [
+    {
+      "name": "tf.keras.Sequential([...])",
+      "text": "Input(shape=(4,))로 입력 개수를 정하고, Dense(64, activation='relu') 같은 층을 차례로 쌓아요. 마지막 층이 출력이에요."
+    },
+    {
+      "name": "파라미터 수",
+      "text": "Dense 층의 파라미터는 (입력 개수 × 뉴런 수) + 뉴런 수예요. 입력 4개에 뉴런 64개면 4 × 64 + 64 = 320개예요. model.summary()로 확인해요."
+    },
+    {
+      "name": "활성화 함수",
+      "text": "ReLU는 0보다 작으면 0, 크면 그대로 내보내요. 활성화 함수 없이 층을 쌓으면 직선 계산을 여러 번 한 것과 같아서 XOR 같은 관계를 배우지 못해요."
+    },
+    {
+      "name": "model.compile(optimizer, loss, metrics)",
+      "text": "optimizer='adam'은 학습 방법(학습률 기본 0.001), loss는 줄일 오차(회귀 'mse', 이진 분류 'binary_crossentropy'), metrics는 지켜볼 점수예요."
+    },
+    {
+      "name": "model.fit(X, y, epochs, batch_size, validation_split)",
+      "text": "epoch는 데이터를 처음부터 끝까지 한 번 다 쓰는 것, batch_size=64는 64행마다 w와 b를 고친다는 뜻이에요. 돌려받은 hist.history['loss']에 오차 기록이 남아요."
+    },
+    {
+      "name": "model.predict · evaluate",
+      "text": "predict는 새 입력의 답을, evaluate는 학습 없이 loss와 metrics만 계산해 돌려줘요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import tensorflow as tf\n\nmodel = tf.keras.Sequential([\n    tf.keras.Input(shape=(4,)),\n    tf.keras.layers.Dense(64, activation=\"relu\"),\n    tf.keras.layers.Dense(32, activation=\"relu\"),\n    tf.keras.layers.Dense(1),\n])\nmodel.summary()          # 파라미터 320 + 2080 + 33 = 2433개\n\nmodel.compile(optimizer=tf.keras.optimizers.Adam(0.01),\n              loss=\"mse\", metrics=[\"mae\"])\nhist = model.fit(X_train, y_train, epochs=20, batch_size=64,\n                 validation_split=0.2, verbose=0)\nprint(hist.history[\"loss\"][-1])\nprint(model.evaluate(X_test, y_test, verbose=0))"
+  },
+  "mistakes": [
+    "학습률이 너무 작으면 몇 epoch로는 학습이 덜 되고, 너무 크면 정답을 지나쳐 loss가 출렁여요. 검증 점수를 보고 골라요.",
+    "Input의 shape와 X의 열 수가 다르면 오류가 나요. X.shape[1]과 맞춰요.",
+    "파라미터가 많은 큰 모델이 항상 좋은 건 아니에요. 데이터가 적으면 외워 버리기(과적합) 쉬워요."
+  ]
+}

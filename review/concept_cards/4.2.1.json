@@ -1,0 +1,40 @@
+{
+  "topic_code": "4.2.1",
+  "title": "모델을 만들고 마이그레이션으로 테이블 만들기",
+  "summary": "models.py의 클래스 하나가 DB 테이블 하나예요. makemigrations로 변경을 기록하고 migrate로 DB에 적용한 뒤, ORM으로 SQL 없이 행을 넣고 찾아요.",
+  "points": [
+    {
+      "name": "class Address(models.Model)",
+      "text": "클래스 변수 하나가 열 하나예요. CharField(max_length=200)는 길이 제한 글자, TextField는 긴 글자, DateTimeField는 날짜와 시각, IntegerField는 정수예요. id 열은 자동으로 붙어요."
+    },
+    {
+      "name": "makemigrations → migrate",
+      "text": "makemigrations는 바뀐 점을 migrations 폴더에 파일로 적기만 하고, migrate가 실제 DB에 적용해요. 모델을 고칠 때마다 두 명령을 차례로 실행해요."
+    },
+    {
+      "name": "__str__",
+      "text": "객체를 출력할 때 보일 모양이에요. 없으면 'Address object (1)'처럼 나와요."
+    },
+    {
+      "name": "save() · objects.create()",
+      "text": "Address(...)를 만들고 save()하면 INSERT가 실행되고 id가 채워져요. Address.objects.create(...)는 한 번에 만들고 저장해요."
+    },
+    {
+      "name": "all · get · filter · exclude · order_by",
+      "text": "filter(addr='서울시')는 WHERE, filter(name__startswith='이')는 LIKE '이%', order_by('-id')는 ORDER BY id DESC예요. get은 꼭 한 행만 찾아요."
+    },
+    {
+      "name": "쿼리셋",
+      "text": "all()과 filter()의 결과는 리스트처럼 for로 돌고 [:2]로 자를 수 있어요. .query를 출력하면 만들어진 SQL을 볼 수 있어요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "# studyapp/models.py\nfrom django.db import models\n\nclass Address(models.Model):\n    name = models.CharField(max_length=50)\n    addr = models.CharField(max_length=200)\n    rdate = models.DateTimeField(auto_now_add=True)\n\n    def __str__(self):\n        return f\"{self.name} ({self.addr})\"\n\n# 터미널\n# python manage.py makemigrations studyapp\n# python manage.py migrate\n\n# python manage.py shell 안에서\n# Address.objects.create(name=\"홍길동\", addr=\"서울시\")\n# Address.objects.filter(addr=\"서울시\").order_by(\"-id\")\n# Address.objects.filter(name__startswith=\"이\").count()"
+  },
+  "mistakes": [
+    "모델을 고친 뒤 makemigrations만 하고 migrate를 빼먹으면 'no such column' 같은 오류가 나요.",
+    "CharField에 max_length를 빼면 makemigrations에서 오류가 나요.",
+    "get()은 없으면 DoesNotExist, 여러 행이면 MultipleObjectsReturned 오류가 나요. 있는지 모를 때는 filter().first()를 써요."
+  ]
+}

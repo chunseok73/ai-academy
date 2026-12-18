@@ -1,0 +1,37 @@
+{
+  "topic_code": "6.3.3",
+  "title": "예측 확률로 추천 목록 만들기",
+  "summary": "학습한 모델로 영화마다 '좋아할 확률'을 예측하고, 확률이 높은 순서로 정렬해 앞의 몇 개를 추천해요. 인기 순 같은 단순한 방법과 비교해 봐요.",
+  "points": [
+    {
+      "name": "영화마다 한 행",
+      "text": "평가 데이터에서 drop_duplicates()로 영화마다 한 행을 만들고, 모든 행에 추천받을 사람의 나이대와 성별을 붙여요."
+    },
+    {
+      "name": "predict 한 번",
+      "text": "그 표를 X로 만들어 model.predict를 한 번 부르면 영화마다 확률이 나와요."
+    },
+    {
+      "name": "정렬해서 TOP N",
+      "text": "sort_values('prob', ascending=False).head(10)으로 확률이 높은 10편을 골라요."
+    },
+    {
+      "name": "인기 순과 비교",
+      "text": "영화마다 좋아요 비율로 정렬한 인기 순 목록과 시험 데이터에서 실제 좋아요 비율을 비교해요. 단순한 방법이 더 나을 때도 있어요."
+    },
+    {
+      "name": "적은 수 빼기",
+      "text": "평가가 몇 건 안 되는 영화의 비율은 우연에 크게 흔들려요. count가 적은 영화는 빼고 정렬해요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import pandas as pd\n\nratings = pd.DataFrame({\n    \"title\": [\"Up\", \"Up\", \"Coco\", \"Coco\", \"Coco\", \"Saw\", \"Saw\", \"Heat\"],\n    \"like\": [1, 1, 1, 1, 0, 0, 1, 0],\n})\nmovies = pd.DataFrame({\"title\": [\"Up\", \"Coco\", \"Saw\", \"Heat\"],\n                       \"prob\": [0.66, 0.68, 0.52, 0.58]})\n\nprint(movies.sort_values(\"prob\", ascending=False).head(2)[\"title\"].tolist())\n\npop = ratings.groupby(\"title\")[\"like\"].agg([\"count\", \"mean\"])\npop = pop[pop[\"count\"] >= 2].sort_values(\"mean\", ascending=False).round(2)\nprint(pop)",
+    "output": "['Coco', 'Up']\n       count  mean\ntitle             \nUp         2  1.00\nCoco       3  0.67\nSaw        2  0.50"
+  },
+  "mistakes": [
+    "입력이 장르·나이·성별·연도뿐이면 같은 그룹의 사람은 모두 같은 목록을 받아요. 모델이 무엇을 모르는지 알고 결과를 읽어요.",
+    "확률 65%를 '아주 좋아할 것'이라고 읽으면 안 돼요. 시험 정확도와 함께 봐요.",
+    "같은 제목의 영화가 두 번 나오면 drop_duplicates('title')로 하나만 남겨요."
+  ]
+}

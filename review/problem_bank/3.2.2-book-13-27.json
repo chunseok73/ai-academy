@@ -1,0 +1,21 @@
+{
+  "id": "3.2.2-book-13-27",
+  "topic_code": "3.2.2",
+  "title": "CSV로 저장할 때 index 열 없애기",
+  "description": "운동 기록에서 45분 기록만 골라 output/duration45.csv로 저장한 뒤 다시 읽었더니 맨 앞에 'Unnamed: 0'이라는 열이 생겼어요.\n\nd45 = df[df[\"Duration\"] == 45]\nd45.to_csv(OUT / \"duration45.csv\")\nback = pd.read_csv(OUT / \"duration45.csv\")\n\n저장 줄을 어떻게 고쳐야 할까요?",
+  "kind": "choice",
+  "choices": [
+    "d45.to_csv(OUT / \"duration45.csv\", index=False)",
+    "d45.to_csv(OUT / \"duration45.csv\", header=False)",
+    "d45.to_csv(OUT / \"duration45.csv\", encoding=\"utf-8-sig\")",
+    "pd.read_csv(OUT / \"duration45.csv\", index=False)"
+  ],
+  "answer": 1,
+  "explanation": "to_csv는 기본으로 행 번호(index)도 한 열로 저장해요. 다시 읽으면 그 열이 이름 없는 'Unnamed: 0'으로 보여요. 저장할 때 index=False를 넣으면 행 번호를 빼고 저장해요. header=False는 열 이름 줄을 빼는 것이고, utf-8-sig는 Excel에서 한글이 깨지지 않게 하는 옵션이에요.",
+  "hints": [],
+  "prerequisites": [
+    "df[조건]",
+    "to_csv / read_csv"
+  ],
+  "next_use": "index=False는 to_excel에서도 똑같이 써요."
+}

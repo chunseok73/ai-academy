@@ -1,0 +1,20 @@
+{
+  "id": "2.7.2-book-12-07",
+  "topic_code": "2.7.2",
+  "title": "번호로 한 사람 찾기",
+  "description": "find_by_no(no)는 번호로 한 행을 찾아 이름을 출력해요. 빈칸 두 곳의 None을 고쳐서 40번은 유관순, 20번은 없는 번호라 '없음'이 나오게 하세요. 교재는 MariaDB와 PyMySQL로 연습하지만, 여기서는 브라우저에서 바로 돌도록 같은 방식의 sqlite3를 써요. PyMySQL의 자리표시자는 %s, sqlite3는 ?인 것만 달라요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import sqlite3\n\ncon = sqlite3.connect(\":memory:\")\ncur = con.cursor()\ncur.execute(\"create table study_py_member (no integer primary key, name text)\")\ncur.executemany(\"insert into study_py_member values (?, ?)\",\n                [(10, \"홍길동\"), (30, \"이순신\"), (40, \"유관순\")])\ncon.commit()\n\n\ndef find_by_no(no):\n    sql = \"select no, name from study_py_member where no = ?\"\n    cur.execute(sql, None)      # 빈칸 1: None 대신 ?에 넣을 값을 튜플로\n    row = None                  # 빈칸 2: 결과에서 한 행을 꺼내기\n    if row is None:\n        print(no, \"번: 없음\")\n    else:\n        print(no, \"번:\", row[1])\n\n\nfind_by_no(40)\nfind_by_no(20)\ncon.close()\n",
+  "expected_output": "40 번: 유관순\n20 번: 없음",
+  "hints": [
+    "?가 하나니 값도 하나예요. 값이 하나인 튜플은 괄호 안에 쉼표를 붙여요: (no,)",
+    "한 행만 필요하고, 없으면 None이 와야 해요. fetchone()이 그렇게 동작해요.",
+    "fetchall()은 행이 없으면 빈 리스트 []를 돌려주니 row is None 검사와 맞지 않아요."
+  ],
+  "prerequisites": [
+    "connect → cursor → execute",
+    "튜플 (값,)"
+  ],
+  "next_use": "값을 SQL 문자열에 직접 붙이지 않고 자리표시자로 넘기는 습관은 SQL 인젝션을 막아줘요. Django ORM(4.2)도 안에서 같은 방식으로 값을 넘겨요."
+}

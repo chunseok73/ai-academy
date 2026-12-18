@@ -1,0 +1,36 @@
+{
+  "topic_code": "7.1.2",
+  "title": "LLM에 메시지·역할·프롬프트로 질문하기",
+  "summary": "LLM API에는 messages 목록으로 질문을 보내요. system으로 역할과 규칙을, user로 질문을 주고, 답은 choices[0].message.content에서 꺼내요.",
+  "points": [
+    {
+      "name": "messages와 role",
+      "text": "system은 모델에게 주는 역할과 규칙, user는 사용자의 질문, assistant는 모델의 답이에요. 이전 대화를 이어 붙이면 대화가 이어져요."
+    },
+    {
+      "name": "답의 구조",
+      "text": "choices[0].message.content가 답, finish_reason은 stop(다 말함)이나 length(max_tokens에서 잘림), usage는 질문·답·합계 토큰 수예요."
+    },
+    {
+      "name": "토큰과 max_tokens",
+      "text": "모델은 글을 토큰 단위로 세요. 한글은 같은 뜻의 영어보다 토큰이 많이 들어요. max_tokens는 답을 요약하지 않고 그 자리에서 자를 뿐이라 안전장치로 써요."
+    },
+    {
+      "name": "temperature · seed",
+      "text": "0~0.3은 분류·요약처럼 정답이 정해진 일에, 0.7~1.2는 이름 짓기처럼 여러 아이디어가 필요한 일에 써요. seed를 고정하면 결과가 비슷하게 다시 나와요."
+    },
+    {
+      "name": "프롬프트 구성",
+      "text": "역할, 맥락, 출력 형식(예: 번호 목록 3단계), 언어를 함께 적으면 원하는 모양의 짧은 답이 나와 시간과 비용도 줄어요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import requests\n\npayload = {\n    \"model\": \"qwen2.5:3b\",\n    \"messages\": [\n        {\"role\": \"system\", \"content\": \"당신은 20년 경력의 설비 안전 관리자입니다. 항상 한국어로만 답합니다.\"},\n        {\"role\": \"user\", \"content\": \"설비 점검 순서를 번호 목록 3단계로, 각 단계 1줄로 알려 주세요.\"},\n    ],\n    \"temperature\": 0,\n    \"seed\": 1,\n    \"max_tokens\": 200,\n}\nr = requests.post(\"http://localhost:11434/v1/chat/completions\", json=payload, timeout=60)\nres = r.json()\nprint(res[\"choices\"][0][\"message\"][\"content\"])\nprint(res[\"choices\"][0][\"finish_reason\"], res[\"usage\"][\"total_tokens\"])"
+  },
+  "mistakes": [
+    "finish_reason이 length인 답은 중간에서 잘린 거예요. 그대로 보여 주지 말고 확인해요.",
+    "LLM의 답에는 그럴듯하지만 틀린 내용이 섞일 수 있어요. 사람이 확인한 뒤에 써요.",
+    "작은 모델은 system 지시를 항상 지키지는 않아요. 꼭 지켜야 하는 형식은 프로그램에서 한 번 더 확인해요."
+  ]
+}

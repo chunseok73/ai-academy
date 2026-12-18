@@ -1,0 +1,22 @@
+{
+  "id": "2.5.3-book-10-26",
+  "topic_code": "2.5.3",
+  "title": "급여 등급 뷰 만들기",
+  "description": "사원 이름(ename), 부서 이름(dname), 급여(sal), 급여 등급(grade)을 보여 주는 뷰 study_v_emp_grade를 만드세요. 등급은 salgrade 표에서 급여가 losal과 hisal 사이인 행으로 찾아요. 그다음 뷰에서 등급 4 이상인 사원만 급여가 높은 순, 같으면 이름 순으로 조회하세요. 표는 교재의 scott 예제(dept, emp, salgrade)를 SQLite로 옮긴 것이에요.",
+  "kind": "code",
+  "language": "sql",
+  "setup_sql": "CREATE TABLE dept (\n    deptno INTEGER PRIMARY KEY,\n    dname TEXT,\n    loc TEXT\n);\nCREATE TABLE emp (\n    empno INTEGER PRIMARY KEY,\n    ename TEXT,\n    job TEXT,\n    mgr INTEGER,\n    hiredate TEXT,\n    sal INTEGER,\n    comm INTEGER,\n    deptno INTEGER REFERENCES dept(deptno)\n);\nCREATE TABLE salgrade (\n    grade INTEGER,\n    losal INTEGER,\n    hisal INTEGER\n);\nINSERT INTO dept VALUES\n    (10, 'ACCOUNTING', 'NEW YORK'),\n    (20, 'RESEARCH', 'DALLAS'),\n    (30, 'SALES', 'CHICAGO'),\n    (40, 'OPERATIONS', 'BOSTON');\nINSERT INTO emp VALUES\n    (7369, 'SMITH', 'CLERK', 7902, '1980-12-17', 800, NULL, 20),\n    (7499, 'ALLEN', 'SALESMAN', 7698, '1981-02-20', 1600, 300, 30),\n    (7521, 'WARD', 'SALESMAN', 7698, '1981-02-22', 1250, 500, 30),\n    (7566, 'JONES', 'MANAGER', 7839, '1981-04-02', 2975, NULL, 20),\n    (7654, 'MARTIN', 'SALESMAN', 7698, '1981-09-28', 1250, 1400, 30),\n    (7698, 'BLAKE', 'MANAGER', 7839, '1981-05-01', 2850, NULL, 30),\n    (7782, 'CLARK', 'MANAGER', 7839, '1981-06-09', 2450, NULL, 10),\n    (7788, 'SCOTT', 'ANALYST', 7566, '1987-04-19', 3000, NULL, 20),\n    (7839, 'KING', 'PRESIDENT', NULL, '1981-11-17', 5000, NULL, 10),\n    (7844, 'TURNER', 'SALESMAN', 7698, '1981-09-08', 1500, 0, 30),\n    (7876, 'ADAMS', 'CLERK', 7788, '1987-05-23', 1100, NULL, 20),\n    (7900, 'JAMES', 'CLERK', 7698, '1981-12-03', 950, NULL, 30),\n    (7902, 'FORD', 'ANALYST', 7566, '1981-12-03', 3000, NULL, 20),\n    (7934, 'MILLER', 'CLERK', 7782, '1982-01-23', 1300, NULL, 10);\nINSERT INTO salgrade VALUES\n    (1, 700, 1200),\n    (2, 1201, 1400),\n    (3, 1401, 2000),\n    (4, 2001, 3000),\n    (5, 3001, 9999);\n",
+  "starter_code": "-- 1) 뷰 만들기: CREATE VIEW study_v_emp_grade AS SELECT ...\n\n-- 2) 뷰에서 등급 4 이상 조회\n",
+  "expected_output": "ename | dname | sal | grade\nKING | ACCOUNTING | 5000 | 5\nFORD | RESEARCH | 3000 | 4\nSCOTT | RESEARCH | 3000 | 4\nJONES | RESEARCH | 2975 | 4\nBLAKE | SALES | 2850 | 4\nCLARK | ACCOUNTING | 2450 | 4",
+  "hints": [
+    "뷰는 CREATE VIEW 이름 AS 뒤에 SELECT 문을 그대로 붙여요.",
+    "조인 두 개를 이어 써요. 등급 조인 조건은 e.sal BETWEEN s.losal AND s.hisal이에요.",
+    "만든 뷰는 테이블처럼 SELECT * FROM study_v_emp_grade WHERE grade >= 4로 조회해요."
+  ],
+  "prerequisites": [
+    "JOIN ... ON",
+    "BETWEEN",
+    "ORDER BY"
+  ],
+  "next_use": "자주 쓰는 조인을 뷰로 저장해 두면 Python이나 Django에서 테이블처럼 간단히 읽을 수 있어요."
+}

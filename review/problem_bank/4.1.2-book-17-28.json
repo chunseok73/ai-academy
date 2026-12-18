@@ -1,0 +1,21 @@
+{
+  "id": "4.1.2-book-17-28",
+  "topic_code": "4.1.2",
+  "title": "Django 템플릿 문법 빈칸",
+  "description": "context가 {\"title\": \"주소록\", \"addresses\": [3명의 딕셔너리]}일 때, 템플릿에서 제목, 사람 수, 번호를 보여 주려고 해요. 알맞은 템플릿은 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "<h2>{{title}}</h2> <p>모두 {{addresses|length}}명</p> {% for a in addresses %}<li>{{forloop.counter}}. {{a.name}}</li>{% endfor %}",
+    "<h2>title</h2> <p>모두 {{len(addresses)}}명</p> {% for a in addresses %}<li>{{a.index}}. {{a.name}}</li>{% endfor %}",
+    "<h2>{% title %}</h2> <p>모두 {% addresses.length %}명</p> {% for a in addresses %}<li>{{a.name}}</li>{% end %}",
+    "<h2>{{ context.title }}</h2> <p>모두 {{addresses.count()}}명</p> {{ for a in addresses }}<li>{{a.name}}</li>"
+  ],
+  "answer": 1,
+  "explanation": "값을 출력할 때는 {{ }}, 반복·조건 같은 명령은 {% %}를 써요. 개수는 필터 |length, 반복 번호는 forloop.counter(1부터)예요. 템플릿에서는 len()처럼 괄호로 함수를 부를 수 없고, for는 {% endfor %}로 닫아요. context의 키 이름(title)을 그대로 써요.",
+  "hints": [],
+  "prerequisites": [
+    "딕셔너리와 리스트",
+    "View에서 render로 context 넘기기"
+  ],
+  "next_use": "같은 문법으로 4.3.1에서 {% if %}로 조건에 따라 다른 내용을 보여 줘요."
+}

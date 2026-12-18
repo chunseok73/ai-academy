@@ -1,0 +1,37 @@
+{
+  "topic_code": "3.4.3",
+  "title": "분석 질문을 세우고 대표값·그룹 집계로 근거 만들기",
+  "summary": "분석은 질문을 먼저 정하고 숫자로 근거를 찾는 일이에요. 평균, 중앙값, 최빈값과 그룹별 집계로 질문에 답할 근거를 만들어요.",
+  "points": [
+    {
+      "name": "질문 먼저",
+      "text": "'운동 시간이 길면 열량을 더 쓰나?'처럼 답할 수 있는 질문을 정한 뒤, 어떤 열을 비교할지 골라요."
+    },
+    {
+      "name": "mean · median · mode",
+      "text": "평균은 큰 값 하나에 크게 끌려가지만 중앙값은 거의 그대로예요. mode()는 가장 많이 나온 값이고 여러 개일 수 있어서 mode()[0]으로 꺼내요."
+    },
+    {
+      "name": "describe()",
+      "text": "개수, 평균, 표준편차(흩어진 정도), 최솟값, 사분위수(25%, 50%, 75%), 최댓값을 한 번에 보여 줘요."
+    },
+    {
+      "name": "value_counts()",
+      "text": "값마다 몇 번 나왔는지 많은 순서로 세요. SQL의 GROUP BY ... COUNT(*) ORDER BY 2 DESC와 같아요."
+    },
+    {
+      "name": "groupby('열')['값열'].agg([...])",
+      "text": "그룹마다 count, mean, max 등을 한 번에 구해요. SQL의 GROUP BY와 같은 일이에요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"Duration\": [45, 60, 60, 45, 60, 90, 45],\n    \"Calories\": [280.0, 340.0, 360.0, None, 330.0, 1860.0, 300.0],\n})\nprint(df[\"Calories\"].mean().round(1), df[\"Calories\"].median())\nprint(df[\"Duration\"].value_counts().to_dict())\nprint(df.groupby(\"Duration\")[\"Calories\"].agg([\"count\", \"mean\"]).round(1))",
+    "output": "578.3 335.0\n{45: 3, 60: 3, 90: 1}\n          count    mean\nDuration               \n45            2   290.0\n60            3   343.3\n90            1  1860.0"
+  },
+  "mistakes": [
+    "value_counts()와 groupby의 count가 다르면 빈 값 때문이에요. count는 NaN을 세지 않아요(SQL의 COUNT(열)과 같아요).",
+    "평균만 보고 결론을 내면 큰 값 하나에 속을 수 있어요. 중앙값도 같이 봐요.",
+    "그래프와 숫자로 확인한 것까지만 결론으로 써요. 상관이 크다고 원인이라고 말하지 않아요."
+  ]
+}

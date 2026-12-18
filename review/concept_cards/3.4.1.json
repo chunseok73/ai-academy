@@ -1,0 +1,40 @@
+{
+  "topic_code": "3.4.1",
+  "title": "선·막대·산점도·원형 그래프 고르기",
+  "summary": "Matplotlib의 plt.plot, bar, scatter, pie, hist로 그래프를 그려요. 무엇을 보여 주고 싶은지에 따라 그래프 종류를 골라요.",
+  "points": [
+    {
+      "name": "plt.plot(x, y, 'o--r')",
+      "text": "선 그래프예요. 형식 문자열로 마커(o), 선 종류(--), 색(r)을 한 번에 정해요. 값을 하나만 주면 x는 0, 1, 2…가 돼요."
+    },
+    {
+      "name": "plt.bar(이름, 값) · barh",
+      "text": "항목별 크기를 비교해요. barh는 가로 막대예요."
+    },
+    {
+      "name": "plt.scatter(x, y)",
+      "text": "두 값의 관계를 점으로 보여 줘요. 운동 시간이 길수록 열량이 큰지 볼 때 써요."
+    },
+    {
+      "name": "plt.pie(값, labels=)",
+      "text": "전체 중 비율을 보여 줘요. explode로 조각을 떼고, startangle=90이면 12시 방향에서 시작해요."
+    },
+    {
+      "name": "plt.hist(값)",
+      "text": "값이 어디에 몰려 있는지(분포)를 막대로 보여 줘요."
+    },
+    {
+      "name": "plt.show()",
+      "text": "그린 그래프를 화면에 띄워요. 이 줄이 있어야 창이 떠요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import matplotlib.pyplot as plt\n\nminutes = [30, 45, 60, 60, 90]\ncalories = [200, 280, 340, 360, 500]\n\nplt.scatter(minutes, calories)\nplt.xlabel(\"Duration\")\nplt.ylabel(\"Calories\")\nplt.show()\n\nplt.bar([\"45min\", \"60min\", \"90min\"], [35, 79, 12])\nplt.show()"
+  },
+  "mistakes": [
+    "순서가 없는 두 값을 plot으로 그리면 선이 앞뒤로 엉켜요. 두 값의 관계는 scatter로 그려요.",
+    "plot을 여러 번 부르면 한 그래프에 선이 겹쳐요. 따로 그리려면 plt.figure()로 새 그림을 만들어요.",
+    "pie에 음수나 빈 값이 있으면 그릴 수 없어요. 값을 먼저 정리해요."
+  ]
+}

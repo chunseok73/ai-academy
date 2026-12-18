@@ -1,0 +1,21 @@
+{
+  "id": "3.2.3-book-14-35",
+  "topic_code": "3.2.3",
+  "title": "운동 기록 한 번에 정리하기",
+  "description": "운동 기록 표에 중복 행, 날짜가 빈 행, 잘못 들어간 운동 시간(450분), 열량이 빈 칸이 섞여 있어요. 빈칸 두 줄을 고쳐 중복을 지우고 Calories의 빈 값을 중앙값으로 채우세요. 교재의 dirtydata.csv를 줄여 표를 코드 안에 넣었어요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"Duration\": [60, 60, 45, 45, 450, 60, 45, 60],\n    \"Date\": [\"2020/12/01\", \"2020/12/02\", \"2020/12/03\", \"2020/12/03\", \"2020/12/04\", None, \"2020/12/06\", \"2020/12/07\"],\n    \"Pulse\": [110, 117, 103, 103, 109, 102, 100, 98],\n    \"Maxpulse\": [130, 145, 135, 135, 175, 127, 120, 120],\n    \"Calories\": [409.1, 479.0, 340.0, 340.0, 282.4, 300.0, None, 250.7],\n})\n\ndf = df                                                  # 빈칸 1: 중복 행 지우기\ndf = df.dropna(subset=[\"Date\"])\ndf.loc[df[\"Duration\"] > 120, \"Duration\"] = 120\ndf[\"Calories\"] = df[\"Calories\"]                          # 빈칸 2: 빈 값을 중앙값으로 채우기\n\nprint(\"shape:\", df.shape)\nprint(\"남은 빈 값:\", int(df.isna().sum().sum()))\nprint(\"Duration 최댓값:\", df[\"Duration\"].max())\nprint(\"Calories 평균:\", round(df[\"Calories\"].mean(), 1))\n",
+  "expected_output": "shape: (6, 5)\n남은 빈 값: 0\nDuration 최댓값: 120\nCalories 평균: 350.2",
+  "hints": [
+    "중복 지우기는 df.drop_duplicates()이고, 결과를 다시 df에 넣어요.",
+    "df[\"Calories\"].fillna(df[\"Calories\"].median())의 결과를 df[\"Calories\"]에 다시 넣어요. inplace=True는 쓰지 않아요.",
+    "정리가 끝나면 6행 5열, 남은 빈 값 0, Duration 최댓값 120이 나와요."
+  ],
+  "prerequisites": [
+    "df[조건]",
+    "dropna",
+    "loc으로 값 바꾸기"
+  ],
+  "next_use": "정리 순서(중복 → 빈 행 → 이상한 값 → 빈 칸 채우기)는 6.1.1 EDA에서 실제 데이터를 다룰 때 그대로 따라가요."
+}

@@ -1,0 +1,32 @@
+{
+  "topic_code": "4.4.3",
+  "title": "업로드 목록·다운로드·삭제",
+  "summary": "업로드 목록에서는 file.url로 링크를 만들고 download 속성으로 원래 이름으로 내려받게 해요. 삭제할 때는 파일과 DB 행을 함께 지워요.",
+  "points": [
+    {
+      "name": "{{ row.file.url }}",
+      "text": "/media/로 시작하는 파일 주소를 만들어 줘요."
+    },
+    {
+      "name": "<a download=\"원래이름\">",
+      "text": "브라우저에게 열지 말고 내려받으라고, 저장 이름은 원래 이름으로 하라고 알려 줘요."
+    },
+    {
+      "name": "filesizeformat 필터",
+      "text": "{{ row.file.size|filesizeformat }}은 2048을 '2.0 KB'처럼 읽기 쉽게 바꿔요."
+    },
+    {
+      "name": "row.file.delete(save=False)",
+      "text": "media 폴더의 파일을 먼저 지워요. save=False는 곧 지울 행을 다시 저장하지 말라는 뜻이에요. 그다음 row.delete()로 행을 지워요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "from django.shortcuts import get_object_or_404, redirect\nfrom django.views.decorators.http import require_POST\nfrom .models import Upload\n\n@require_POST\ndef upload_delete(request, id):\n    row = get_object_or_404(Upload, id=id)\n    row.file.delete(save=False)\n    row.delete()\n    return redirect(\"upload_list\")\n\n# upload_list.html\n# {% for row in rows %}\n#   <a href=\"{{ row.file.url }}\" download=\"{{ row.orgfile }}\">{{ row.title }}</a>\n#   {{ row.file.size|filesizeformat }}\n# {% endfor %}"
+  },
+  "mistakes": [
+    "DB 행만 지우면 아무도 찾지 않는 파일이 media 폴더에 계속 쌓여요. 파일도 함께 지워요.",
+    "삭제도 POST와 {% csrf_token %}으로만 받아요.",
+    "파일이 이미 없어졌는데 file.size를 읽으면 오류가 나요. 목록에서는 파일이 있는지 먼저 확인해요."
+  ]
+}

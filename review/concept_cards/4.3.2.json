@@ -1,0 +1,41 @@
+{
+  "topic_code": "4.3.2",
+  "title": "JsonResponse로 데이터를 JSON으로 응답하기",
+  "summary": "JSON은 딕셔너리와 리스트를 글자로 적는 형식이에요. View에서 JsonResponse로 돌려주면 화면의 JavaScript가 fetch로 받아 새로고침 없이 화면 일부를 바꿔요.",
+  "points": [
+    {
+      "name": "JSON 값",
+      "text": "딕셔너리는 {\"키\": 값}, 리스트는 [ ], True/False/None은 true/false/null로 적어요. 키는 큰따옴표 글자예요."
+    },
+    {
+      "name": "JsonResponse(딕셔너리)",
+      "text": "Content-Type을 application/json으로 붙여 응답해요. 리스트를 바로 넣으려면 safe=False가 필요해서, 보통 {'rows': [...]}처럼 딕셔너리로 감싸요."
+    },
+    {
+      "name": "values()로 바꿔 넘기기",
+      "text": "모델 객체는 JSON으로 바로 바꿀 수 없어요. list(rows.values('id', 'name'))처럼 딕셔너리 목록으로 바꿔 넘겨요."
+    },
+    {
+      "name": "한글 그대로 쓰기",
+      "text": "기본은 한글을 \\ud64d처럼 바꿔 적어요. json_dumps_params={'ensure_ascii': False}를 주면 한글 그대로 적어요. 받는 쪽에서는 같은 값이에요."
+    },
+    {
+      "name": "fetch(주소).then(r => r.json())",
+      "text": "브라우저 JavaScript가 페이지를 그대로 둔 채 요청을 보내고, 받은 JSON으로 화면 일부를 바꿔요(비동기)."
+    },
+    {
+      "name": "작은 확인용 View",
+      "text": "이메일 중복확인처럼 filter(...).exists() 결과 하나만 JSON으로 알려 주는 View도 자주 만들어요. 마지막 확인은 저장하는 View가 다시 해요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import json\n\nrows = [{\"id\": 1, \"name\": \"홍길동\", \"member\": True, \"memo\": None}]\ntext = json.dumps({\"count\": len(rows), \"rows\": rows})\nprint(text)\nprint(json.dumps({\"name\": \"홍길동\"}, ensure_ascii=False))\ndata = json.loads(text)\nprint(data[\"rows\"][0][\"name\"], data[\"rows\"][0][\"member\"])",
+    "output": "{\"count\": 1, \"rows\": [{\"id\": 1, \"name\": \"\\ud64d\\uae38\\ub3d9\", \"member\": true, \"memo\": null}]}\n{\"name\": \"홍길동\"}\n홍길동 True"
+  },
+  "mistakes": [
+    "JsonResponse에 쿼리셋이나 모델 객체를 그대로 넣으면 'is not JSON serializable' 오류가 나요. values()와 list()로 바꿔요.",
+    "리스트를 JsonResponse에 넣고 safe=False를 빼면 TypeError가 나요.",
+    "fetch 주소를 상대 주소로 쓰면 화면 주소가 바뀔 때 틀어져요. 템플릿의 {% url %}로 만들어요."
+  ]
+}

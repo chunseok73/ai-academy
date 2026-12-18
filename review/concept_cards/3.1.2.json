@@ -1,0 +1,37 @@
+{
+  "topic_code": "3.1.2",
+  "title": "배열 연산·모양 바꾸기·난수",
+  "summary": "NumPy는 반복문 없이 배열 전체를 한 번에 계산해요. reshape로 모양을 바꾸고, concatenate나 vstack으로 합치고, random으로 무작위 값을 만들어요.",
+  "points": [
+    {
+      "name": "원소별 연산과 집계",
+      "text": "a + b, a * 2는 같은 위치끼리 계산해요. a.sum(), a.mean(), a.max()로 합계, 평균, 최댓값을 구해요."
+    },
+    {
+      "name": "np.arange · reshape(행, 열)",
+      "text": "np.arange(1, 13)은 1~12 배열이에요. reshape(3, 4)처럼 모양을 바꾸고, 한 곳에 -1을 쓰면 나머지를 자동으로 계산해요."
+    },
+    {
+      "name": "copy와 view",
+      "text": "copy()는 새로 복사해서 원본과 따로 움직여요. 슬라이스는 view라서 슬라이스를 바꾸면 원본도 바뀌어요."
+    },
+    {
+      "name": "concatenate · vstack",
+      "text": "np.concatenate((a, b))는 이어 붙이고, np.vstack((a, b))는 한 줄씩 쌓아 2차원을 만들어요. 합칠 배열은 괄호로 묶어 넘겨요."
+    },
+    {
+      "name": "난수 rng = np.random.default_rng(0)",
+      "text": "rng.integers(1, 7, 5)는 1~6 정수 5개, rng.normal(100, 2, 500)은 평균 100 근처 실수 500개예요. 시작값(0)을 고정하면 실행할 때마다 같은 값이 나와요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import numpy as np\n\na = np.arange(1, 13)\nm = a.reshape(3, -1)\nprint(m)\nprint(m.sum(), m.mean(), m.max())\n\npart = a[1:3]\npart[0] = 99\nprint(a[:4])\n\nprint(np.vstack((np.array([1, 2]), np.array([3, 4]))))\n\nrng = np.random.default_rng(0)\nprint(rng.integers(1, 7, 5))",
+    "output": "[[ 1  2  3  4]\n [ 5  6  7  8]\n [ 9 10 11 12]]\n78 6.5 12\n[ 1 99  3  4]\n[[1 2]\n [3 4]]\n[6 4 4 2 2]"
+  },
+  "mistakes": [
+    "reshape의 칸 수(행 × 열)가 원소 수와 다르면 오류가 나요. 12개는 3 × 4나 2 × 6으로만 바꿀 수 있어요.",
+    "np.concatenate(a, b)처럼 괄호 없이 넘기면 오류가 나요. np.concatenate((a, b))처럼 튜플로 묶어요.",
+    "슬라이스를 고쳤더니 원본까지 바뀌었다면 view 때문이에요. 원본을 지키려면 a[1:3].copy()로 꺼내요."
+  ]
+}

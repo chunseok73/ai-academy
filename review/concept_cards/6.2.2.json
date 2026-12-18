@@ -1,0 +1,41 @@
+{
+  "topic_code": "6.2.2",
+  "title": "회귀 모델을 기준 모델과 평가 지표로 비교하기",
+  "summary": "회귀는 평점 같은 연속된 숫자를 예측해요. 모델이 쓸모 있는지는 '모두 평균으로 답하는' 기준 모델과 MAE, RMSE, R²로 비교해서 판단해요.",
+  "points": [
+    {
+      "name": "기준 모델",
+      "text": "학습 없이 모든 행에 학습 데이터의 평균을 답하는 모델이에요. 만든 모델은 이보다 좋아야 쓸모가 있어요."
+    },
+    {
+      "name": "MAE",
+      "text": "|예측 - 정답|의 평균이에요. 0.67이면 평균 0.67점쯤 틀린다는 뜻이에요."
+    },
+    {
+      "name": "MSE · RMSE",
+      "text": "MSE는 (예측 - 정답)²의 평균으로 큰 오차를 더 크게 벌해요. 학습의 loss로 써요. RMSE는 MSE의 제곱근이라 평점과 같은 단위예요."
+    },
+    {
+      "name": "R²",
+      "text": "1이면 완벽, 0이면 평균으로 답하는 것과 같고, 음수면 그보다 못해요."
+    },
+    {
+      "name": "학습·검증·시험",
+      "text": "학습 데이터로 w, b를 고치고, 검증 데이터로 학습률이나 epoch 수를 고르고, 시험 데이터로 마지막에 한 번 채점해요."
+    },
+    {
+      "name": "LinearRegression과 비교",
+      "text": "scikit-learn의 LinearRegression은 반복 없이 수식으로 한 번에 가장 좋은 직선을 구해요. 신경망 모델의 기준으로 먼저 만들어 봐요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import numpy as np\n\ny_true = np.array([4.0, 3.5, 5.0, 2.0, 4.5, 3.0])\ny_model = np.array([3.9, 3.6, 4.2, 3.1, 4.0, 3.4])\ny_base = np.full_like(y_true, 3.8)\n\ndef report(name, pred):\n    err = pred - y_true\n    mae = np.abs(err).mean()\n    rmse = np.sqrt((err ** 2).mean())\n    r2 = 1 - (err ** 2).sum() / ((y_true - y_true.mean()) ** 2).sum()\n    print(f\"{name}: MAE {mae:.3f} RMSE {rmse:.3f} R2 {r2:.3f}\")\n\nreport(\"기준 모델\", y_base)\nreport(\"내 모델\", y_model)",
+    "output": "기준 모델: MAE 0.833 RMSE 0.995 R2 -0.018\n내 모델: MAE 0.500 RMSE 0.616 R2 0.609"
+  },
+  "mistakes": [
+    "loss가 줄었다고 좋은 모델이라고 단정하면 안 돼요. 기준 모델의 MAE와 R²와 비교해요.",
+    "학습 loss와 검증 loss가 함께 내려가는 중이면 아직 학습이 덜 된 거예요. 검증 loss가 다시 올라가기 시작하면 과적합의 시작이에요.",
+    "입력에 정답을 설명할 정보가 없으면 모델을 키워도 좋아지지 않아요. 예측값의 범위가 아주 좁으면 이 경우를 의심해요."
+  ]
+}

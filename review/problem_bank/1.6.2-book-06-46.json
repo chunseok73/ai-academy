@@ -1,0 +1,22 @@
+{
+  "id": "1.6.2-book-06-46",
+  "topic_code": "1.6.2",
+  "title": "별 받기 게임의 충돌 조건",
+  "description": "왼쪽·오른쪽 화살표로 파란 막대(player)를 움직여 떨어지는 별(star)을 받는 게임이에요. 별이 막대 높이(-185)보다 내려왔고, 막대와의 가로 거리가 50보다 가까우면 받은 것으로 해요. game_loop의 빈칸에 들어갈 조건은 무엇일까요?\n\nif ___:\n    score += 1\n    speed += 0.5\n    reset_star()",
+  "kind": "choice",
+  "choices": [
+    "star.ycor() < -185 and abs(star.xcor() - player.xcor()) < 50",
+    "star.ycor() < -185 or abs(star.xcor() - player.xcor()) < 50",
+    "star.ycor() > -185 and star.xcor() - player.xcor() < 50",
+    "star.ycor() == -185 and star.xcor() == player.xcor()"
+  ],
+  "answer": 1,
+  "explanation": "두 조건이 모두 맞아야 하니 and예요. 별이 막대의 왼쪽에 있으면 star.xcor() - player.xcor()가 음수가 되므로 abs로 거리를 양수로 만들어요. ==로 정확히 같은 좌표를 찾으면 별이 speed만큼 건너뛰며 내려와서 거의 맞지 않아요. 같은 게임의 move_right 빈칸은 player.xcor() < 200이에요.",
+  "hints": [],
+  "prerequisites": [
+    "and / or",
+    "abs() 절댓값",
+    "ontimer로 반복하기"
+  ],
+  "next_use": "좌표 두 개의 거리로 충돌을 판단하는 방법은 다른 게임에서도 그대로 써요."
+}

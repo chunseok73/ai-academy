@@ -1,0 +1,22 @@
+{
+  "id": "2.4.1-book-08-13",
+  "topic_code": "2.4.1",
+  "title": "근무지별 인원과 부서 평균보다 많이 받는 사원",
+  "description": "SQL 세 문장을 차례로 쓰세요.\n1) 근무지(loc)별 사원 수(cnt)와 급여 합계(total). 사원이 없는 근무지도 0명, 0으로 보이게 하고, 합계가 큰 순서로\n2) 자기 부서의 평균 급여보다 많이 받는 사원의 이름, 부서 번호, 급여를 부서 번호 순, 급여가 높은 순, 같으면 이름 순으로\n3) 입사 연도(y)별 입사 인원(cnt)을 연도 순으로. SQLite에서는 연도를 strftime('%Y', hiredate)로 꺼내요(MariaDB의 year(hiredate)). 표는 교재의 scott 예제(dept, emp, salgrade)를 SQLite로 옮긴 것이에요.",
+  "kind": "code",
+  "language": "sql",
+  "setup_sql": "CREATE TABLE dept (\n    deptno INTEGER PRIMARY KEY,\n    dname TEXT,\n    loc TEXT\n);\nCREATE TABLE emp (\n    empno INTEGER PRIMARY KEY,\n    ename TEXT,\n    job TEXT,\n    mgr INTEGER,\n    hiredate TEXT,\n    sal INTEGER,\n    comm INTEGER,\n    deptno INTEGER REFERENCES dept(deptno)\n);\nCREATE TABLE salgrade (\n    grade INTEGER,\n    losal INTEGER,\n    hisal INTEGER\n);\nINSERT INTO dept VALUES\n    (10, 'ACCOUNTING', 'NEW YORK'),\n    (20, 'RESEARCH', 'DALLAS'),\n    (30, 'SALES', 'CHICAGO'),\n    (40, 'OPERATIONS', 'BOSTON');\nINSERT INTO emp VALUES\n    (7369, 'SMITH', 'CLERK', 7902, '1980-12-17', 800, NULL, 20),\n    (7499, 'ALLEN', 'SALESMAN', 7698, '1981-02-20', 1600, 300, 30),\n    (7521, 'WARD', 'SALESMAN', 7698, '1981-02-22', 1250, 500, 30),\n    (7566, 'JONES', 'MANAGER', 7839, '1981-04-02', 2975, NULL, 20),\n    (7654, 'MARTIN', 'SALESMAN', 7698, '1981-09-28', 1250, 1400, 30),\n    (7698, 'BLAKE', 'MANAGER', 7839, '1981-05-01', 2850, NULL, 30),\n    (7782, 'CLARK', 'MANAGER', 7839, '1981-06-09', 2450, NULL, 10),\n    (7788, 'SCOTT', 'ANALYST', 7566, '1987-04-19', 3000, NULL, 20),\n    (7839, 'KING', 'PRESIDENT', NULL, '1981-11-17', 5000, NULL, 10),\n    (7844, 'TURNER', 'SALESMAN', 7698, '1981-09-08', 1500, 0, 30),\n    (7876, 'ADAMS', 'CLERK', 7788, '1987-05-23', 1100, NULL, 20),\n    (7900, 'JAMES', 'CLERK', 7698, '1981-12-03', 950, NULL, 30),\n    (7902, 'FORD', 'ANALYST', 7566, '1981-12-03', 3000, NULL, 20),\n    (7934, 'MILLER', 'CLERK', 7782, '1982-01-23', 1300, NULL, 10);\nINSERT INTO salgrade VALUES\n    (1, 700, 1200),\n    (2, 1201, 1400),\n    (3, 1401, 2000),\n    (4, 2001, 3000),\n    (5, 3001, 9999);\n",
+  "starter_code": "-- 1) 근무지별 사원 수와 급여 합계 (사원이 없는 근무지도 보이게)\n\n-- 2) 자기 부서 평균보다 많이 받는 사원\n\n-- 3) 입사 연도별 인원\n",
+  "expected_output": "loc | cnt | total\nDALLAS | 5 | 10875\nCHICAGO | 6 | 9400\nNEW YORK | 3 | 8750\nBOSTON | 0 | 0\n\nename | deptno | sal\nKING | 10 | 5000\nFORD | 20 | 3000\nSCOTT | 20 | 3000\nJONES | 20 | 2975\nBLAKE | 30 | 2850\nALLEN | 30 | 1600\n\ny | cnt\n1980 | 1\n1981 | 10\n1982 | 1\n1987 | 2",
+  "hints": [
+    "사원이 없는 근무지(BOSTON)도 보이려면 dept를 왼쪽에 두고 LEFT JOIN 해요. COUNT(*) 대신 COUNT(e.empno)를 써야 0이 나와요.",
+    "합계가 NULL이 되는 근무지는 IFNULL(SUM(e.sal), 0)으로 0으로 바꿔요.",
+    "2)는 바깥 행의 부서 번호를 안쪽 서브쿼리에서 쓰는 상관 서브쿼리예요: WHERE sal > (SELECT AVG(sal) FROM emp WHERE deptno = e.deptno)"
+  ],
+  "prerequisites": [
+    "JOIN과 GROUP BY",
+    "IFNULL",
+    "서브쿼리"
+  ],
+  "next_use": "LEFT JOIN으로 '없는 것도 0으로 보이게' 하는 방법은 4.5.1의 날짜별 집계 차트에서 빈 날짜를 채울 때도 같은 생각으로 써요."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "4.2.2-book-18-40",
+  "topic_code": "4.2.2",
+  "title": "서울시 사람을 최근 날짜부터 보기",
+  "description": "주소록 모델 Address에서 주소(addr)가 서울시인 사람만, 날짜(rdate)가 최근인 것부터, 날짜가 같으면 id가 작은 것부터 가져오려고 해요. 알맞은 코드는 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "Address.objects.filter(addr='서울시').order_by('-rdate', 'id')",
+    "Address.objects.get(addr='서울시').order_by('rdate', '-id')",
+    "Address.objects.all().order_by('-rdate', 'id').filter(addr='서울시').first()",
+    "Address.objects.filter(addr == '서울시').sort('-rdate')"
+  ],
+  "answer": 1,
+  "explanation": "조건에 맞는 여러 행은 filter, 정렬은 order_by예요. 열 이름 앞에 -를 붙이면 큰 값(최근)부터이고, 두 번째 기준은 이어서 적어요. get은 딱 한 행만 돌려주고 두 행 이상이면 오류가 나요. first()는 맨 앞 한 행만 남겨요. filter 안에서는 ==가 아니라 열이름=값으로 써요.",
+  "hints": [],
+  "prerequisites": [
+    "모델과 objects",
+    "SQL WHERE와 ORDER BY"
+  ],
+  "next_use": "filter와 order_by는 SQL의 WHERE와 ORDER BY예요. 4.2.4에서 Q 객체로 '또는' 조건을 더해요."
+}

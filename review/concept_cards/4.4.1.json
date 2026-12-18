@@ -1,0 +1,36 @@
+{
+  "topic_code": "4.4.1",
+  "title": "FileField와 MEDIA 설정으로 업로드 파일 저장할 곳 정하기",
+  "summary": "사용자가 올리는 파일은 MEDIA_ROOT 폴더에 저장하고 MEDIA_URL 주소로 열어요. 모델의 FileField에는 파일 자체가 아니라 저장 경로 글자만 들어가요.",
+  "points": [
+    {
+      "name": "MEDIA_ROOT",
+      "text": "올린 파일이 실제로 저장되는 폴더예요. settings.py에 MEDIA_ROOT = BASE_DIR / 'media'처럼 적어요."
+    },
+    {
+      "name": "MEDIA_URL",
+      "text": "그 파일을 브라우저에서 열 때의 주소 앞부분이에요. 보통 '/media/'예요."
+    },
+    {
+      "name": "FileField(upload_to='uploads/%Y/%m/%d/')",
+      "text": "파일을 MEDIA_ROOT/uploads/연/월/일/ 폴더에 저장하고, DB에는 경로 글자만 적어요."
+    },
+    {
+      "name": "개발 서버에서 media 보내기",
+      "text": "urls.py에 static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)을 더하면 DEBUG일 때 /media/ 요청에 파일을 보내 줘요."
+    },
+    {
+      "name": "static과 media",
+      "text": "static은 개발자가 미리 넣는 CSS·JS, media는 사용자가 실행 중에 올리는 파일이에요. 폴더와 주소를 나눠요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "# settings.py\nMEDIA_URL = \"/media/\"\nMEDIA_ROOT = BASE_DIR / \"media\"\n\n# models.py\nfrom django.db import models\n\nclass Upload(models.Model):\n    title = models.CharField(max_length=100)\n    file = models.FileField(upload_to=\"uploads/%Y/%m/%d/\")\n    orgfile = models.CharField(max_length=200)\n\n# 프로젝트 urls.py\nfrom django.conf import settings\nfrom django.conf.urls.static import static\n\nurlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)"
+  },
+  "mistakes": [
+    "MEDIA_URL 설정만 하고 urls.py에 static(...)을 더하지 않으면 개발 서버에서 올린 파일 주소가 404가 나요.",
+    "운영 서버(DEBUG=False)에서는 static(...)이 동작하지 않아요. 웹 서버가 media 폴더를 직접 보내도록 설정해요.",
+    "media 폴더를 Git에 올리면 사용자 파일이 저장소에 섞여요. .gitignore에 넣어요."
+  ]
+}

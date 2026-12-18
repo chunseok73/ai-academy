@@ -1,0 +1,20 @@
+{
+  "id": "3.2.1-book-13-21",
+  "topic_code": "3.2.1",
+  "title": "상품 표에서 필요한 것만 꺼내기",
+  "description": "None 세 곳을 고쳐 가격 열, 재고가 있는 상품, 비싼 순서로 정렬한 표를 출력하세요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"상품\": [\"볼펜\", \"노트\", \"가위\", \"풀\"],\n    \"가격\": [1500, 3000, 4500, 1200],\n    \"재고\": [40, 0, 12, 25],\n})\n\nprices = None                     # 빈칸 1: 가격 열(Series)\nin_stock = None                   # 빈칸 2: 재고가 0보다 큰 행만\nby_price = None                   # 빈칸 3: 가격이 비싼 순서로 정렬\n\nprint(\"가격 열:\")\nprint(prices)\nprint(\"재고 있는 상품:\")\nprint(in_stock)\nprint(\"비싼 순서:\")\nprint(by_price)\n",
+  "expected_output": "가격 열:\n0    1500\n1    3000\n2    4500\n3    1200\nName: 가격, dtype: int64\n재고 있는 상품:\n   상품    가격  재고\n0  볼펜  1500  40\n2  가위  4500  12\n3   풀  1200  25\n비싼 순서:\n   상품    가격  재고\n2  가위  4500  12\n1  노트  3000   0\n0  볼펜  1500  40\n3   풀  1200  25",
+  "hints": [
+    "열 하나는 df[\"열이름\"]이에요.",
+    "조건 df[\"재고\"] > 0을 다시 df[ ] 안에 넣으면 조건에 맞는 행만 남아요.",
+    "sort_values(by=\"가격\", ascending=False)로 내림차순 정렬해요. 기본값 ascending=True는 오름차순이에요."
+  ],
+  "prerequisites": [
+    "딕셔너리로 DataFrame 만들기",
+    "비교 연산자"
+  ],
+  "next_use": "df[조건]으로 행을 고르는 방법은 SQL의 WHERE와 같은 일이에요. 3.2.3에서 결측치를 거를 때도 이 모양을 써요."
+}

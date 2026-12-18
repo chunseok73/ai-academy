@@ -1,0 +1,37 @@
+{
+  "topic_code": "3.1.1",
+  "title": "NumPy 배열 만들고 모양·자료형 확인하기",
+  "summary": "NumPy 배열(ndarray)은 같은 자료형의 값을 표처럼 담는 그릇이에요. ndim, shape, dtype으로 차원과 모양, 원소 자료형을 확인하고, 인덱스로 값을 꺼내요.",
+  "points": [
+    {
+      "name": "np.array(리스트)",
+      "text": "import numpy as np로 불러온 뒤 리스트를 넣어 배열을 만들어요. 배열과 숫자의 연산은 원소마다 적용돼요."
+    },
+    {
+      "name": "ndim · shape",
+      "text": "ndim은 괄호가 몇 겹인지(차원 수), shape는 차원마다의 길이예요. [[1, 2], [3, 4]]는 ndim 2, shape (2, 2)예요."
+    },
+    {
+      "name": "dtype · astype()",
+      "text": "dtype은 원소의 자료형이에요(int64 정수, float64 실수, <U6 6글자 이하 문자열, bool). astype(float)는 자료형을 바꾼 새 배열을 돌려줘요."
+    },
+    {
+      "name": "a[1:4] · a[::2]",
+      "text": "1차원 배열은 리스트처럼 꺼내요. a[1:4]는 1번 이상 4번 미만, a[::2]는 2칸씩이에요."
+    },
+    {
+      "name": "b[행, 열] · b[:, 2]",
+      "text": "2차원 배열은 쉼표로 행과 열을 함께 써요. b[1, 2]는 1번 행의 2번 열 값, b[:, 2]는 모든 행의 2번 열이에요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import numpy as np\n\na = np.array([10, 20, 30, 40, 50])\nb = np.array([[1, 2, 3], [4, 5, 6]])\n\nprint(a.ndim, a.shape, a.dtype)\nprint(b.ndim, b.shape)\nprint(a[1:4], a[::2], a[-1])\nprint(b[1, 2], b[:, 2])\nprint(a * 2)\nprint(a.astype(float) / 4)",
+    "output": "1 (5,) int64\n2 (2, 3)\n[20 30 40] [10 30 50] 50\n6 [3 6]\n[ 20  40  60  80 100]\n[ 2.5  5.   7.5 10.  12.5]"
+  },
+  "mistakes": [
+    "np.array([1, 2.5, '3'])처럼 섞어 넣으면 모두 같은 자료형으로 바뀌어요. 이 경우 전부 문자열이 돼서 계산이 안 돼요.",
+    "b[1][2]도 동작하지만 b[1, 2]가 NumPy다운 방법이에요. b[:, 2]처럼 열을 꺼낼 때는 쉼표 방식만 돼요.",
+    "astype()은 원본을 바꾸지 않아요. a = a.astype(float)처럼 다시 저장해요."
+  ]
+}

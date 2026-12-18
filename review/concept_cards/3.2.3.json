@@ -1,0 +1,41 @@
+{
+  "topic_code": "3.2.3",
+  "title": "결측치·중복·형식 정리하기",
+  "summary": "분석 전에 빈 값(NaN), 중복 행, 날짜 형식, 잘못된 값을 먼저 정리해요. 지울지, 채울지, 고칠지는 데이터의 뜻을 보고 정해요.",
+  "points": [
+    {
+      "name": "isna().sum()",
+      "text": "칸마다 빈 값이면 True인 표를 만들고, sum()으로 열마다 빈 값 개수를 세요. 빈 값은 NaN, None, NaT(빈 날짜)로 나타나요."
+    },
+    {
+      "name": "dropna() · fillna(값)",
+      "text": "dropna()는 빈 값이 있는 행을 지우고, subset=['열']로 특정 열만 볼 수 있어요. fillna()는 평균, 중앙값, 최빈값 등으로 채워요."
+    },
+    {
+      "name": "결과를 다시 대입",
+      "text": "df = df.dropna(), df['열'] = df['열'].fillna(값)처럼 결과를 다시 저장해요. inplace=True는 앞으로 없어질 예정이라 쓰지 않아요."
+    },
+    {
+      "name": "pd.to_datetime(열, format='mixed')",
+      "text": "형식이 섞인 날짜 글자를 날짜 자료형으로 바꿔요. 바꾼 뒤에는 정렬과 min, max가 날짜 기준으로 동작해요."
+    },
+    {
+      "name": "duplicated() · drop_duplicates()",
+      "text": "앞에 똑같은 행이 있으면 True예요. drop_duplicates()는 두 번째부터 나온 중복 행을 뺀 새 표를 돌려줘요."
+    },
+    {
+      "name": "잘못된 값 고치기",
+      "text": "df.loc[행, 열] = 값으로 한 칸을, df.loc[조건, 열] = 값으로 기준을 넘는 값을 한꺼번에 고쳐요. 원본은 df.copy()로 지켜 둬요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"Date\": [\"2020/12/01\", \"2020/12/02\", None, \"20201204\", \"2020/12/02\"],\n    \"Calories\": [409.1, 479.0, 340.0, None, 479.0],\n})\nprint(df.isna().sum().to_dict())\n\ndf = df.dropna(subset=[\"Date\"])\ndf[\"Calories\"] = df[\"Calories\"].fillna(df[\"Calories\"].median())\ndf[\"Date\"] = pd.to_datetime(df[\"Date\"], format=\"mixed\")\nprint(df.duplicated().tolist())\ndf = df.drop_duplicates()\nprint(df)",
+    "output": "{'Date': 1, 'Calories': 1}\n[False, False, False, True]\n        Date  Calories\n0 2020-12-01     409.1\n1 2020-12-02     479.0\n3 2020-12-04     479.0"
+  },
+  "mistakes": [
+    "df = df.dropna(inplace=True)라고 쓰면 df가 None이 돼요. inplace를 쓰지 말고 df = df.dropna()로 써요.",
+    "df['열'].fillna(값)만 쓰고 다시 대입하지 않으면 원본은 그대로예요.",
+    "빈 값을 평균으로 채울지 중앙값으로 채울지에 따라 분석 결과가 달라져요. 아주 큰 값이 섞였으면 중앙값이 안전해요."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "3.2.4-book-14-39",
+  "topic_code": "3.2.4",
+  "title": "맥박 기준으로 요약하기",
+  "description": "None 두 곳을 고쳐 Pulse(맥박)의 중앙값, 중앙값보다 맥박이 높은 행 수, Pulse와 Maxpulse의 상관계수(소수 둘째 자리)를 출력하세요. 교재의 data.csv를 줄여 표를 코드 안에 넣었어요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"Duration\": [60, 60, 60, 45, 45, 60, 60, 45, 30, 60],\n    \"Pulse\": [110, 117, 103, 109, 117, 102, 110, 104, 109, 98],\n    \"Maxpulse\": [130, 145, 135, 175, 148, 127, 136, 134, 133, 124],\n    \"Calories\": [409.1, 479.0, 340.0, 282.4, 406.0, 300.0, 374.0, 253.3, 195.1, 269.0],\n})\n\npulse_median = None          # 빈칸 1: Pulse의 중앙값\nhigh = df[df[\"Pulse\"] > pulse_median]\nr = None                     # 빈칸 2: Pulse와 Maxpulse의 상관계수 (소수 둘째 자리 반올림)\n\nprint(\"Pulse 중앙값:\", pulse_median)\nprint(\"중앙값보다 높은 행 수:\", len(high))\nprint(\"Pulse-Maxpulse 상관계수:\", r)\n",
+  "expected_output": "Pulse 중앙값: 109.0\n중앙값보다 높은 행 수: 4\nPulse-Maxpulse 상관계수: 0.49",
+  "hints": [
+    "중앙값은 df[\"Pulse\"].median()이에요.",
+    "두 열의 상관계수는 df[\"Pulse\"].corr(df[\"Maxpulse\"])이고, round(값, 2)로 둘째 자리까지 반올림해요.",
+    "상관계수는 -1~1 사이예요. 1에 가까울수록 한쪽이 커질 때 다른 쪽도 같이 커져요."
+  ],
+  "prerequisites": [
+    "df[조건]",
+    "median()"
+  ],
+  "next_use": "상관계수는 3.4.1의 산점도와 함께 보면 이해하기 쉬워요. 숫자와 그림이 같은 이야기를 하는지 확인해보세요."
+}

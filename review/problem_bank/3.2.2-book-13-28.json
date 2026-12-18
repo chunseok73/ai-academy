@@ -1,0 +1,21 @@
+{
+  "id": "3.2.2-book-13-28",
+  "topic_code": "3.2.2",
+  "title": "회원 명단 Excel로 저장하고 다시 읽기",
+  "description": "회원 3명(이름, 나이) DataFrame을 output/members.xlsx에 저장해요. 시트 이름은 '회원'이고 index는 저장하지 않아요. 그다음 그 시트를 다시 읽어요. 알맞은 두 줄은 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "df.to_excel(경로, sheet_name=\"회원\", index=False) / pd.read_excel(경로, sheet_name=\"회원\")",
+    "df.to_excel(경로, sheet=\"회원\") / pd.read_excel(경로)",
+    "df.to_csv(경로, sheet_name=\"회원\", index=False) / pd.read_csv(경로, sheet_name=\"회원\")",
+    "df.save_excel(경로, \"회원\") / pd.open_excel(경로, \"회원\")"
+  ],
+  "answer": 1,
+  "explanation": "Excel 저장은 to_excel, 읽기는 read_excel이고 시트는 둘 다 sheet_name으로 정해요. index=False를 빼면 A열에 0, 1, 2가 들어가요. 다시 읽은 표에서 나이 23 이상은 len(back[back[\"나이\"] >= 23])으로 세요. Excel 파일을 다루려면 openpyxl 패키지가 필요해요.",
+  "hints": [],
+  "prerequisites": [
+    "DataFrame 만들기",
+    "to_csv / read_csv"
+  ],
+  "next_use": "CSV와 Excel의 저장·읽기 짝을 기억해 두면 3.3.1에서 SQL 결과를 파일로 내보낼 때 바로 써요."
+}

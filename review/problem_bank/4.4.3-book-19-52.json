@@ -1,0 +1,21 @@
+{
+  "id": "4.4.3-book-19-52",
+  "topic_code": "4.4.3",
+  "title": "로그인한 사람만 업로드하게 막기",
+  "description": "업로드 앱에는 폼을 보여 주는 upload View와 파일을 받아 저장하는 upload_ok View가 있어요. 로그인하면 세션에 login_ok_user가 저장돼요. 로그인하지 않은 사람이 파일을 올리지 못하게 하려면 어떻게 해야 할까요?",
+  "kind": "choice",
+  "choices": [
+    "upload와 upload_ok 두 View 맨 앞에 'if not request.session.get(\"login_ok_user\"): return HttpResponseRedirect(reverse(\"login\"))'를 넣기",
+    "upload View에만 로그인 검사를 넣기",
+    "업로드 폼 템플릿에서 로그인하지 않았으면 버튼을 숨기기",
+    "upload_ok에서 파일 확장자만 검사하기"
+  ],
+  "answer": 1,
+  "explanation": "폼(upload)만 막으면 손님이 처리 주소(upload_ok)로 직접 POST를 보낼 수 있어요. 그래서 파일을 받아 저장하는 View도 같은 검사를 해야 해요. 버튼을 숨기는 것은 화면만 바꿀 뿐 요청을 막지 못해요. 보안 검사는 항상 서버의 View에서 해요.",
+  "hints": [],
+  "prerequisites": [
+    "세션과 로그인",
+    "HttpResponseRedirect와 reverse"
+  ],
+  "next_use": "로그인 검사처럼 여러 View에 반복되는 코드는 나중에 데코레이터(@login_required)로 줄일 수 있어요."
+}

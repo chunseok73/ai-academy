@@ -1,0 +1,21 @@
+{
+  "id": "1.4.3-book-04-31",
+  "topic_code": "1.4.3",
+  "title": "은행 계좌 클래스 완성하기",
+  "description": "Account 클래스의 입금과 출금 메서드를 완성하세요. 입금은 잔액을 늘리고, 출금은 잔액이 충분할 때만 줄인 뒤 True를 돌려줘요. 잔액이 부족하면 잔액을 그대로 두고 False를 돌려줘요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "class Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance = None          # 빈칸 1\n\n    def withdraw(self, amount):\n        if None:                     # 빈칸 2: 잔액이 부족한 경우\n            return False\n        self.balance -= amount\n        return True\n\nacc = Account(\"민수\", 10000)\nacc.deposit(5000)\nprint(acc.withdraw(12000), acc.balance)\nprint(acc.withdraw(5000), acc.balance)\n",
+  "expected_output": "True 3000\nFalse 3000",
+  "hints": [
+    "빈칸 1: 지금 잔액에 amount를 더한 값이에요. 객체의 잔액은 self.balance예요.",
+    "빈칸 2: '출금하려는 금액이 잔액보다 크다'를 비교 연산으로 써요.",
+    "15000원에서 12000원을 빼면 3000원이 남고, 그다음 5000원은 부족해서 False가 나와요."
+  ],
+  "prerequisites": [
+    "class와 __init__",
+    "self.속성",
+    "return True/False"
+  ],
+  "next_use": "객체가 자기 값(잔액)을 기억하고 메서드로 바꾸는 방식은 4.2.1의 Django 모델에서 행 하나를 객체로 다룰 때 그대로 이어져요."
+}

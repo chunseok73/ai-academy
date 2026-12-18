@@ -1,0 +1,22 @@
+{
+  "id": "2.2.2-book-07-07",
+  "topic_code": "2.2.2",
+  "title": "scott 사원 테이블에 세 가지 질문하기",
+  "description": "SQL 세 문장을 차례로 쓰세요.\n1) 1981년에 입사한 사원의 이름(ename)과 입사일(hiredate)을 입사일 순서로, 입사일이 같으면 이름 순서로\n2) 이름에 A가 들어가는 사원의 이름과 부서 번호(deptno)를 저장된 순서 그대로\n3) 연봉(sal * 12 + 커미션, 커미션이 없으면 0)이 가장 높은 사원 3명의 이름과 연봉을 year_pay라는 별칭으로, 연봉이 같으면 이름 순서로 표는 교재의 scott 예제(dept, emp, salgrade)를 SQLite로 옮긴 것이에요.",
+  "kind": "code",
+  "language": "sql",
+  "setup_sql": "CREATE TABLE dept (\n    deptno INTEGER PRIMARY KEY,\n    dname TEXT,\n    loc TEXT\n);\nCREATE TABLE emp (\n    empno INTEGER PRIMARY KEY,\n    ename TEXT,\n    job TEXT,\n    mgr INTEGER,\n    hiredate TEXT,\n    sal INTEGER,\n    comm INTEGER,\n    deptno INTEGER REFERENCES dept(deptno)\n);\nCREATE TABLE salgrade (\n    grade INTEGER,\n    losal INTEGER,\n    hisal INTEGER\n);\nINSERT INTO dept VALUES\n    (10, 'ACCOUNTING', 'NEW YORK'),\n    (20, 'RESEARCH', 'DALLAS'),\n    (30, 'SALES', 'CHICAGO'),\n    (40, 'OPERATIONS', 'BOSTON');\nINSERT INTO emp VALUES\n    (7369, 'SMITH', 'CLERK', 7902, '1980-12-17', 800, NULL, 20),\n    (7499, 'ALLEN', 'SALESMAN', 7698, '1981-02-20', 1600, 300, 30),\n    (7521, 'WARD', 'SALESMAN', 7698, '1981-02-22', 1250, 500, 30),\n    (7566, 'JONES', 'MANAGER', 7839, '1981-04-02', 2975, NULL, 20),\n    (7654, 'MARTIN', 'SALESMAN', 7698, '1981-09-28', 1250, 1400, 30),\n    (7698, 'BLAKE', 'MANAGER', 7839, '1981-05-01', 2850, NULL, 30),\n    (7782, 'CLARK', 'MANAGER', 7839, '1981-06-09', 2450, NULL, 10),\n    (7788, 'SCOTT', 'ANALYST', 7566, '1987-04-19', 3000, NULL, 20),\n    (7839, 'KING', 'PRESIDENT', NULL, '1981-11-17', 5000, NULL, 10),\n    (7844, 'TURNER', 'SALESMAN', 7698, '1981-09-08', 1500, 0, 30),\n    (7876, 'ADAMS', 'CLERK', 7788, '1987-05-23', 1100, NULL, 20),\n    (7900, 'JAMES', 'CLERK', 7698, '1981-12-03', 950, NULL, 30),\n    (7902, 'FORD', 'ANALYST', 7566, '1981-12-03', 3000, NULL, 20),\n    (7934, 'MILLER', 'CLERK', 7782, '1982-01-23', 1300, NULL, 10);\nINSERT INTO salgrade VALUES\n    (1, 700, 1200),\n    (2, 1201, 1400),\n    (3, 1401, 2000),\n    (4, 2001, 3000),\n    (5, 3001, 9999);\n",
+  "starter_code": "-- 1) 1981년 입사자 (입사일 순, 같으면 이름 순)\n\n-- 2) 이름에 A가 들어가는 사원\n\n-- 3) 연봉 상위 3명 (sal * 12 + 커미션, 커미션이 없으면 0)\n",
+  "expected_output": "ename | hiredate\nALLEN | 1981-02-20\nWARD | 1981-02-22\nJONES | 1981-04-02\nBLAKE | 1981-05-01\nCLARK | 1981-06-09\nTURNER | 1981-09-08\nMARTIN | 1981-09-28\nKING | 1981-11-17\nFORD | 1981-12-03\nJAMES | 1981-12-03\n\nename | deptno\nALLEN | 30\nWARD | 30\nMARTIN | 30\nBLAKE | 30\nCLARK | 10\nADAMS | 20\nJAMES | 30\n\nename | year_pay\nKING | 60000\nFORD | 36000\nSCOTT | 36000",
+  "hints": [
+    "날짜 범위는 hiredate BETWEEN '1981-01-01' AND '1981-12-31'처럼 따옴표로 써요.",
+    "'들어간다'는 앞뒤에 %를 붙여 LIKE '%A%'예요.",
+    "커미션이 NULL이면 계산 결과도 NULL이 되니 IFNULL(comm, 0)을 써요. 별칭 year_pay는 ORDER BY에서 쓸 수 있고, 상위 3명은 LIMIT 3이에요."
+  ],
+  "prerequisites": [
+    "WHERE와 BETWEEN",
+    "LIKE와 %",
+    "ORDER BY와 LIMIT"
+  ],
+  "next_use": "IFNULL로 NULL을 0으로 바꾸는 방법은 2.3.2 NULL 처리에서 자세히 다뤄요."
+}

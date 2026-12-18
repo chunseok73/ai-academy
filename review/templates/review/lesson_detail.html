@@ -247,6 +247,7 @@ for step in steps:
     <script>
     // 함수를 문자열로 변환해 Worker를 만들므로 이중 줄바꿈 이스케이프가 필요 없습니다.
     // SQL 문제는 Pyodide의 sqlite3로 setup_sql을 먼저 실행한 뒤 학생 SQL을 실행합니다.
+    // Python 문제는 import한 numpy·pandas를 준비 단계에서 불러 와 실행 제한 시간과 분리합니다.
     function pythonWorker() {
         importScripts("https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.js");
         self.onmessage = async (event) => {
@@ -263,6 +264,13 @@ for step in steps:
                 if (language === "sql") {
                     await py.loadPackage("sqlite3");
                     py.runPython(runner);
+                } else {
+                    // numpy·pandas처럼 Pyodide에 들어 있는 패키지를 import 문에 맞춰 내려받습니다.
+                    await py.loadPackagesFromImports(code);
+                    // 큰 라이브러리는 실행 시간 5초 안에 넣지 않도록 미리 불러 둡니다.
+                    for (const name of ["numpy", "pandas"]) {
+                        if (new RegExp("\\b(import|from)\\s+" + name + "\\b").test(code)) py.runPython("import " + name);
+                    }
                 }
                 self.postMessage({type: "ready"});
                 try {

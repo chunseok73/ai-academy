@@ -1,0 +1,37 @@
+{
+  "topic_code": "2.5.4",
+  "title": "저장 프로시저와 트리거",
+  "summary": "저장 프로시저는 여러 SQL 문장에 이름을 붙여 DB 안에 저장하고 CALL로 부르는 것이에요. 트리거는 행이 바뀔 때 DB가 자동으로 실행하는 문장이에요.",
+  "points": [
+    {
+      "name": "CREATE PROCEDURE 이름(IN 값, OUT 결과)",
+      "text": "IN 매개변수는 값을 받고, OUT 매개변수는 값을 돌려줘요. CALL 이름(10, @cnt);로 부르고 SELECT @cnt;로 결과를 봐요."
+    },
+    {
+      "name": "DELIMITER //",
+      "text": "프로시저 본문 안에도 세미콜론이 있어서, 만드는 동안만 문장 끝 기호를 //로 바꾸고 끝나면 DELIMITER ;로 되돌려요."
+    },
+    {
+      "name": "SELECT ... INTO 변수",
+      "text": "조회 결과를 변수에 넣어요. @cnt처럼 @가 붙은 변수는 접속하는 동안 유지돼요."
+    },
+    {
+      "name": "CREATE TRIGGER ... AFTER UPDATE ON 테이블 FOR EACH ROW",
+      "text": "테이블의 행이 수정될 때마다 행 하나에 한 번씩 실행돼요. OLD.열은 바뀌기 전 값, NEW.열은 바뀐 뒤 값이에요."
+    },
+    {
+      "name": "트리거는 꼭 필요한 곳에만",
+      "text": "트리거는 눈에 보이지 않게 동작해요. 많이 만들면 왜 테이블이 바뀌었는지 찾기 어려워서 변경 기록처럼 꼭 필요한 곳에만 써요."
+    }
+  ],
+  "example": {
+    "language": "sql",
+    "code": "CREATE TABLE account (id INTEGER PRIMARY KEY, balance INTEGER);\nCREATE TABLE account_log (id INTEGER, old_balance INTEGER, new_balance INTEGER);\nINSERT INTO account VALUES (1, 10000);\n\nCREATE TRIGGER log_balance\nAFTER UPDATE ON account\nFOR EACH ROW\nWHEN OLD.balance <> NEW.balance\nBEGIN\n    INSERT INTO account_log VALUES (NEW.id, OLD.balance, NEW.balance);\nEND;\n\nUPDATE account SET balance = 7000 WHERE id = 1;\nUPDATE account SET balance = 7000 WHERE id = 1;\nUPDATE account SET balance = 9000 WHERE id = 1;\nSELECT * FROM account_log;",
+    "output": "id | old_balance | new_balance\n1 | 10000 | 7000\n1 | 7000 | 9000"
+  },
+  "mistakes": [
+    "DELIMITER를 바꾸지 않고 프로시저를 만들면 본문 첫 세미콜론에서 문장이 끝나 오류가 나요. 만든 뒤에는 DELIMITER ;로 되돌려요.",
+    "SQLite에는 저장 프로시저가 없어요. 이 사이트 연습에서는 트리거만 실행해 볼 수 있어요.",
+    "값이 그대로인 UPDATE에도 트리거가 실행돼요. 바뀐 경우만 기록하려면 OLD와 NEW를 비교하는 조건을 넣어요."
+  ]
+}

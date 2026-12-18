@@ -1,0 +1,22 @@
+{
+  "id": "2.5.2-book-09-18",
+  "topic_code": "2.5.2",
+  "title": "두 변경을 한 트랜잭션으로 확정하기",
+  "description": "study_member 테이블에서 두 가지를 바꾸고 한 묶음(트랜잭션)으로 확정하세요. 1) 2026-12-05 이후(그날 포함) 가입한 회원의 포인트를 2배로, 2) 이메일이 없는 회원을 삭제. ___ 세 곳을 채우세요. SQLite에서는 묶음 시작을 BEGIN으로 써요(MariaDB의 START TRANSACTION).",
+  "kind": "code",
+  "language": "sql",
+  "setup_sql": "CREATE TABLE study_member (\n    id INTEGER PRIMARY KEY AUTOINCREMENT,\n    name TEXT NOT NULL,\n    email TEXT,\n    point INTEGER DEFAULT 0,\n    joined TEXT\n);\nINSERT INTO study_member (name, email, point, joined) VALUES\n    ('민수', 'minsu@example.com', 100, '2026-12-01'),\n    ('지영', 'jiyoung@example.com', 50, '2026-12-05'),\n    ('철수', 'chulsoo@example.com', 300, '2026-12-10'),\n    ('영희', NULL, 100, '2026-12-11');\n",
+  "starter_code": "BEGIN;\nUPDATE study_member SET point = ___ WHERE joined >= '2026-12-05';\nDELETE FROM study_member WHERE email ___;\n___;\nSELECT * FROM study_member;\n",
+  "expected_output": "id | name | email | point | joined\n1 | 민수 | minsu@example.com | 100 | 2026-12-01\n2 | 지영 | jiyoung@example.com | 100 | 2026-12-05\n3 | 철수 | chulsoo@example.com | 600 | 2026-12-10",
+  "hints": [
+    "포인트 2배는 지금 값에 2를 곱한 point * 2예요.",
+    "값이 없는 것은 = NULL이 아니라 IS NULL로 찾아요.",
+    "묶음을 확정하는 명령은 COMMIT이에요. 되돌리려면 ROLLBACK을 써요."
+  ],
+  "prerequisites": [
+    "UPDATE ... SET ... WHERE",
+    "DELETE ... WHERE",
+    "IS NULL"
+  ],
+  "next_use": "트랜잭션은 '둘 다 되거나 둘 다 안 되거나'를 보장해요. 2.7.2에서 Python으로 DB를 바꿀 때 commit()을 부르는 이유가 이것이에요."
+}

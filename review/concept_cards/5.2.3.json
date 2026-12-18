@@ -1,0 +1,32 @@
+{
+  "topic_code": "5.2.3",
+  "title": "GitHub에서 clone·브랜치·풀 리퀘스트로 협업하기",
+  "summary": "팀원은 git clone으로 저장소를 받아 자기 브랜치에서 작업하고, 브랜치를 push한 뒤 GitHub에서 풀 리퀘스트로 합쳐 달라고 요청해요.",
+  "points": [
+    {
+      "name": "git clone 주소 폴더",
+      "text": "원격 저장소의 모든 기록을 받아 새 폴더를 만들고, origin 등록과 브랜치 짝까지 정해 줘요. git init이나 remote add가 필요 없어요."
+    },
+    {
+      "name": "작업 브랜치",
+      "text": "git checkout -b 기능이름으로 브랜치를 만들어 작업하고, git push -u origin 기능이름으로 처음 올려요."
+    },
+    {
+      "name": "풀 리퀘스트 (Pull Request)",
+      "text": "'내 브랜치를 main에 합쳐 주세요'라는 요청을 GitHub에 올려요. 팀원이 바뀐 내용을 보고 의견을 남긴 뒤 합쳐요."
+    },
+    {
+      "name": "팀장과 팀원의 일",
+      "text": "팀장은 저장소를 만들고 팀원을 초대하고 풀 리퀘스트를 검토해 합쳐요. 팀원은 clone, 브랜치, 커밋, push, 풀 리퀘스트를 해요."
+    },
+    {
+      "name": "합친 뒤 정리",
+      "text": "병합되면 main으로 돌아가 git pull로 최신을 받고, git branch -d 기능이름으로 다 쓴 브랜치를 지워요."
+    }
+  ],
+  "mistakes": [
+    "main(master)에 바로 push하면 검토 없이 코드가 들어가요. 브랜치와 풀 리퀘스트를 써요.",
+    "원격의 첫 커밋과 내 첫 커밋이 관계없으면 pull이 'refusing to merge unrelated histories'로 멈춰요. 알고 하는 일이면 --allow-unrelated-histories를 붙여요.",
+    "-u는 브랜치를 처음 올릴 때 한 번만 쓰면 돼요."
+  ]
+}

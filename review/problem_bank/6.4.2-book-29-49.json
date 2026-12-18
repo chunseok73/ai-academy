@@ -1,0 +1,20 @@
+{
+  "id": "6.4.2-book-29-49",
+  "topic_code": "6.4.2",
+  "title": "전처리 정보를 JSON으로 저장하고 다시 읽기",
+  "description": "전처리 정보 prep을 JSON 글자로 바꿨다가 다시 읽어요. 빈칸 두 줄을 고쳐 한글이 그대로 저장되고, 번호로 장르 이름을 찾을 수 있게 하세요. 교재는 파일(json.dump/json.load)로 하지만 여기서는 글자(json.dumps/json.loads)로 같은 일을 해요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import json\n\ngenre_map = {\"Drama\": 0, \"Comedy\": 1, \"Action\": 2}\nprep = {\n    \"genre_map\": genre_map,\n    \"genre_names\": {i: g for g, i in genre_map.items()},   # 번호 -> 장르 이름\n    \"year_min\": 1994,\n    \"year_max\": 2019,\n    \"memo\": \"20대 남성용\",\n}\ntext = json.dumps(prep, indent=2)                           # 빈칸 1: 한글을 그대로 저장\nprint(text.splitlines()[-2])                                # memo 줄\n\nloaded = json.loads(text)\nnames = loaded[\"genre_names\"]                               # 빈칸 2: 키를 int로\nprint([names.get(n, \"?\") for n in [0, 1, 2]])\n",
+  "expected_output": "  \"memo\": \"20대 남성용\"\n['Drama', 'Comedy', 'Action']",
+  "hints": [
+    "json.dumps의 기본값 ensure_ascii=True는 한글을 \\u 글자로 바꿔요. ensure_ascii=False를 넣어요.",
+    "JSON에서 읽은 dict의 키는 모두 str이에요. {int(k): v for k, v in ....items()}로 키를 int로 바꿔요.",
+    "고치기 전에는 names.get(0)이 '?'를 돌려줘요. 키가 '0'(글자)이라서예요."
+  ],
+  "prerequisites": [
+    "딕셔너리 내포",
+    "json 모듈"
+  ],
+  "next_use": "모델(.keras)과 함께 전처리 정보(JSON)도 저장해야 6.4.3에서 저장 전후 예측이 같은지 비교할 수 있어요."
+}

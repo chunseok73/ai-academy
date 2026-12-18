@@ -1,0 +1,21 @@
+{
+  "id": "2.5.3-book-09-19",
+  "topic_code": "2.5.3",
+  "title": "제약조건이 있는 도서 재고 테이블",
+  "description": "도서 대출 테이블 study_book을 직접 만드세요. id는 자동 증가 기본키, title은 필수, author, stock은 기본값 1이고 0 이상만 허용해요. 그다음 1) 책 세 권('Python 입문'·김파이·1권, 'SQL 첫걸음'·이디비·2권, 'Django 실습'·박웹·stock은 기본값)을 넣고, 2) 'Python 입문'의 stock을 1 줄인 뒤, 3) stock이 0인 책과 4) 전체 목록(SELECT *)을 차례로 조회하세요. 다 맞으면 따로 stock을 -1로 바꾸는 UPDATE를 실행해 CHECK가 막는지도 확인해보세요(채점 코드에는 넣지 않아요).",
+  "kind": "code",
+  "language": "sql",
+  "starter_code": "-- study_book 테이블을 만들고 책 세 권을 넣으세요.\n-- SQLite의 자동 증가 기본키: id INTEGER PRIMARY KEY AUTOINCREMENT\n",
+  "expected_output": "id | title | author | stock\n1 | Python 입문 | 김파이 | 0\n\nid | title | author | stock\n1 | Python 입문 | 김파이 | 0\n2 | SQL 첫걸음 | 이디비 | 2\n3 | Django 실습 | 박웹 | 1",
+  "hints": [
+    "stock 열에는 DEFAULT 1과 CHECK (stock >= 0)을 함께 써요.",
+    "stock을 쓰지 않고 넣은 'Django 실습'은 기본값 1이 들어가요.",
+    "줄이기는 UPDATE study_book SET stock = stock - 1 WHERE title = 'Python 입문'이에요."
+  ],
+  "prerequisites": [
+    "CREATE TABLE",
+    "INSERT INTO ... VALUES",
+    "UPDATE ... SET"
+  ],
+  "next_use": "CHECK, NOT NULL, DEFAULT 같은 제약조건은 2.6에서 설계한 규칙을 DB가 직접 지키게 해줘요. Django 모델(4.2.1)의 필드 옵션도 같은 역할이에요."
+}

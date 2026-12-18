@@ -1,0 +1,38 @@
+{
+  "topic_code": "2.5.2",
+  "title": "UPDATE·DELETE와 트랜잭션",
+  "summary": "UPDATE는 값을 바꾸고 DELETE는 행을 지워요. 여러 변경을 하나로 묶을 때는 트랜잭션을 열고 COMMIT으로 확정하거나 ROLLBACK으로 취소해요.",
+  "points": [
+    {
+      "name": "UPDATE 테이블 SET 열 = 값 WHERE 조건",
+      "text": "조건에 맞는 행의 값을 바꿔요. SET point = point + 50은 현재 값을 읽어 계산한 뒤 저장해요."
+    },
+    {
+      "name": "DELETE FROM 테이블 WHERE 조건",
+      "text": "조건에 맞는 행을 지워요. WHERE를 빼면 모든 행이 지워져요."
+    },
+    {
+      "name": "트랜잭션",
+      "text": "MariaDB는 START TRANSACTION, SQLite는 BEGIN으로 시작해요. 그 뒤의 변경은 COMMIT 전까지 임시 상태예요."
+    },
+    {
+      "name": "COMMIT · ROLLBACK",
+      "text": "COMMIT은 변경을 확정하고, ROLLBACK은 트랜잭션 시작 전으로 되돌려요. 계좌 이체처럼 둘 다 되거나 둘 다 안 되어야 할 때 써요."
+    },
+    {
+      "name": "자동 커밋",
+      "text": "mysql 클라이언트는 문장마다 자동으로 COMMIT해요. 여러 문장을 묶고 싶을 때만 트랜잭션을 직접 열어요."
+    }
+  ],
+  "example": {
+    "language": "sql",
+    "setup_sql": "CREATE TABLE account (name TEXT PRIMARY KEY, balance INTEGER);\nINSERT INTO account VALUES ('A', 10000), ('B', 5000);\n",
+    "code": "BEGIN;\nUPDATE account SET balance = balance - 3000 WHERE name = 'A';\nUPDATE account SET balance = balance + 3000 WHERE name = 'B';\nROLLBACK;\nSELECT name, balance FROM account;\n\nBEGIN;\nUPDATE account SET balance = balance - 3000 WHERE name = 'A';\nUPDATE account SET balance = balance + 3000 WHERE name = 'B';\nCOMMIT;\nSELECT name, balance FROM account;",
+    "output": "name | balance\nA | 10000\nB | 5000\n\nname | balance\nA | 7000\nB | 8000"
+  },
+  "mistakes": [
+    "UPDATE나 DELETE에서 WHERE를 빠뜨리면 모든 행이 바뀌거나 지워져요. 먼저 같은 WHERE로 SELECT해서 대상 행을 확인해요.",
+    "COMMIT한 뒤에는 ROLLBACK으로 되돌릴 수 없어요.",
+    "이미 같은 값으로 UPDATE하면 조건에 맞은 행(matched)은 있어도 바뀐 행(changed)은 0일 수 있어요."
+  ]
+}

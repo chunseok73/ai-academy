@@ -1,0 +1,21 @@
+{
+  "id": "6.2.1-book-27-34",
+  "topic_code": "6.2.1",
+  "title": "숨겨진 층 목록으로 분류 모델 만들기",
+  "description": "make_model(hidden)은 숨겨진 층의 뉴런 수 목록(예: [8], [64, 32])을 받아 입력 4개, 출력 1개(좋아함 확률)인 분류 모델을 만들어 compile까지 해서 돌려줘요. 빈칸에 알맞은 것은 무엇일까요?\n\nlayers = [tf.keras.Input(shape=(4,))]\nfor n in hidden:\n    layers.append(tf.keras.layers.Dense(n, activation=\"relu\"))\nlayers.append(___)\nmodel = tf.keras.Sequential(layers)\nmodel.compile(optimizer=\"adam\", loss=___, metrics=[\"accuracy\"])\nreturn model",
+  "kind": "choice",
+  "choices": [
+    "tf.keras.layers.Dense(1, activation=\"sigmoid\"), \"binary_crossentropy\"",
+    "tf.keras.layers.Dense(1), \"mse\"",
+    "tf.keras.layers.Dense(2, activation=\"relu\"), \"accuracy\"",
+    "tf.keras.layers.Dense(4, activation=\"sigmoid\"), \"mae\""
+  ],
+  "answer": 1,
+  "explanation": "둘 중 하나(좋아함/아님)를 고르는 이진분류는 출력 뉴런 1개에 sigmoid를 써서 0~1 확률을 내고, 손실은 binary_crossentropy를 써요. 활성화 없는 Dense(1)과 mse는 회귀(평점 예측) 설정이에요. compile한 모델을 return해야 바로 fit으로 학습할 수 있어요.",
+  "hints": [],
+  "prerequisites": [
+    "Dense와 Sequential",
+    "compile·fit"
+  ],
+  "next_use": "층 수와 뉴런 수를 바꿔 가며 비교하는 일은 6.3.1에서 과적합과 함께 다시 해요."
+}

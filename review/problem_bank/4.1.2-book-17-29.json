@@ -1,0 +1,20 @@
+{
+  "id": "4.1.2-book-17-29",
+  "topic_code": "4.1.2",
+  "title": "자동차 목록 페이지를 추가하는 순서",
+  "description": "pj_study 프로젝트에 /studyapp/cars/ 페이지를 새로 만들어 자동차 목록 표를 보여 주려고 해요. 해야 할 일을 순서대로 놓으세요.",
+  "kind": "order",
+  "items": [
+    "studyapp/views.py에 cars(request) 함수를 만들어 render(request, 'cars.html', {'cars': CARS})를 돌려주기",
+    "studyapp/urls.py의 urlpatterns에 path('cars/', views.cars) 더하기",
+    "templates/cars.html에 {% for car in cars %}로 표의 행 만들기",
+    "runserver로 http://127.0.0.1:8000/studyapp/cars/ 를 열어 표 확인하기"
+  ],
+  "explanation": "요청은 URL → View → Template 순서로 흘러가요. View 함수가 있어야 urls.py에서 연결할 수 있고, View가 넘긴 cars를 템플릿이 반복해서 표로 그려요. 주소가 없으면 404, 템플릿 파일이 없으면 TemplateDoesNotExist 오류가 나요. runserver는 파일이 바뀌면 스스로 다시 읽어요.",
+  "hints": [],
+  "prerequisites": [
+    "URL → View → Template",
+    "템플릿 for 반복"
+  ],
+  "next_use": "새 기능은 늘 이 순서로 붙여요. 4.2.2에서는 View가 리스트 대신 DB 목록을 넘겨요."
+}

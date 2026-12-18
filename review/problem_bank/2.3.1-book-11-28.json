@@ -1,0 +1,22 @@
+{
+  "id": "2.3.1-book-11-28",
+  "topic_code": "2.3.1",
+  "title": "비디오 대여 연체료 계산하기",
+  "description": "비디오샵 대여 기록에서 2026-12-18 기준 연체 목록을 만들어요. 반납 기한은 대여일 + 2일이고, 아직 반납하지 않았고(returned_on이 NULL) 기준일이 반납 기한보다 뒤면 연체예요. 회원 이름, 대여일, 반납 기한(due_on), 연체 일수(late_days), 연체료(late_fee, 하루 1000원)를 보여 주도록 ___ 세 곳을 채우세요. SQLite에서는 날짜 더하기를 date(날짜, '+2 days'), 날짜 차이를 julianday(뒤) - julianday(앞)으로 계산해요(MariaDB의 date_add, datediff).",
+  "kind": "code",
+  "language": "sql",
+  "setup_sql": "CREATE TABLE study_vs_member (\n    member_id INTEGER PRIMARY KEY AUTOINCREMENT,\n    name TEXT NOT NULL,\n    phone TEXT NOT NULL UNIQUE,\n    point INTEGER NOT NULL DEFAULT 0\n);\nCREATE TABLE study_vs_movie (\n    movie_id INTEGER PRIMARY KEY AUTOINCREMENT,\n    title TEXT NOT NULL,\n    genre TEXT NOT NULL,\n    grade TEXT NOT NULL,\n    director TEXT\n);\nCREATE TABLE study_vs_tape (\n    tape_id INTEGER PRIMARY KEY AUTOINCREMENT,\n    movie_id INTEGER NOT NULL REFERENCES study_vs_movie(movie_id),\n    damaged TEXT NOT NULL DEFAULT 'N' CHECK (damaged IN ('Y', 'N'))\n);\nCREATE TABLE study_vs_rental (\n    rental_id INTEGER PRIMARY KEY AUTOINCREMENT,\n    member_id INTEGER NOT NULL REFERENCES study_vs_member(member_id),\n    tape_id INTEGER NOT NULL REFERENCES study_vs_tape(tape_id),\n    rented_on TEXT NOT NULL,\n    returned_on TEXT,\n    late_fee INTEGER NOT NULL DEFAULT 0\n);\nINSERT INTO study_vs_member (name, phone) VALUES ('민수', '010-1111-0001'), ('지영', '010-1111-0002'), ('철수', '010-1111-0003');\nINSERT INTO study_vs_movie (title, genre, grade, director) VALUES\n    ('별의 여행', 'SF', '12세', '김감독'), ('웃음 가게', '코미디', '전체', '이감독'), ('밤의 추적', '스릴러', '15세', '박감독');\nINSERT INTO study_vs_tape (movie_id) VALUES (1), (1), (2), (3);\nINSERT INTO study_vs_rental (member_id, tape_id, rented_on, returned_on) VALUES\n    (1, 1, '2026-12-01', '2026-12-03'), (2, 3, '2026-12-05', '2026-12-06'),\n    (1, 2, '2026-12-10', NULL), (3, 4, '2026-12-16', NULL), (2, 1, '2026-12-15', '2026-12-16');\n",
+  "starter_code": "SELECT mb.name, r.rented_on,\n       date(r.rented_on, '+___ days') AS due_on,\n       CAST(julianday('2026-12-18') - julianday(date(r.rented_on, '+2 days')) AS INTEGER) AS late_days,\n       CAST(julianday('2026-12-18') - julianday(date(r.rented_on, '+2 days')) AS INTEGER) * ___ AS late_fee\nFROM study_vs_rental r JOIN study_vs_member mb ON r.member_id = mb.member_id\nWHERE r.returned_on IS NULL\n  AND '2026-12-18' > ___;\n",
+  "expected_output": "name | rented_on | due_on | late_days | late_fee\n민수 | 2026-12-10 | 2026-12-12 | 6 | 6000",
+  "hints": [
+    "반납 기한은 대여일에 2일을 더한 날이에요. 첫 빈칸은 숫자 하나예요.",
+    "연체료는 연체 일수 × 하루 요금(1000)이에요.",
+    "마지막 조건은 '기준일이 반납 기한보다 뒤'예요. 반납 기한 식 date(r.rented_on, '+2 days')를 그대로 다시 써요. 철수(12-16 대여)는 기한이 12-18이라 연체가 아니에요."
+  ],
+  "prerequisites": [
+    "JOIN ... ON",
+    "IS NULL",
+    "날짜 문자열 비교"
+  ],
+  "next_use": "날짜 계산 함수는 DB마다 이름이 달라요. 4.5.1에서 Django로 날짜별 집계를 할 때는 ORM이 이 차이를 대신 맞춰줘요."
+}

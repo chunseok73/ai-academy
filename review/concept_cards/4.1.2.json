@@ -1,0 +1,44 @@
+{
+  "topic_code": "4.1.2",
+  "title": "URL에서 View를 거쳐 Template으로 응답하기",
+  "summary": "요청 주소는 urls.py에서 View 함수로 이어지고, View는 render로 템플릿에 값을 채워 응답해요. 템플릿에서는 {{ }}로 값을 넣고 {% %}로 반복과 조건을 써요.",
+  "points": [
+    {
+      "name": "URL의 구조",
+      "text": "https://127.0.0.1:8000/studyapp/hello/?q=서울#top에서 path(/studyapp/hello/)로 View를 고르고, ? 뒤 query는 request.GET으로 읽어요. # 뒤는 서버로 가지 않아요."
+    },
+    {
+      "name": "path('hello/', views.hello, name='hello')",
+      "text": "프로젝트 urls.py에서 include('studyapp.urls')로 앞부분을 넘기고, 앱 urls.py에서 나머지 주소를 View와 이어요. name은 주소의 별명이에요."
+    },
+    {
+      "name": "render(request, '파일', context)",
+      "text": "templates 폴더에서 파일을 찾아 context 딕셔너리의 값을 채운 HTML로 응답해요."
+    },
+    {
+      "name": "{{ 변수 }} · {% for %} · {% if %}",
+      "text": "{{ address.name }}처럼 점으로 키와 속성을 꺼내요. {% for %}...{% empty %}...{% endfor %}, {% if %}...{% endif %}로 반복하고 나눠요. 필터는 {{ fruits|length }}처럼 써요."
+    },
+    {
+      "name": "<int:id> · {% url '이름' 값 %}",
+      "text": "<int:id>는 주소의 숫자를 View의 id 인자로 넘겨요. {% url 'detail' 3 %}과 reverse('detail', args=[3])는 이름으로 주소를 만들어요."
+    },
+    {
+      "name": "GET · POST · csrf_token",
+      "text": "request.GET.get('q', '')와 request.POST.get('name', '')으로 값을 읽어요. POST 폼에는 {% csrf_token %}을 넣어야 403으로 거절되지 않아요."
+    },
+    {
+      "name": "{% load static %}",
+      "text": "템플릿 맨 위에 쓰면 {% static 'css/study.css' %}로 앱의 static 폴더 파일 주소를 만들 수 있어요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "# studyapp/urls.py\nfrom django.urls import path\nfrom . import views\n\nurlpatterns = [\n    path(\"hello/\", views.hello, name=\"hello\"),\n    path(\"address/<int:id>/\", views.address_detail, name=\"address_detail\"),\n]\n\n# studyapp/views.py\nfrom django.shortcuts import render\n\ndef hello(request):\n    q = request.GET.get(\"q\", \"\")\n    fruits = [\"사과\", \"배\", \"감\"]\n    return render(request, \"hello.html\", {\"q\": q, \"fruits\": fruits})\n\n# studyapp/templates/hello.html\n# <p>검색어: {{ q|default:\"(없음)\" }}</p>\n# <ul>\n# {% for f in fruits %}<li>{{ forloop.counter }}. {{ f }}</li>{% empty %}<li>없음</li>{% endfor %}\n# </ul>\n# <a href=\"{% url 'address_detail' 3 %}\">3번 주소</a>"
+  },
+  "mistakes": [
+    "request.POST['name']처럼 대괄호로 읽으면 값이 없을 때 MultiValueDictKeyError가 나요. get('name', '')으로 읽어요.",
+    "POST 폼에 {% csrf_token %}을 빠뜨리면 403 Forbidden이 나요.",
+    "주소 끝의 / 하나 차이로 상대 주소가 가리키는 곳이 달라져요. 링크는 {% url %}로 만드는 편이 안전해요."
+  ]
+}

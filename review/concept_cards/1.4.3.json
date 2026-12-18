@@ -22,6 +22,10 @@
     {
       "name": "객체마다 따로",
       "text": "같은 클래스로 만든 객체도 속성은 각자 가져요. a의 값을 바꿔도 b는 그대로예요."
+    },
+    {
+      "name": "객체가 상태를 기억",
+      "text": "self.items처럼 객체가 가진 속성은 메서드를 부를 때마다 바뀐 채로 남아요. add()로 담고 subtotal()로 읽으면 장바구니처럼 동작해요."
     }
   ],
   "example": {
@@ -32,6 +36,7 @@
   "mistakes": [
     "메서드 정의에서 self를 빠뜨리면 부를 때 'takes 0 positional arguments' TypeError가 나요.",
     "생성자에서 self.name = name이 아니라 name = name만 쓰면 객체에 저장되지 않아요. 다른 메서드에서 self.name을 찾지 못해 AttributeError가 나요.",
-    "__init__을 _init_처럼 밑줄 하나로 쓰면 생성자로 실행되지 않아요."
+    "__init__을 _init_처럼 밑줄 하나로 쓰면 생성자로 실행되지 않아요.",
+    "메서드를 정의할 때 첫 매개변수 self를 빠뜨리면, 호출할 때 인수 개수가 안 맞는다는 TypeError가 나요."
   ]
 }

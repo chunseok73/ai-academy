@@ -1,0 +1,21 @@
+{
+  "id": "1.4.3-book-04-32",
+  "topic_code": "1.4.3",
+  "title": "학생 점수 클래스 만들기",
+  "description": "Student 클래스를 만드세요. Student(\"민수\")처럼 이름으로 만들고 점수 리스트 scores는 빈 리스트로 시작해요. add_score(점수)는 점수를 추가하고, average()는 평균을 돌려줘요(점수가 없으면 0). grade()는 평균 90 이상 A, 80 이상 B, 70 이상 C, 나머지 D를 돌려줘요. 아래 확인 코드의 주석을 풀어 실행하세요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "# 여기에 Student 클래스를 작성하세요.\n\n\n# s = Student(\"민수\")\n# for x in [88, 92, 79]:\n#     s.add_score(x)\n# print(s.name, s.scores, round(s.average(), 1), s.grade())\n# print(Student(\"지영\").average())\n",
+  "expected_output": "민수 [88, 92, 79] 86.3 B\n0",
+  "hints": [
+    "__init__(self, name)에서 self.name과 self.scores = []를 만들어요.",
+    "add_score는 self.scores.append(score)로 점수를 더해요.",
+    "average는 점수가 없을 때 0으로 나누지 않도록 먼저 len(self.scores) == 0을 검사해요. grade는 self.average()를 불러 써요."
+  ],
+  "prerequisites": [
+    "class와 __init__",
+    "리스트 append",
+    "if / elif"
+  ],
+  "next_use": "메서드 안에서 다른 메서드(self.average())를 부르는 방식은 Django 모델에 계산 메서드를 더할 때(4.2.1) 자주 써요."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "2.5.4-book-10-25",
+  "topic_code": "2.5.4",
+  "title": "급여 인상 미리보기 프로시저 빈칸",
+  "description": "원본 emp를 바꾸지 않고, 부서 번호와 인상률(%)을 받아 인상 후 급여를 조회만 하는 MariaDB 프로시저예요. 세 빈칸에 차례로 들어갈 것을 고르세요.\n\nCREATE PROCEDURE study_raise_preview(IN p_deptno INT, IN p_rate INT)\nBEGIN\n    SELECT ename, sal, ROUND(sal * (1 + ___ / 100), 0) AS new_sal\n    FROM emp\n    WHERE deptno = ___\n    ORDER BY sal DESC;\nEND //\n___ study_raise_preview(20, 10);",
+  "kind": "choice",
+  "choices": [
+    "p_rate, p_deptno, CALL",
+    "p_deptno, p_rate, CALL",
+    "p_rate, p_deptno, EXECUTE",
+    "rate, deptno, SELECT"
+  ],
+  "answer": 1,
+  "explanation": "프로시저 안에서는 괄호 안에 선언한 매개변수 이름(p_rate, p_deptno)을 써요. 만든 프로시저는 CALL 이름(값, ...)으로 실행해요. SELECT만 하므로 원본 emp는 바뀌지 않아요. SQLite에는 프로시저가 없어서 이 실습은 MariaDB에서 해봐야 해요.",
+  "hints": [],
+  "prerequisites": [
+    "IN 매개변수",
+    "DELIMITER"
+  ],
+  "next_use": "반복해서 쓰는 SQL을 이름 붙여 저장하는 생각은 Python 함수(1.4.1)와 같아요."
+}

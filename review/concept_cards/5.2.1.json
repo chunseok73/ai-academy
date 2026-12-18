@@ -1,0 +1,32 @@
+{
+  "topic_code": "5.2.1",
+  "title": "Git 저장소 만들고 사용자 설정하기",
+  "summary": "git init은 지금 폴더를 Git 저장소로 만들어요. 커밋에 남을 이름과 이메일을 먼저 정하고, 기록하지 않을 파일은 .gitignore에 적어요.",
+  "points": [
+    {
+      "name": "git config --global user.name · user.email",
+      "text": "커밋마다 누가 했는지 남을 이름과 이메일을 정해요. --global은 이 컴퓨터의 모든 저장소에 적용돼요."
+    },
+    {
+      "name": "git init",
+      "text": "지금 폴더에 숨김 폴더 .git을 만들어요. 모든 기록이 여기에 쌓이고, .git이 있는 폴더를 저장소라고 해요."
+    },
+    {
+      "name": "첫 브랜치 이름",
+      "text": "Git의 첫 브랜치는 master로 만들어지는 경우가 많고, GitHub는 main을 많이 써요. git branch -M main으로 이름을 바꿀 수 있어요."
+    },
+    {
+      "name": ".gitignore",
+      "text": "적은 이름과 모양(*.log, venv/)은 git status와 git add에서 빠져요. .gitignore 파일 자체는 팀원도 같은 규칙을 쓰도록 커밋해요."
+    },
+    {
+      "name": "가상환경은 빼고 목록만",
+      "text": "가상환경은 크고 PC마다 다시 만들 수 있어서 .gitignore에 넣고, 대신 requirements.txt를 커밋해요."
+    }
+  ],
+  "mistakes": [
+    ".git 폴더를 지우면 기록이 모두 사라져요. .git 안의 파일은 직접 고치지 않아요.",
+    "이미 커밋한 파일은 .gitignore에 적어도 계속 추적돼요. git rm --cached 파일로 추적을 끊어요.",
+    "user.email을 정하지 않으면 커밋할 때 'Please tell me who you are' 오류가 나요."
+  ]
+}

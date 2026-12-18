@@ -1,0 +1,40 @@
+{
+  "topic_code": "4.2.2",
+  "title": "DB에서 목록 보여 주고 폼으로 등록하기",
+  "summary": "목록 View는 ORM으로 꺼낸 쿼리셋을 템플릿에 넘기고, 등록은 POST로 받은 값을 저장한 뒤 목록 주소로 다시 보내요(리다이렉트).",
+  "points": [
+    {
+      "name": "목록 View",
+      "text": "rows = Address.objects.all().order_by('-id')를 render에 넘기고, 템플릿에서 {% for row in rows %}로 줄을 만들어요."
+    },
+    {
+      "name": "상세 View · get_object_or_404",
+      "text": "get_object_or_404(Address, id=id)는 찾는 행이 없으면 404 응답을 돌려줘요. 번호로 한 행을 찾는 View에 써요."
+    },
+    {
+      "name": "등록 폼과 저장",
+      "text": "write는 빈 폼을 보여 주고, write_ok는 request.POST에서 값을 읽어 Address.objects.create(...)로 저장해요."
+    },
+    {
+      "name": "저장 뒤 리다이렉트",
+      "text": "저장한 뒤 HttpResponseRedirect(reverse('list'))나 redirect('list')로 목록 주소로 보내요. 새로고침해도 같은 글이 두 번 저장되지 않아요(Post/Redirect/Get)."
+    },
+    {
+      "name": "서버에서 한 번 더 확인",
+      "text": "브라우저에서 빈 칸을 막아도, 서버 View에서 if name and addr:로 다시 확인해요. 화면을 거치지 않은 요청도 있기 때문이에요."
+    },
+    {
+      "name": "date 필터",
+      "text": "{{ row.rdate|date:'Y-m-d H:i' }}처럼 날짜 모양을 정해 출력해요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "from django.shortcuts import get_object_or_404, redirect, render\nfrom .models import Address\n\ndef address_list(request):\n    rows = Address.objects.all().order_by(\"-id\")\n    return render(request, \"list.html\", {\"rows\": rows})\n\ndef address_detail(request, id):\n    row = get_object_or_404(Address, id=id)\n    return render(request, \"detail.html\", {\"row\": row})\n\ndef write_ok(request):\n    name = request.POST.get(\"name\", \"\").strip()\n    addr = request.POST.get(\"addr\", \"\").strip()\n    if name and addr:\n        Address.objects.create(name=name, addr=addr)\n    return redirect(\"list\")"
+  },
+  "mistakes": [
+    "POST 처리 뒤 바로 render로 목록을 보여 주면, 사용자가 새로고침할 때 POST가 다시 전송되어 같은 행이 두 번 저장돼요.",
+    "View 함수 이름을 list로 지으면 그 파일 안에서 Python의 list()를 쓸 수 없어요. address_list처럼 겹치지 않는 이름이 안전해요.",
+    "브라우저 확인(JavaScript)만 믿고 서버 확인을 빼면 빈 값이 저장될 수 있어요."
+  ]
+}

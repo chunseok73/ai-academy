@@ -1,0 +1,40 @@
+{
+  "topic_code": "5.1.1",
+  "title": "서버에 가상환경 만들고 의존성 설치하기",
+  "summary": "배포할 때는 개발용 설정과 서버용 설정을 나누고, 서버에 가상환경을 새로 만든 뒤 requirements.txt로 같은 라이브러리를 설치해요.",
+  "points": [
+    {
+      "name": "설정 나누기",
+      "text": "DEBUG, ALLOWED_HOSTS, SECRET_KEY 같은 값은 개발과 서버에서 달라요. 환경 변수로 받아 같은 settings.py가 두 곳에서 다르게 동작하게 해요."
+    },
+    {
+      "name": "os.environ.get('이름', 기본값)",
+      "text": "프로그램 밖에서 정한 환경 변수를 읽어요. 비밀 키는 코드에 적지 않고 서버에만 둬요."
+    },
+    {
+      "name": "requirements.txt",
+      "text": "Django==6.1처럼 '라이브러리==버전'을 한 줄에 하나씩 적어요. 서버에서 pip install -r requirements.txt로 한 번에 설치해요."
+    },
+    {
+      "name": "서버 가상환경",
+      "text": "서버에는 내 PC의 가상환경이 없어요. python3 -m venv로 새로 만들고 source 경로/bin/activate로 켜요(리눅스는 Scripts 대신 bin)."
+    },
+    {
+      "name": "migrate · collectstatic",
+      "text": "서버 DB의 테이블은 서버에서 migrate로 만들고, 정적 파일은 collectstatic으로 STATIC_ROOT에 모아요."
+    },
+    {
+      "name": "check --deploy",
+      "text": "python manage.py check --deploy는 배포에 위험한 설정(DEBUG=True, 짧은 SECRET_KEY 등)을 경고로 알려 줘요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "# settings.py\nimport os\n\nDEPLOY = os.environ.get(\"DEPLOY\") == \"1\"\nDEBUG = not DEPLOY\nSECRET_KEY = os.environ.get(\"DJANGO_SECRET_KEY\", \"dev-only-key\")\nALLOWED_HOSTS = [\"myid.pythonanywhere.com\"] if DEPLOY else [\"127.0.0.1\", \"localhost\"]\nSTATIC_ROOT = BASE_DIR / \"staticfiles\"\n\n# 서버 터미널\n# python3 -m venv ~/venv\n# source ~/venv/bin/activate\n# pip install -r requirements.txt\n# python manage.py migrate\n# python manage.py collectstatic"
+  },
+  "mistakes": [
+    "SECRET_KEY나 비밀번호를 settings.py에 적고 Git에 올리면 저장소를 보는 누구나 볼 수 있어요. 환경 변수나 .env(.gitignore에 넣음)로 빼요.",
+    "pip freeze로 만든 requirements.txt에는 다른 수업에서 설치한 라이브러리까지 들어갈 수 있어요. 프로젝트에 필요한 것만 남겨요.",
+    "내 PC의 db.sqlite3를 서버에 올리면 서버에 쌓인 데이터를 덮어쓸 수 있어요. 서버 DB는 서버에서 migrate로 만들어요."
+  ]
+}

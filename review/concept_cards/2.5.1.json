@@ -1,0 +1,37 @@
+{
+  "topic_code": "2.5.1",
+  "title": "CREATE TABLE로 테이블 만들고 INSERT로 행 넣기",
+  "summary": "DDL은 테이블의 모양을 만들고 바꾸는 문장이에요. CREATE TABLE로 열과 자료형을 정하고, INSERT INTO로 행을 넣어요.",
+  "points": [
+    {
+      "name": "CREATE TABLE 이름 (열 자료형, ...)",
+      "text": "열마다 이름과 자료형을 정해요. MariaDB는 INT, VARCHAR(20), DATE를, SQLite는 INTEGER, TEXT를 주로 써요."
+    },
+    {
+      "name": "PRIMARY KEY · 자동 번호",
+      "text": "MariaDB는 AUTO_INCREMENT PRIMARY KEY, SQLite는 INTEGER PRIMARY KEY로 쓰면 값을 넣지 않아도 1, 2, 3 번호가 붙어요."
+    },
+    {
+      "name": "NOT NULL · DEFAULT",
+      "text": "NOT NULL은 반드시 값이 있어야 하는 열이에요. DEFAULT 0은 값을 넣지 않으면 0을 넣어요."
+    },
+    {
+      "name": "INSERT INTO 테이블 (열들) VALUES (값들)",
+      "text": "지정한 열에 값을 넣어요. 빠진 열은 DEFAULT 값이나 NULL이 돼요. VALUES (...), (...)로 여러 행을 한 번에 넣을 수 있어요."
+    },
+    {
+      "name": "ALTER TABLE · DROP TABLE",
+      "text": "ALTER TABLE은 열을 추가하는 등 모양을 바꾸고, DROP TABLE은 테이블을 통째로 지워요."
+    }
+  ],
+  "example": {
+    "language": "sql",
+    "code": "CREATE TABLE member (\n    id INTEGER PRIMARY KEY,\n    name TEXT NOT NULL,\n    point INTEGER DEFAULT 0\n);\n\nINSERT INTO member (name, point) VALUES ('철수', 500);\nINSERT INTO member (name) VALUES ('영희'), ('민수');\n\nSELECT id, name, point FROM member;",
+    "output": "id | name | point\n1 | 철수 | 500\n2 | 영희 | 0\n3 | 민수 | 0"
+  },
+  "mistakes": [
+    "INSERT의 열 목록과 VALUES의 값 개수와 순서가 다르면 오류가 나거나 엉뚱한 열에 값이 들어가요. 열 이름을 꼭 적어요.",
+    "DROP TABLE은 데이터까지 모두 사라지고 되돌리기 어려워요. 실행 전에 테이블 이름을 다시 확인해요.",
+    "자동 번호 열에 직접 값을 넣으면 이미 있는 번호와 겹쳐 오류가 날 수 있어요. 비워 두고 DB에 맡겨요."
+  ]
+}
