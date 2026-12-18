@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>4 실습 14 빈칸 완성</title>
+  <style>body { font-family: "맑은 고딕", sans-serif; margin: 24px; } #result { font-size: 20px; color: #3182ce; }</style>
+</head>
+<body>
+  <h2>지역별 인원 세기</h2>
+  <p id="result">(결과가 여기에 나옵니다)</p>
+  <script>
+    const addresses = [
+      { name: "홍길동", addr: "서울시" }, { name: "김유신", addr: "서울시" }, { name: "강감찬", addr: "서울시" },
+      { name: "이순신", addr: "부산시" }, { name: "장영실", addr: "부산시" }, { name: "유관순", addr: "광주시" },
+      { name: "세종대왕", addr: "대전시" }, { name: "신사임당", addr: "인천시" }, { name: "안중근", addr: "서울시" },
+      { name: "박찬호", addr: "광주시" },
+    ];
+    const city = "부산시";
+    let count = 0;
+    for (const a of addresses) {
+      if (a.addr === "") {            // 빈칸 1: 비교할 값을 city로
+        count++;
+      }
+    }
+    document.getElementById("result").innerText = "";     // 빈칸 2: `${city} ${count}명`이 보이게
+    console.log("city:", city, "count:", count);
+  </script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<form action="" method="get">
+    <input name="q" value="{{q}}"> <button>검색</button>
+</form>
+<p>검색어: {{q|default:"(없음)"}} / 찾은 수: {{rows|length}}</p>
+<ul>
+{% for a in rows %}
+    <li><a href="{% url 'address_detail' a.id %}">{{a.name}}</a> {{a.addr}}</li>
+{% empty %}
+    <li>결과 없음</li>
+{% endfor %}
+</ul>

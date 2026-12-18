@@ -1,0 +1,9 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>배포 연습</title>
+<link rel="stylesheet" href="{% static 'css/site.css' %}"></head>
+<body>
+<h1>배포 연습</h1>
+<p>지금은 {% if deploy %}배포{% else %}개발{% endif %} 설정입니다. 업로드는 {{ max_mb }}MB 이하.</p>
+</body>
+</html>

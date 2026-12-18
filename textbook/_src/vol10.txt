@@ -1,0 +1,129 @@
+@vol 10
+@dir 10권_권한뷰와프로시저
+@title Python 학습 10권
+@subtitle 2-8 사용자 권한과 뷰, 2-9 프로시저와 트리거
+@unit 2-8 = 2 SQL 사용자와 권한 | 계정·GRANT·REVOKE·VIEW
+@unit 2-9 = 2 SQL 저장 프로시저 | PROCEDURE·IN/OUT·CALL·TRIGGER
+@issue 2-8 = 사용자 생성·GRANT·REVOKE 실습(2 실습 21)은 root 권한이 필요해 이 PC에서 실행 검증하지 않았습니다. root로 한 번 실행해 결과를 넣으면 좋습니다.
+
+DB를 여러 사람과 프로그램이 함께 쓰면 "누가 무엇을 볼 수 있는가"를 정해야 하고, 자주 쓰는 SQL은 DB 안에 저장해 두면 편합니다. 이 권은 사용자 권한, 뷰, 저장 프로시저, 트리거를 다룹니다. 수업 자료 AI_Academy_DB_Project v1.3(Trigger Guide)도 같은 내용을 다룹니다.
+## 준비 확인
+**필요한 환경** 07권과 같습니다. scott 계정은 python_schema 안에서 뷰, 프로시저, 트리거를 만들 권한이 있습니다(실습 20에서 확인). 다른 사용자를 만드는 실습 21만 root 계정이 필요합니다.
+**실습 객체** 이 권에서 만드는 뷰·프로시저·트리거·테이블은 모두 이름이 study_로 시작합니다. emp, dept는 읽기만 합니다.
+```
+cd 10권_권한뷰와프로시저
+Get-Content .\practice\07_view\03_view.sql | mysql -u scott -ptiger -t -vvv --force python_schema
+```
+**결과 표시 구분** ✔ 는 이 PC의 MariaDB 12.3에서 실제 실행한 결과, △ 는 실행 확인을 하지 못한 부분입니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 2 실습 20~22 | practice/07_view |
+| 2 실습 23~26 | practice/08_proc |
+| 해답 | practice/answers |
+> 관련 수업 기록: Slack 08/10, 08/11 (학습화면.html의 2-8, 2-9 줄). 수업 자료: C:\LCS\MariaDB\자료실\AI_Academy_DB_Project_v1.3_Trigger_Guide_Test
+
+# 2 SQL 사용자와 권한
+## 2 실습 20 내 권한 확인
+지금 접속한 계정이 무엇을 할 수 있는지 확인합니다.
+{{file:practice/07_view/01_grants.sql}}
+{{sql:practice/07_view/01_grants.sql}}
+## 개념과 원리
+`GRANT ALL PRIVILEGES ON python_schema.* TO scott@localhost`는 "scott은 python_schema 안의 모든 테이블에 모든 작업을 할 수 있다"는 뜻입니다. `GRANT USAGE ON *.*`는 접속만 가능하다는 뜻이라, scott은 다른 스키마나 사용자 관리는 할 수 없습니다. 비밀번호는 원문이 아니라 변환된 값으로 저장됩니다. 아래쪽 test 스키마 줄은 MariaDB가 기본으로 모든 사용자(PUBLIC)에게 주는 권한입니다.
+## 2 실습 21 조회 전용 사용자 (root 전용)
+보고서용 프로그램에는 데이터를 바꿀 수 없는 계정을 주는 것이 안전합니다. 실습 22에서 만들 뷰만 볼 수 있는 viewer 계정을 만드는 예입니다.
+{{file:practice/07_view/02_user_root.sql}}
+?? root 비밀번호가 필요해 교재를 만들 때 실행하지 않았습니다. root로 실행하면 show grants 결과에 GRANT SELECT ON python_schema.study_v_emp 줄이 보여야 합니다. 마지막 두 줄로 권한 회수와 계정 삭제까지 해 두세요.
+|@ 4 | 6 |
+| 명령 | 뜻 |
+| create user '이름'@'localhost' identified by '비번' | 이 PC에서만 접속할 수 있는 계정 |
+| grant 권한 on 스키마.대상 to 계정 | 권한 주기. select, insert, update, delete, all privileges 등 |
+| revoke 권한 on ... from 계정 | 권한 회수 |
+| drop user 계정 | 계정 삭제 |
+
+# 2 SQL 뷰
+## 2 실습 22 자주 쓰는 SELECT 저장하기
+08권의 조인을 매번 쓰는 대신 뷰로 저장하면, 테이블처럼 `select * from 뷰`로 쓸 수 있습니다. 급여처럼 숨길 열을 빼고 보여 줄 때도 씁니다.
+{{file:practice/07_view/03_view.sql}}
+{{sql:practice/07_view/03_view.sql}}
+## 개념과 원리
+뷰는 데이터를 따로 저장하지 않고 **SELECT 문장을 저장**합니다. 그래서 emp가 바뀌면 뷰의 결과도 바로 바뀝니다. `create or replace`는 같은 이름의 뷰가 있으면 바꿉니다. study_v_emp에는 sal이 없으므로, 실습 21처럼 이 뷰만 볼 수 있는 사용자는 급여를 볼 수 없습니다.
+
+# 2 SQL 저장 프로시저
+## 2 실습 23 부서 보고서 프로시저
+부서 번호만 넣으면 사원 목록과 합계를 보여 주는 SQL 묶음을 DB에 저장합니다. 04권의 함수와 비슷하게 매개변수를 받습니다.
+{{file:practice/08_proc/04_procedure.sql}}
+{{sql:practice/08_proc/04_procedure.sql}}
+## 개념과 원리
+프로시저 본문 안에도 세미콜론이 있으므로, 만드는 동안만 `delimiter //`로 문장 끝 기호를 바꾸고 끝나면 `delimiter ;`로 되돌립니다. `in` 매개변수는 값을 받고, `out` 매개변수는 값을 돌려줍니다. `@cnt`처럼 @가 붙은 것은 접속하는 동안 유지되는 사용자 변수입니다. `select ... into 변수`는 조회 결과를 변수에 넣습니다.
+
+# 2 SQL 트리거
+## 2 실습 24 잔액 변경 기록 자동으로 남기기
+잔액이 바뀔 때마다 이전 값과 새 값을 기록하고 싶습니다. 프로그램에서 매번 기록하는 대신, 트리거를 만들면 DB가 update 때마다 자동으로 기록합니다.
+{{file:practice/08_proc/05_trigger.sql}}
+{{sql:practice/08_proc/05_trigger.sql}}
+## 개념과 원리
+`after update on study_account for each row`는 study_account의 행이 수정될 때마다 행 하나에 한 번씩 실행됩니다. `old.balance`는 바뀌기 전 값, `new.balance`는 바뀐 뒤 값입니다. 세 번째 update는 값이 같아서(Changed: 0) if 조건 때문에 기록되지 않았습니다. changed_at은 실행 시각이라 결과에서 빼고 조회했습니다.
+트리거는 편리하지만 눈에 보이지 않게 동작하므로, 많이 만들면 "왜 이 테이블이 바뀌었는지" 찾기 어려워집니다. 기록·감사처럼 꼭 필요한 곳에만 씁니다.
+
+# 2 SQL 빈칸을 완성하기
+## 2 실습 25 급여 인상 미리보기
+원본 emp를 바꾸지 않고, 부서와 인상률을 넣으면 인상 후 급여를 보여 주는 프로시저를 완성하세요.
+{{file:practice/08_proc/06_fill.sql}}
+## 완성 조건
+`(20, 10)`으로 부르면 SCOTT·FORD 3300, JONES 3273, ADAMS 1210, SMITH 880이 나와야 합니다. 막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답 권한뷰와 프로시저]]입니다.
+
+# 2 SQL 예제를 가리고 만들기
+## 2 실습 26 등급 뷰와 평균 프로시저
+{{file:practice/08_proc/07_make.sql}}
+## 스스로 확인하기
+|@ 5 | 5 |
+| 확인 | 정답 |
+| 등급 4 이상 사원 수 | 6명 (KING 5등급 포함) |
+| MANAGER 평균 급여 | 2758.33 |
+힌트는 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답 혼자 만들기와 다음 학습]]입니다.
+
+# 힌트와 오류 해결
+## 2 실습 25 빈칸 힌트
+1. 인상률 매개변수 이름은 p_rate, 부서 매개변수 이름은 p_deptno입니다.
+2. 프로시저를 실행하는 명령은 call입니다.
+## 2 실습 26 힌트
+1. 뷰는 08권 실습 10의 조인 두 개(dept, salgrade)를 한 문장에 이어 쓰면 됩니다.
+2. 프로시저는 실습 23의 study_count_job에서 count(*)를 avg(sal)로, out 자료형을 decimal(7,2)로 바꿉니다.
+## 자주 만나는 오류
+|@ 4 | 6 |
+| 메시지 | 원인과 해결 |
+| ERROR 1064 ... near 'end' | delimiter를 바꾸지 않아 본문 첫 ;에서 문장이 끝났습니다 |
+| ERROR 1304 PROCEDURE ... already exists | drop procedure if exists를 먼저 실행합니다 |
+| ERROR 1359 Trigger already exists | drop trigger if exists 이름 을 실행합니다 (테이블을 지우면 트리거도 함께 지워짐) |
+| ERROR 1142 ... command denied | 권한이 없습니다. show grants로 확인합니다 |
+| ERROR 1318 Incorrect number of arguments | call의 인수 개수가 매개변수 개수와 다릅니다 |
+| OUT 값이 NULL | call(..., @변수) 다음에 같은 이름으로 select @변수 했는지 확인합니다 |
+
+# 해답 권한뷰와 프로시저
+## 2 실습 25 해답
+{{file:practice/answers/02_25_fill_answer.sql}}
+{{sql:practice/answers/02_25_fill_answer.sql}}
+
+# 해답 혼자 만들기와 다음 학습
+## 2 실습 26 해답
+{{file:practice/answers/02_26_make_answer.sql}}
+{{sql:practice/answers/02_26_make_answer.sql}}
+결과에 "1 warning"이 보이면 `show warnings;`로 내용을 확인합니다. drop할 프로시저가 없을 때의 알림이나, 평균값을 decimal(7,2)에 넣으며 소수 셋째 자리 이하가 잘렸다는 알림입니다. 오류가 아니라 참고용 경고입니다.
+## 08~10권 SQL 정리
+SELECT(07권) → 집계·조인(08권) → 변경·제약·트랜잭션(09권) → 권한·뷰·프로시저·트리거(10권)까지 SQL 문법을 모두 다뤘습니다. 다음 11권에서는 요구사항에서 테이블을 설계하는 방법(ERD)을 배웁니다.
+## 10권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 만난 오류 |  |
+| 해결한 방법 |  |
+## 정리용 SQL
+실습 객체를 모두 지우려면 아래를 실행합니다(선택).
+```
+drop view if exists study_v_emp, study_v_dept_stat, study_v_emp_grade;
+drop procedure if exists study_dept_report;
+drop procedure if exists study_count_job;
+drop procedure if exists study_raise_preview;
+drop procedure if exists study_avg_job;
+drop table if exists study_balance_log, study_account;
+```

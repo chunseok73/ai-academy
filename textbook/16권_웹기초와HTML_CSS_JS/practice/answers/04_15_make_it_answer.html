@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>4 실습 15 해답</title>
+  <style>body { font-family: "맑은 고딕", sans-serif; margin: 24px; } #result { font-weight: bold; }</style>
+</head>
+<body>
+  <h2>지역별 주소록</h2>
+  <select id="city">
+    <option>서울시</option><option>부산시</option><option>광주시</option><option>대전시</option><option>인천시</option>
+  </select>
+  <button type="button" onclick="show()">보기</button>
+  <p id="result"></p>
+  <ul id="names"></ul>
+  <script>
+    const addresses = [
+      { name: "홍길동", addr: "서울시" }, { name: "김유신", addr: "서울시" }, { name: "강감찬", addr: "서울시" },
+      { name: "이순신", addr: "부산시" }, { name: "장영실", addr: "부산시" }, { name: "유관순", addr: "광주시" },
+      { name: "세종대왕", addr: "대전시" }, { name: "신사임당", addr: "인천시" }, { name: "안중근", addr: "서울시" },
+      { name: "박찬호", addr: "광주시" },
+    ];
+    function show() {
+      const city = document.getElementById("city").value;
+      const names = addresses.filter(a => a.addr === city).map(a => a.name);
+      const ul = document.getElementById("names");
+      ul.innerHTML = "";
+      for (const n of names) {
+        ul.innerHTML += `<li>${n}</li>`;
+      }
+      const text = `${city} ${names.length}명: ${names.join(", ")}`;
+      document.getElementById("result").innerText = text;
+      console.log(text);
+    }
+    if (location.hash === "#demo") {
+      document.getElementById("city").value = "광주시";
+      show();
+    }
+  </script>
+</body>
+</html>

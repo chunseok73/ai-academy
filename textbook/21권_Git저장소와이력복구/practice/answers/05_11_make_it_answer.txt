@@ -1,0 +1,19 @@
+5 실습 11 해답 (명령 순서의 한 예)
+my-repo 폴더를 만들 곳(예: C:\GitStudy)에서 Git Bash 또는 명령 프롬프트로 실행합니다.
+
+py make_start.py의_경로 my-repo        (또는 탐색기에서 my-repo 폴더를 만들고 파일 몇 개를 넣기)
+cd my-repo
+git init
+git config user.name "내이름"           (--global 없이: 이 저장소에만)
+git config user.email "내메일@example.com"
+git add --all
+git commit -m "첫 번째 커밋"
+
+(.gitignore 파일을 만들고 안에 *.log 와 __pycache__/ 를 적기)
+git add .gitignore
+git commit -m "gitignore 추가"
+
+(calc.py를 일부러 틀리게 고치기)
+git commit -am "잘못 고친 커밋"
+git revert --no-edit HEAD               (잘못 고친 커밋을 되돌리는 새 커밋)
+git status                              (nothing to commit, working tree clean 확인)

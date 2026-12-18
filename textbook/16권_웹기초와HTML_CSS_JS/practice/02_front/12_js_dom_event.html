@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>4 실습 12 DOM과 이벤트</title>
+  <style>
+    body { font-family: "맑은 고딕", sans-serif; margin: 24px; }
+    input { padding: 6px; margin: 4px 0; }
+    #msg { font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h2>로그인 입력 확인</h2>
+  <form name="f" onsubmit="return false">
+    아이디 <input id="email" name="email" size="24"><br>
+    비번 &nbsp;&nbsp;<input id="pwd" name="pwd" type="password" size="24"><br>
+    <button type="button" onclick="check()">전송</button>
+  </form>
+  <p id="msg"></p>
+  <script>
+    function trim(s) {                                    // 수업의 trim.js 역할
+      return s.replace(/^\s+|\s+$/g, "");
+    }
+    function getByteLen(str) {                            // 수업 코드: 한글 3바이트로 세기
+      return str.replace(/[\0-\x7f]|([0-\u07ff]|(.))/g, "$&$1$2").length;
+    }
+    function validate(email, pwd) {
+      email = trim(email);
+      pwd = trim(pwd);
+      if (email.length === 0) return "아이디를 넣어주세요";
+      if (getByteLen(email) > 50) return "아이디가 너무 길어요";
+      if (pwd.length === 0) return "비번을 넣어주세요";
+      if (getByteLen(pwd) > 30) return "비번이 너무 길어요";
+      return "OK";
+    }
+    function check() {                                    // 버튼을 누르면 실행 (onclick)
+      const email = document.getElementById("email").value;
+      const pwd = document.getElementById("pwd").value;
+      const msg = document.getElementById("msg");
+      const result = validate(email, pwd);
+      if (result === "OK") {
+        msg.innerText = "전송합니다: " + trim(email);
+        msg.style.color = "green";
+      } else {
+        msg.innerText = result;
+        msg.style.color = "red";
+      }
+    }
+
+    // 확인용: 여러 입력으로 validate를 실행해 Console에 찍기
+    const tests = [["", "1234"], ["   ", "1234"], ["hong@hanmail.net", ""],
+                   ["홍".repeat(17) + "@a.kr", "1234"], [" hong@hanmail.net ", "1234"]];
+    for (const [e, p] of tests) {
+      console.log(JSON.stringify(e), "→", validate(e, p));
+    }
+    console.log("getByteLen:", getByteLen("abc"), getByteLen("홍길동"), getByteLen("é"));
+
+    // 주소 끝에 #demo를 붙여 열면 "공백만 넣고 전송"을 흉내 냅니다
+    if (location.hash === "#demo") {
+      document.getElementById("email").value = "   ";
+      document.getElementById("pwd").value = "1234";
+      check();
+    }
+  </script>
+</body>
+</html>

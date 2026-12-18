@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Login</title>
+    <style>
+        body { font-family: "맑은 고딕", sans-serif; }
+        table, th, td { border: 1px solid black; border-collapse: collapse; }
+        th, td { padding: 5px; }
+        a { text-decoration: none }
+        .error { color: #c0392b; }
+    </style>
+    {% load static %}
+    <script src="{% static 'js/trim.js' %}"></script>
+    <script>
+        function check() {
+            if (trim(f.email.value).length == 0) { alert("아이디를 넣어주세요"); f.email.focus(); return; }
+            if (trim(f.pwd.value).length == 0) { alert("비번을 넣어주세요"); f.pwd.focus(); return; }
+            f.submit();
+        }
+    </script>
+</head>
+<body>
+<center>
+    <h2>로그인</h2>
+    <form name="f" action="{% url 'login_ok' %}" method="post">
+        {% csrf_token %}
+        <table width="300">
+            <tr><th>아이디(Email)</th><td><input name="email" size="20"></td></tr>
+            <tr><th>비번</th><td><input name="pwd" size="20" type="password"></td></tr>
+            <tr><td colspan="2" align="center">
+                <input type="button" value="전송" onclick="check()"> <input type="reset" value="취소">
+            </td></tr>
+        </table>
+    </form>
+    <a href="{% url 'join' %}">회원가입</a> &nbsp; <a href="{% url 'index' %}">홈</a>
+</center>
+</body>
+</html>

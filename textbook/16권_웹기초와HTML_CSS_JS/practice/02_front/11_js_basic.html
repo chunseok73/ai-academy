@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>4 실습 11 JavaScript 기본</title>
+</head>
+<body>
+  <h1>JavaScript 기본</h1>
+  <p id="out"></p>
+  <script>
+    let count = 3;                 // 바꿀 수 있는 변수
+    const name = "홍길동";          // 바꿀 수 없는 변수
+    console.log("(1) typeof:", typeof count, typeof name, typeof true, typeof [1, 2], typeof { a: 1 });
+    console.log('(2) "1" == 1:', "1" == 1, '/ "1" === 1:', "1" === 1);
+    console.log(`(3) 템플릿 문자열: ${name}님, ${count}건`);
+
+    const fruits = ["apple", "orange", "melon"];
+    fruits.push("kiwi");
+    console.log("(4) 배열:", fruits.length, fruits.join(","), fruits[0]);
+
+    const cars = [
+      { brand: "현대", model: "그랜저", year: 2026 },
+      { brand: "테슬라", model: "모델Y", year: 2025 },
+    ];
+    for (const car of cars) {
+      console.log("(5)", car.brand + " / " + car.model + " / " + car.year);
+    }
+
+    function loginMessage(result) {          // 수업 login_ok.html의 switch
+      switch (result) {
+        case 0: return "회원 아이디가 존재하지 않음";
+        case 1: return "비밀번호가 틀림";
+        case 2: return "로그인 성공";
+        default: return "알 수 없음";
+      }
+    }
+    for (let i = 0; i <= 3; i++) {
+      console.log("(6) result", i, "→", loginMessage(i));
+    }
+
+    const add = (a, b) => a + b;             // 화살표 함수
+    console.log("(7) add(2, 3):", add(2, 3), '/ "2" + 3:', "2" + 3, '/ Number("2") + 3:', Number("2") + 3);
+    console.log("(8) JSON:", JSON.stringify({ is_exists: true }), JSON.parse('{"data": [4, 2]}').data[0]);
+
+    document.getElementById("out").innerText = "결과는 개발자 도구(F12)의 Console 탭에 있습니다.";
+    console.log("(9) 다음 줄에서 오류가 납니다");
+    nofunc();                                  // 없는 함수
+    console.log("(10) 이 줄은 실행되지 않습니다");
+  </script>
+</body>
+</html>

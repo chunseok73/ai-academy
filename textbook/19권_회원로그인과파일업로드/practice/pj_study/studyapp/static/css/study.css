@@ -1,0 +1,5 @@
+body { font-family: "맑은 고딕", sans-serif; margin: 24px; background: #f4f6f8; }
+h1 { color: #1a5fb4; }
+.note { color: gray; font-size: 13px; }
+.menu li { margin: 6px 0; }
+a { text-decoration: none; color: #1a5fb4; }

@@ -1,0 +1,9 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<h2>주소 입력</h2>
+<form name="f" action="write_ok/" method="post">
+    {% csrf_token %}
+    이름 <input name="name"><br/>
+    주소 <input name="addr"><br/>
+    <input type="submit" value="전송">
+</form>

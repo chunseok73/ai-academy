@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>4 실습 9 HTML 기본</title>
+</head>
+<body>
+  <h1>주소록</h1>
+  <p>수업에서 Django로 만든 주소록을 <b>HTML만으로</b> 적어 본 페이지입니다.</p>
+  <ul>
+    <li><a href="10_css_basic.html">다음 실습(CSS)으로</a></li>
+    <li><a href="https://www.python.org/" target="_blank">python.org (새 창)</a></li>
+  </ul>
+  <table border="1">
+    <tr><th>번호</th><th>이름</th><th>주소</th></tr>
+    <tr><td>1</td><td>홍길동</td><td>서울시</td></tr>
+    <tr><td>2</td><td>이순신</td><td>부산시</td></tr>
+    <tr><td>3</td><td>유관순</td><td>광주시</td></tr>
+  </table>
+  <h2>로그인</h2>
+  <form action="login_ok/" method="post">
+    <label for="email">아이디(Email)</label>
+    <input id="email" name="email" type="text" placeholder="이메일을 입력하세요"><br>
+    <label for="pwd">비밀번호</label>
+    <input id="pwd" name="pwd" type="password"><br>
+    <input type="submit" value="로그인">
+    <input type="reset" value="취소">
+  </form>
+  <!-- 주석: 이 줄은 화면에 보이지 않습니다 -->
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Upload OK</title>
+    <style>
+        body { font-family: "맑은 고딕", sans-serif; }
+        table, th, td { border: 1px solid black; border-collapse: collapse; }
+        th, td { padding: 5px; }
+        a { text-decoration: none }
+        .error { color: #c0392b; }
+    </style>
+</head>
+<body>
+<center>
+    <h1>업로드 완료</h1>
+    <table width="600">
+        <tr><th width="110">제목</th><td>{{ row.title }}</td></tr>
+        <tr><th>원본 파일</th><td>{{ row.orgfile }}</td></tr>
+        <tr><th>저장 경로</th><td>{{ row.file.name }}</td></tr>
+        <tr><th>크기</th><td>{{ row.filesize|filesizeformat }}</td></tr>
+        <tr><th>등록일</th><td>{{ row.rdate|date:"Y-m-d H:i" }}</td></tr>
+        <tr><th>링크</th><td><a href="{{ row.file.url }}" target="_blank">{{ row.orgfile }}</a> (새 창에서 열기)</td></tr>
+    </table>
+    <p><a href="{% url 'upload' %}">다시 업로드</a> &nbsp; <a href="{% url 'upload_list' %}">파일 목록</a> &nbsp; <a href="{% url 'index' %}">홈</a></p>
+</center>
+</body>
+</html>

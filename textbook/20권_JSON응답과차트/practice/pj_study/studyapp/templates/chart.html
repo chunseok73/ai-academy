@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Chart with Django</title>
+    {% load static %}
+    <script src="{% static 'js/chart.umd.min.js' %}"></script>
+    <style>
+        body { font-family: "맑은 고딕", sans-serif; }
+        a { text-decoration: none }
+        .box { width: 700px; height: 360px; margin: 0 auto; }
+    </style>
+</head>
+<body>
+<center>
+    <h1>Address Chart with Django</h1>
+    <a href="{% url 'index' %}">홈</a> &nbsp;&nbsp; <a href="{% url 'list' %}">주소록</a>
+    <hr width="700">
+    <select id="type" onchange="draw()">
+        <option value="bar">세로 막대(bar)</option>
+        <option value="line">선(line)</option>
+        <option value="doughnut">도넛(doughnut)</option>
+        <option value="pie">원(pie)</option>
+        <option value="polarArea">폴라(polarArea)</option>
+        <option value="radar">레이더(radar)</option>
+    </select>
+    &nbsp;&nbsp;
+    <button type="button" onclick="load()">새로고침</button>
+    <br/><br/>
+    <div class="box"><canvas id="myChart"></canvas></div>
+    <hr width="700">
+    <h3>날짜별 등록 추이</h3>
+    <div class="box"><canvas id="myChart2"></canvas></div>
+</center>
+<script>
+    const colors = ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1'];
+    let chartData = null;   // 서버에서 받아 온 데이터
+    let chart = null;       // 그려진 차트 객체
+
+    function load() {                                       // ① JSON 받기
+        fetch("{% url 'chart_data' %}")
+            .then(response => response.json())
+            .then(data => {
+                chartData = data;
+                draw();
+            })
+            .catch(error => console.error('Error:', error));
+    }
+
+    function draw() {                                       // ② 받은 값으로 그리기
+        if (chartData == null) return;
+        const type = document.getElementById('type').value;
+        if (chart != null) chart.destroy();                 // 이전 차트 지우기
+        chart = new Chart(document.getElementById('myChart'), {
+            type: type,
+            data: {
+                labels: chartData.labels,
+                datasets: [{
+                    label: '지역별 인원수',
+                    data: chartData.data,
+                    backgroundColor: colors,
+                    borderColor: '#4e79a7',
+                    borderWidth: 1,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: (type == 'bar' || type == 'line') ? { y: { beginAtZero: true, ticks: { stepSize: 1 } } } : {}
+            }
+        });
+    }
+
+    function load2() {                                      // 날짜별 추이 (선 그래프)
+        fetch("{% url 'chart_data2' %}")
+            .then(response => response.json())
+            .then(data => {
+                new Chart(document.getElementById('myChart2'), {
+                    type: 'line',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: '일별 등록 건수',
+                            data: data.data,
+                            borderColor: '#e15759',
+                            backgroundColor: '#e15759',
+                            tension: 0.3
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+                    }
+                });
+            });
+    }
+
+    const pre = new URLSearchParams(location.search).get('type');   // ?type=pie 처럼 열면 그 모양으로
+    if (pre) document.getElementById('type').value = pre;
+    load();     // 페이지가 열리면 바로 호출
+    load2();
+</script>
+</body>
+</html>

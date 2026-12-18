@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<p>
+    안녕.. <br/>
+    <span style="color:red">{{yourname}}</span>..
+    방가^^
+</p>
+{% with myname="형수" %}
+<p>내 이름은 <span style="color:blue">{{myname}}</span>라고 해</p>
+{% endwith %}
+<p>없는 변수: [{{nothing}}]</p>
+<ul>
+    {% for address in addresses %}
+    <li>{{address.name}} ({{address.addr}})</li>
+    {% endfor %}
+</ul>

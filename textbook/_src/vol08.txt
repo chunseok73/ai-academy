@@ -1,0 +1,138 @@
+@vol 08
+@dir 08권_집계와조인
+@title Python 학습 08권
+@subtitle 2-4 함수와 그룹 집계, 2-5 조인과 서브쿼리
+@unit 2-4 = 2 SQL 단일행 함수 | 문자·숫자·날짜 함수·IF·CASE·집계·GROUP BY·HAVING
+@unit 2-5 = 2 SQL 조인으로 테이블 잇기 | JOIN·LEFT JOIN·셀프 조인·비등가 조인·서브쿼리
+
+07권에서는 테이블 하나에서 행과 열을 골랐습니다. 이 권은 값을 가공하는 함수, 여러 행을 묶어 합계·평균을 구하는 집계, 두 테이블을 이어 붙이는 조인, 쿼리 안에 쿼리를 쓰는 서브쿼리를 다룹니다. "부서별 평균 급여", "사원 이름과 부서 이름 함께 보기" 같은 실제 질문에 답할 수 있게 됩니다.
+## 준비 확인
+**필요한 환경** 07권과 같습니다. scott 계정으로 python_schema에 접속되고 emp 14행, dept 4행, salgrade가 있어야 합니다. 07권의 2-2 MariaDB 접속과 연습 데이터 단계를 마쳤는지 확인하세요.
+```
+cd 08권_집계와조인
+Get-Content .\practice\03_group\01_functions.sql | mysql -u scott -ptiger -t python_schema
+```
+**결과 표시 구분** ✔ 표시는 이 PC의 MariaDB 12.3에서 실제 실행한 결과입니다. 한글이 들어간 결과표는 글꼴 때문에 세로줄이 조금 어긋나 보일 수 있습니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 2 실습 8~9 | practice/03_group |
+| 2 실습 10~13 | practice/04_join |
+| 해답 | practice/answers |
+> 관련 수업 기록: Slack 08/05, 08/06, 08/10 (학습화면.html의 2-4, 2-5 줄)
+
+# 2 SQL 단일행 함수
+## 2 실습 8 문제 보기
+이름을 소문자로, 월급을 소수 첫째 자리까지, 입사한 지 몇 년인지, 급여 등급은 무엇인지 알고 싶습니다. SQL 함수는 값을 받아 가공한 값을 돌려줍니다. 04권의 함수와 같은 생각입니다.
+{{file:practice/03_group/01_functions.sql}}
+## 개념과 원리
+|@ 4 | 6 |
+| 함수 | 뜻 |
+| lower, upper, length, substr(값, 시작, 개수) | 문자 가공. substr은 1부터 셉니다 (Python은 0부터) |
+| round(값, 자리) / truncate(값, 자리) | 반올림 / 버림 |
+| year(날짜), datediff(날짜1, 날짜2) | 연도 꺼내기, 두 날짜의 일수 차이 |
+| if(조건, 참일 때, 거짓일 때) | 02권의 if else와 같은 일 |
+| case when 조건 then 값 ... else 값 end | 02권의 if elif else와 같은 일 |
+이 함수들은 **행마다** 결과를 하나씩 만듭니다. 그래서 단일행 함수라고 합니다.
+## 결과 예상과 실행
+CASE 부분에서 JONES(2975)와 SCOTT(3000)의 등급을 먼저 예상합니다. 02권 실습 11의 순서 규칙이 그대로 적용됩니다.
+{{sql:practice/03_group/01_functions.sql}}
+years는 오늘 날짜 대신 '2026-12-18'로 고정해 계산했습니다. 결과가 늘 같게 하려는 것입니다. 실제로는 curdate()를 씁니다.
+
+# 2 SQL 집계와 GROUP BY
+## 2 실습 9 문제 보기
+"전체 사원 수", "부서별 평균 급여"처럼 여러 행을 묶어 하나의 값을 구할 때 집계 함수와 GROUP BY를 씁니다.
+{{file:practice/03_group/02_group_by.sql}}
+## 개념과 원리
+`count(*)`는 행 수, `count(comm)`은 comm이 NULL이 아닌 행 수입니다. sum, avg, max, min은 NULL을 빼고 계산합니다. `group by deptno`는 deptno가 같은 행끼리 묶어 묶음마다 한 행을 만듭니다. 묶은 결과에 조건을 걸 때는 WHERE가 아니라 **HAVING**을 씁니다.
+SQL이 처리하는 순서를 알면 헷갈리지 않습니다: from → where(행 거르기) → group by(묶기) → having(묶음 거르기) → select → order by.
+## 결과 예상과 실행
+첫 문장의 count(*)와 count(comm)이 몇일지 07권 실습 5를 떠올려 예상합니다.
+{{sql:practice/03_group/02_group_by.sql}}
+## 오류 읽기
+{{file:practice/03_group/03_group_error.sql}}
+{{sql:practice/03_group/03_group_error.sql}}
+WHERE는 묶기 전에 처리되므로 아직 평균이 없습니다. 그래서 "그룹 함수를 잘못 썼다"는 ERROR 1111이 납니다. 같은 조건을 HAVING으로 옮기면 됩니다.
+
+# 2 SQL 조인으로 테이블 잇기
+## 2 실습 10 문제 보기
+emp에는 부서 번호만 있고 부서 이름은 dept에 있습니다. 사원 이름과 부서 이름을 한 표로 보려면 두 테이블을 공통 열(deptno)로 이어 붙여야 합니다. 이것이 조인입니다.
+{{file:practice/04_join/04_join.sql}}
+## 개념과 원리
+|@ 4 | 6 |
+| 형태 | 뜻 |
+| from emp e join dept d on e.deptno = d.deptno | 조건이 맞는 행끼리만 붙임 (inner join) |
+| from dept d left join emp e on ... | 왼쪽(dept) 행은 짝이 없어도 모두 남김. 짝이 없으면 오른쪽 값은 NULL |
+| from emp e join emp m on e.mgr = m.empno | 같은 테이블끼리 조인 (셀프 조인). 사원과 상사 |
+| on e.sal between s.losal and s.hisal | = 가 아닌 조건으로 조인 (비등가 조인) |
+e, d는 테이블 별명입니다. 두 테이블에 같은 이름의 열(deptno)이 있으므로 `e.deptno`처럼 어느 테이블의 열인지 붙여 씁니다.
+## 결과 예상과 실행
+두 번째 문장에서 OPERATIONS(40번 부서)의 사원 수가 몇으로 나올지 예상합니다.
+{{sql:practice/04_join/04_join.sql}}
+40번 부서는 사원이 없어서 inner join이면 결과에서 사라지지만, left join은 0명으로 남깁니다. `count(*)`가 아니라 `count(e.empno)`를 쓴 이유는 NULL을 세지 않기 위해서입니다.
+
+# 2 SQL 서브쿼리
+## 2 실습 11 쿼리 안의 쿼리
+"평균보다 급여가 많은 사원"을 찾으려면 먼저 평균을 알아야 합니다. 괄호 안의 쿼리(서브쿼리)가 먼저 실행되고, 그 결과를 바깥 쿼리가 씁니다.
+{{file:practice/04_join/05_subquery.sql}}
+{{sql:practice/04_join/05_subquery.sql}}
+## 개념과 원리
+첫 문장의 서브쿼리는 값 하나(평균)를, 둘째 문장은 값 여러 개(부서 번호 목록)를 돌려주므로 `in`을 씁니다. 셋째 문장은 바깥 행의 `e.deptno`를 서브쿼리 안에서 쓰는 **상관 서브쿼리**로, 사원 한 명마다 "그 사원 부서의 최고 급여"를 다시 계산합니다. 20번 부서는 최고 급여 3000인 사람이 두 명이라 두 행이 나왔습니다.
+
+# 2 SQL 빈칸을 완성하기
+## 2 실습 12 부서별 통계
+조인, 그룹, HAVING, 정렬을 함께 씁니다. ___ 네 곳을 채우세요.
+{{file:practice/04_join/06_fill.sql}}
+## 완성 조건
+RESEARCH 5명 2175.0, SALES 6명 1566.7 두 행이 이 순서로 나와야 합니다. ACCOUNTING은 3명이라 빠집니다. 막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답 집계와 조인]]입니다.
+
+# 2 SQL 예제를 가리고 만들기
+## 2 실습 13 세 가지 질문
+{{file:practice/04_join/07_make.sql}}
+## 스스로 확인하기
+|@ 4 | 6 |
+| 문제 | 확인할 점 |
+| 1) 근무지별 | 4행. BOSTON은 0명, 합계 0 |
+| 2) 부서 평균 초과 | 6행. KING, SCOTT, FORD, JONES, BLAKE, ALLEN |
+| 3) 입사 연도별 | 1980년 1명, 1981년 10명, 1982년 1명, 1987년 2명 |
+힌트는 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답 혼자 만들기와 다음 학습]]입니다.
+
+# 힌트와 오류 해결
+## 2 실습 12 빈칸 힌트
+1. 조인 조건은 "사원의 부서 번호 = 부서의 부서 번호"입니다.
+2. 부서 이름별로 묶습니다. select에 쓴 d.dname으로 group by 합니다.
+3. 묶음에 거는 조건이므로 where가 아닙니다.
+4. 정렬은 별명 avg_sal을 써도 됩니다.
+## 2 실습 13 힌트
+1. 사원이 없는 근무지도 보이려면 dept를 왼쪽에 두고 left join 합니다. 합계의 NULL은 ifnull로 0으로 바꿉니다.
+2. 실습 11의 셋째 문장(상관 서브쿼리)에서 max를 avg로, = 를 > 로 바꿉니다.
+3. `year(hiredate)`로 묶고 같은 식으로 정렬합니다.
+## 자주 만나는 오류
+|@ 4 | 6 |
+| 메시지 | 원인과 해결 |
+| ERROR 1111 Invalid use of group function | 집계 함수를 WHERE에 썼습니다. HAVING으로 옮깁니다 |
+| ERROR 1052 Column 'deptno' ... is ambiguous | 두 테이블에 같은 열이 있습니다. e.deptno처럼 별명을 붙입니다 |
+| ERROR 1242 Subquery returns more than 1 row | 값 여러 개를 = 로 비교했습니다. in을 씁니다 |
+| 행이 너무 많이 나옴 (56행 등) | 조인 조건(on)을 빠뜨려 모든 조합이 만들어졌습니다 |
+| 사원이 없는 부서가 사라짐 | inner join입니다. left join과 count(열)을 씁니다 |
+
+# 해답 집계와 조인
+## 2 실습 12 해답
+{{file:practice/answers/02_12_fill_answer.sql}}
+{{sql:practice/answers/02_12_fill_answer.sql}}
+## 예상 질문의 답
+실습 8에서 JONES는 B, SCOTT은 A입니다. 실습 9의 count(*)는 14, count(comm)은 4입니다(TURNER의 0.00도 값이 있으므로 셉니다). 실습 10에서 OPERATIONS는 0명입니다.
+
+# 해답 혼자 만들기와 다음 학습
+## 2 실습 13 해답
+{{file:practice/answers/02_13_make_answer.sql}}
+{{sql:practice/answers/02_13_make_answer.sql}}
+## 다음 날 복습하기
+"직무별 평균 급여가 전체 평균보다 높은 직무"처럼 GROUP BY, HAVING, 서브쿼리를 모두 쓰는 문제를 스스로 만들어 풀어 봅니다. 처리 순서가 헷갈리면 [[쪽:2 SQL 집계와 GROUP BY]]를 다시 읽습니다.
+## 08권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 만난 오류 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음 권은 2-6 데이터 추가·수정·삭제와 2-7 제약조건·트랜잭션입니다. 지금까지는 데이터를 읽기만 했고, 다음 권부터 직접 바꿉니다.

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Upload List</title>
+    <style>
+        body { font-family: "맑은 고딕", sans-serif; }
+        table, th, td { border: 1px solid black; border-collapse: collapse; }
+        th, td { padding: 5px; }
+        a { text-decoration: none }
+        .error { color: #c0392b; }
+    </style>
+</head>
+<body>
+<center>
+    <h1>업로드 목록</h1>
+    <a href="{% url 'index' %}">홈</a> &nbsp; <a href="{% url 'upload' %}">파일 올리기</a><br/><br/>
+    <table width="700">
+        <tr><th width="50">번호</th><th>제목 / 파일명</th><th width="90">크기</th><th width="130">등록일</th><th width="60">삭제</th></tr>
+        {% for row in rows %}
+        <tr>
+            <td align="center">{{ row.id }}</td>
+            <td>{{ row.title }}<br/><a href="{{ row.file.url }}" download="{{ row.orgfile }}">{{ row.orgfile }}</a></td>
+            <td align="right">{{ row.filesize|filesizeformat }}</td>
+            <td align="center">{{ row.rdate|date:"Y-m-d H:i" }}</td>
+            <td align="center">
+                <form action="{% url 'upload_delete' row.id %}" method="post" style="margin:0"
+                      onsubmit="return confirm('{{ row.orgfile|escapejs }}\n\n삭제하시겠습니까?')">
+                    {% csrf_token %}<button>삭제</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" align="center">등록된 파일이 없습니다</td></tr>
+        {% endfor %}
+    </table>
+</center>
+</body>
+</html>

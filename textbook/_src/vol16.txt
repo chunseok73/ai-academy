@@ -1,0 +1,316 @@
+@vol 16
+@dir 16권_웹기초와HTML_CSS_JS
+@title Python 학습 16권
+@subtitle 4-1 웹 기초(HTTP·URL·요청과 응답)와 4-2 HTML·CSS·JavaScript 기초
+@python _pyenv
+@unit 4-1 = 4 웹 기초 URL의 구조 | URL·상대 주소·요청/응답·GET/POST·상태 코드·리다이렉트·JSON
+@unit 4-2 = 4 HTML 문서의 뼈대와 태그 | HTML 태그·form·CSS 선택자·상자·flex·JavaScript·DOM·이벤트·fetch
+
+15권에서는 Python이 웹 페이지를 **요청하는 쪽**(클라이언트)이었습니다. 4번 영역부터는 Django로 웹 페이지를 **돌려주는 쪽**(서버)을 만듭니다. 그 전에 이 권에서 두 가지를 정리합니다. 4-1은 브라우저와 서버가 주고받는 약속(HTTP)과 주소(URL), 4-2는 서버가 돌려주는 화면을 이루는 HTML·CSS·JavaScript입니다. 수업(08/26~09/03)에서 Django와 함께 나온 로그인 폼, 상대 주소, fetch와 JSON, 차트 화면의 바탕이 되는 내용입니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+4-1: URL의 부분(scheme·host·port·path·query·fragment), 상대 주소, 요청 줄과 머리글, GET과 POST, 상태 코드(200·302·404·500)와 리다이렉트, JSON 응답. 4-2: HTML 문서 구조와 자주 쓰는 태그, form과 input, CSS 선택자·상자(margin·border·padding)·flex, JavaScript 변수·비교(== 와 ===)·배열·객체·함수·switch, DOM과 이벤트(onclick), fetch로 JSON 받아 화면 그리기.
+## 준비 확인
+**필요한 환경** 4-1은 15권의 가상환경(requests 설치됨)으로 실행합니다. 4-2는 HTML 파일을 브라우저로 엽니다. 새로 설치할 것은 없습니다. 이 권은 DB를 쓰지 않습니다.
+```
+cd 16권_웹기초와HTML_CSS_JS
+.\.venv\Scripts\python.exe .\practice\01_http\01_url_parts.py
+```
+**HTML 실습 여는 법** 탐색기에서 HTML 파일을 더블클릭하면 기본 브라우저가 file:// 주소로 엽니다. 4 실습 13만은 파일로 열면 동작하지 않으므로(이유는 그 실습에서 봅니다) 권 폴더에서 `py -m http.server 8000`을 실행한 뒤 브라우저에서 http://127.0.0.1:8000/practice/02_front/13_fetch_json.html 을 엽니다. Console 결과는 브라우저에서 F12(개발자 도구) → Console 탭에서 봅니다.
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자는 이 PC에서 실제 실행해 붙인 결과입니다. Python 실습은 Python 3.14.5와 requests 2.34.2, HTML 실습은 이 PC의 Microsoft Edge를 화면 없이(headless) 실행해 얻은 화면과 Console 기록입니다. HTML 화면은 권 폴더를 http://127.0.0.1:임의 포트로 열어 캡처했습니다(py -m http.server와 같은 방식). △ 표시는 이 PC에서 확인하지 못한 내용입니다.
+**연습 서버** practice/01_http/mini_web.py는 이 교재가 만든 아주 작은 웹 서버입니다. 4 실습 3~8은 start()로 이 서버를 내 PC 안(127.0.0.1)에 켜고 requests로 요청합니다. 주소별로 함수를 골라 응답을 만드는 모습이 4-3부터 배우는 Django의 urls.py·views.py와 같은 구조입니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 4 실습 1~8 | practice/01_http (mini_web.py는 연습 서버) |
+| 4 실습 9~15 | practice/02_front (css/common.css 포함) |
+| 데이터 | practice/data/chart_data.json (4 실습 13) |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+> 관련 수업 기록: Slack 08/28(로그인 폼·CSS·JavaScript 검사, == 와 ===), 08/31(fetch로 이메일 중복확인, JsonResponse), 09/02(상대 주소, 차트 데이터 JSON), 09/03(배포 주소). 학습화면.html의 4-1, 4-2 줄에서 바로 열 수 있습니다.
+
+# 4 웹 기초 URL의 구조
+## 4 실습 1 문제 보기
+수업에서 쓴 주소 http://127.0.0.1:8000/soosapp/check_email/?email=... 는 어떤 부분들로 되어 있을까요? Python의 urllib.parse로 나눠 봅니다.
+{{file:practice/01_http/01_url_parts.py}}
+## 결과 예상과 실행
+{{run:practice/01_http/01_url_parts.py}}
+## 개념과 원리
+|@ 2 | 3 | 5 |
+| 부분 | 예 | 뜻 |
+| scheme | http, https | 주고받는 약속(프로토콜). https는 내용을 암호화 |
+| host | 127.0.0.1, finance.naver.com | 서버의 주소. 127.0.0.1(localhost)은 "내 컴퓨터" |
+| port | 8000 | 서버 안의 문 번호. 적지 않으면 http는 80, https는 443이라 port가 None |
+| path | /soosapp/check_email/ | 서버 안의 위치. Django는 이것으로 실행할 함수를 고름 |
+| query | email=hong%40hanmail.net&page=2 | ? 뒤의 이름=값 묶음, &로 구분. Django의 request.GET |
+| fragment | top | # 뒤. 서버로 보내지 않고 브라우저 안에서만 씀 |
+주소에는 영문·숫자 등 정해진 글자만 쓸 수 있어서 @는 %40, 한글은 UTF-8 바이트마다 %XX로 바뀝니다(**퍼센트 인코딩**). `urlencode`는 딕셔너리를 query로, `quote`는 글자 하나를 인코딩하고 `unquote`는 되돌립니다. 수업 join.html의 `encodeURIComponent(emailValue)`가 JavaScript에서 같은 일을 합니다. `parse_qs`의 값이 리스트인 것은 같은 이름이 여러 번 올 수 있기 때문입니다(?a=1&a=2).
+
+# 4 웹 기초 상대 주소
+## 4 실습 2 문제 보기
+수업의 HTML에는 `href='../'`, `action="login_ok/"`, `location.href = '../delete/' + id + '/'`, `fetch('chart_data/')`처럼 http://로 시작하지 않는 주소가 많았습니다. 이런 **상대 주소**는 지금 페이지의 주소를 기준으로 계산됩니다.
+{{file:practice/01_http/02_relative_url.py}}
+## 결과 예상과 실행
+화살표 오른쪽을 먼저 적어 본 뒤 실행합니다. 특히 4번째와 5번째 줄의 차이를 예상해 봅니다.
+{{run:practice/01_http/02_relative_url.py}}
+## 개념과 원리
+|@ 3 | 7 |
+| 쓰는 법 | 기준 |
+| login_ok/ | 지금 주소의 마지막 /까지가 "지금 폴더". 그 뒤에 붙음 |
+| ../ | 한 폴더 위. ../../ 는 두 폴더 위 |
+| /static/js/trim.js | /로 시작하면 서버의 맨 처음(host 바로 뒤)부터 |
+4번째 줄처럼 /soosapp/login/ 페이지의 form `action="login_ok/"`는 /soosapp/login/login_ok/ 로 갑니다. 수업 urls.py의 `path('login/login_ok/', ...)`가 그래서 login/ 아래에 있었습니다. 5번째 줄처럼 페이지 주소가 /로 끝나지 않으면 마지막 부분(login)이 "파일 이름"으로 취급되어 /soosapp/login_ok/ 로 갑니다. 주소 끝의 /가 하나 달라도 다른 곳으로 가므로, 주소를 고칠 때는 상대 주소들도 함께 확인합니다.
+
+# 4 웹 기초 요청과 응답
+## 4 실습 3 문제 보기
+브라우저가 주소를 열 때 서버에 무엇을 보내고, 서버는 무엇을 돌려줄까요? 연습 서버를 켜고 requests로 요청한 뒤 서버가 받은 요청과 클라이언트가 받은 응답을 나란히 봅니다.
+{{file:practice/01_http/03_request_response.py}}
+{{run:practice/01_http/03_request_response.py}}
+## 개념과 원리
+HTTP는 **요청 한 번에 응답 한 번**입니다. 요청은 요청 줄(메서드, 경로, 버전), 머리글(Host·User-Agent·Accept 등 이름: 값), 필요하면 본문으로 되어 있습니다. 응답은 상태 줄(200 OK), 머리글(Content-Type·Content-Length 등), 본문(HTML·JSON 등)입니다. Content-Length 26은 본문 "연습 서버 홈" 등을 UTF-8 바이트로 센 값입니다(한글은 한 글자 3바이트).
+연습 서버 파일은 다음과 같습니다. 주소(path)에 따라 응답을 고르는 if 문이 Django의 urls.py, 응답을 만드는 부분이 views.py에 해당합니다. 지금은 구조만 훑어봅니다.
+{{file:practice/01_http/mini_web.py}}
+> mini_web.py를 직접 실행하면(py mini_web.py) 8000번 포트로 계속 켜져 있으므로, 브라우저에서 http://127.0.0.1:8000/ 이나 /chart/chart_data/ 를 열어 볼 수 있습니다. 끝낼 때는 Ctrl+C를 누릅니다. 브라우저의 F12 → Network 탭에서 요청과 응답 머리글을 볼 수 있습니다.
+
+# 4 웹 기초 GET과 POST
+## 4 실습 4 문제 보기
+로그인 폼의 email과 pwd를 GET과 POST로 각각 보내 봅니다. 값은 요청의 어디에 실릴까요?
+{{file:practice/01_http/04_get_post.py}}
+## 결과 예상과 실행
+{{run:practice/01_http/04_get_post.py}}
+## 개념과 원리
+|@ 2 | 4 | 4 |
+| 메서드 | 값이 실리는 곳 | 주로 쓰는 곳 |
+| GET | 주소의 query (?email=...&pwd=...) | 조회, 검색, 목록, 중복확인 |
+| POST | 요청 본문 (Content-Type: application/x-www-form-urlencoded) | 로그인, 가입, 글쓰기, 파일 올리기 |
+GET은 값이 주소에 그대로 보이므로 브라우저 기록이나 서버 기록에 남습니다. 그래서 수업의 로그인 폼은 `method="post"`를 썼고, views.py에서 `request.POST.get('email')`으로 읽었습니다. 다만 POST도 본문을 그냥 보내는 것은 같아서, 내용을 숨기려면 https를 씁니다. 본문 'email=hong%40hanmail.net&pwd=1234'는 query와 같은 퍼센트 인코딩 형식입니다.
+?? 수업의 Django 폼에 있던 {% csrf_token %}을 빼고 POST하면 Django가 403 Forbidden으로 거절합니다. Django는 4-3부터 다루며 이 권에서는 실행해 확인하지 않았습니다.
+
+# 4 웹 기초 상태 코드와 리다이렉트
+## 4 실습 5 문제 보기
+응답의 첫 줄에는 결과를 나타내는 세 자리 숫자(상태 코드)가 있습니다. 수업의 로그아웃처럼 "다른 주소로 가라"는 응답은 어떻게 동작할까요?
+{{file:practice/01_http/05_status_redirect.py}}
+{{run:practice/01_http/05_status_redirect.py}}
+## 개념과 원리
+|@ 2 | 3 | 5 |
+| 묶음 | 예 | 뜻 |
+| 2xx 성공 | 200 OK | 요청을 처리함 |
+| 3xx 이동 | 302 Found | Location 머리글의 주소로 다시 요청하라. 수업 logout의 HttpResponseRedirect('../') |
+| 4xx 요청 잘못 | 404 Not Found, 403 Forbidden | 없는 주소, 권한 없음(Django CSRF 거절 등) |
+| 5xx 서버 잘못 | 500 Internal Server Error | 서버 코드의 오류(views.py에서 예외 등) |
+브라우저와 requests는 302를 받으면 Location의 주소로 **자동으로 다시 요청**합니다. (3)의 history [302]가 그 흔적입니다. `allow_redirects=False`로 하면 302 응답을 그대로 받습니다. `raise_for_status()`는 4xx·5xx이면 HTTPError를 냅니다. 404와 500은 "프로그램 오류"가 아니라 정상적으로 받은 응답이라서, 확인하지 않으면 그냥 지나간다는 점에 주의합니다(ok=False).
+
+# 4 웹 기초 JSON으로 주고받기
+## 4 실습 6 문제 보기
+수업(08/31)의 이메일 중복확인은 화면 전체가 아니라 `{"is_exists": true}` 같은 짧은 JSON만 돌려받았습니다. 연습 서버의 check_email과 chart_data를 요청해 봅니다.
+{{file:practice/01_http/06_json_api.py}}
+{{run:practice/01_http/06_json_api.py}}
+## 개념과 원리
+JSON은 13권 3 실습 26에서 본 자료 형식으로, 서버와 화면(JavaScript)이 데이터를 주고받을 때 가장 많이 씁니다. 응답의 Content-Type이 application/json이면 본문이 JSON이라는 뜻이고, `r.json()`은 본문을 Python의 dict·list로 바꿉니다. JSON의 true·false·null은 Python의 True·False·None이 됩니다. `json.dumps`는 기본으로 한글을 \uXXXX로 바꿔 쓰고, ensure_ascii=False면 한글 그대로 씁니다. 어느 쪽이든 받는 쪽에서 읽으면 같은 값입니다.
+수업 views.py의 `JsonResponse({'is_exists': is_exists})`가 이 서버의 check_email과 같은 일을 하고, join.html의 `fetch(...).then(response => response.json())`이 `r.json()`과 같은 일을 합니다. 브라우저 쪽은 4 실습 13에서 봅니다.
+
+# 4 웹 기초 빈칸을 완성하기
+## 4 실습 7 이메일 중복확인
+회원가입 화면의 "중복확인" 버튼이 하는 일을 Python으로 흉내 냅니다. 빈칸 두 곳을 고쳐 lee는 "이미 사용 중", kim은 "사용 가능"이 나오게 하세요.
+{{file:practice/01_http/07_fill.py}}
+## 처음 상태로 실행하면
+email을 보내지 않고, is_exists도 None이라 둘 다 "사용 가능"으로 나옵니다.
+{{run:practice/01_http/07_fill.py}}
+## 완성 조건
+|@ 3 | 4 | 3 |
+| 항목 | 나와야 하는 결과 | 내 결과 |
+| lee@hanmail.net | 이미 사용 중인 이메일! |  |
+| kim@hanmail.net | 사용 가능한 이메일! |  |
+| 마지막 요청 주소 | /check_email/?email=kim%40hanmail.net |  |
+막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답 웹 기초]]에 있습니다.
+
+# 4 웹 기초 예제를 가리고 만들기
+## 4 실습 8 지역별 인원 요약
+앞의 예제를 보지 말고 practice/01_http/08_make_it.py에 직접 작성하세요. 요구사항과 성공 조건은 파일 주석에 있습니다.
+{{file:practice/01_http/08_make_it.py}}
+## 스스로 확인하기
+1. 응답을 쓰기 전에 상태 코드를 확인했나요?
+2. labels와 data를 zip으로 짝지었나요? 순서가 어긋나면 지역과 인원이 바뀝니다.
+3. 가장 많은 지역을 max와 index로 찾았나요? 같은 인원(부산시·광주시 2명)일 때 무엇이 나오는지도 생각해 봅니다.
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답 웹 기초]]에 있습니다.
+
+# 4 HTML 문서의 뼈대와 태그
+## 4 실습 9 문제 보기
+서버가 돌려주는 화면은 HTML입니다. 주소록과 로그인 폼을 CSS 없이 HTML만으로 적은 파일을 열어 봅니다.
+{{file:practice/02_front/09_html_basic.html}}
+## 결과 예상과 실행
+{{page:practice/02_front/09_html_basic.html|760|640}}
+## 개념과 원리
+HTML은 `<태그>내용</태그>`로 내용의 **의미와 구조**를 적습니다. 꾸미는 일은 CSS, 움직이는 일은 JavaScript가 맡습니다.
+|@ 3 | 7 |
+| 태그 | 뜻 |
+| <!DOCTYPE html>, html, head, body | 문서의 뼈대. head에는 화면에 안 보이는 정보(charset, title, CSS), body에는 보이는 내용 |
+| <meta charset="utf-8"> | 이 파일을 UTF-8로 읽으라는 표시. 빠지면 한글이 깨질 수 있음(15권 3 실습 51) |
+| h1~h6, p, b | 제목(숫자가 작을수록 큼), 문단, 굵게 |
+| ul/ol과 li | 점 목록, 번호 목록 |
+| a href, target="_blank" | 링크. _blank는 새 창(새 탭) |
+| table, tr, th, td | 표, 행, 머리글 칸, 칸 |
+| form action method | 입력값을 보낼 주소와 방식(4 실습 4의 GET·POST) |
+| input type, name, id | 입력 칸. name은 서버로 보낼 이름(request.POST['email']), id는 페이지 안에서 찾을 이름 |
+| <!-- --> | 주석 |
+수업 코드의 `<center>`, `<font color=...>`, `bgcolor`, `align` 같은 꾸밈 속성은 지금의 HTML 표준에서 쓰지 않기로 한 오래된 방식입니다. 브라우저가 아직 보여 주기는 하지만, 새로 만들 때는 4 실습 10처럼 CSS로 꾸밉니다.
+
+# 4 CSS 선택자와 상자
+## 4 실습 10 문제 보기
+수업(08/28)에서 표 모양 로그인 화면을 CSS로 카드 모양으로 바꿨습니다. 그 CSS를 줄여, 선택자와 상자 모델을 함께 봅니다.
+{{file:practice/02_front/10_css_basic.html}}
+{{file:practice/02_front/css/common.css}}
+{{page:practice/02_front/10_css_basic.html|760|470}}
+## 개념과 원리
+CSS는 `선택자 { 속성: 값; }`으로 "어느 태그를 어떻게 꾸밀지" 적습니다. head의 style 태그 안에 쓰거나, `<link rel="stylesheet" href="css/common.css">`로 바깥 파일을 불러옵니다. 배경색(#f4f6f8)과 글꼴은 바깥 파일에서 왔습니다.
+|@ 3 | 7 |
+| 선택자 | 고르는 태그 |
+| h2 | 태그 이름이 h2인 모든 태그 |
+| .note | class="note"인 태그(여러 개 가능). class="btn btn-submit"처럼 여러 class를 붙일 수 있음 |
+| #warn | id="warn"인 태그(한 페이지에 하나) |
+| .input-group label | input-group 안에 있는 label |
+| .btn-submit:hover | 마우스를 올렸을 때 |
+**상자 모델** 모든 태그는 상자입니다. 안쪽부터 내용 → padding(안쪽 여백) → border(테두리) → margin(바깥 여백) 순서입니다. 오른쪽 파란 상자는 내용 120px에 padding 20px과 border 4px이 양쪽으로 더해져 화면에서 168px 너비가 됩니다. `box-sizing: border-box`를 쓰면 width가 padding과 border까지 포함한 너비가 되어, 입력 칸이 카드 밖으로 넘치지 않습니다.
+**flex** `display: flex`인 상자 안의 태그들은 가로로 늘어섭니다. `justify-content: center`는 가운데 정렬, `gap`은 사이 간격, 자식의 `flex: 1`은 남은 공간을 똑같이 나눠 갖기입니다(로그인·취소 버튼).
+
+# 4 JavaScript 기본 문법과 Console
+## 4 실습 11 문제 보기
+JavaScript는 브라우저 안에서 실행되는 언어입니다. 결과는 화면 대신 개발자 도구의 Console에 찍습니다(Python의 print). 각 줄의 결과를 Python과 비교하며 예상해 보세요.
+{{file:practice/02_front/11_js_basic.html}}
+## 결과 예상과 실행
+{{console:practice/02_front/11_js_basic.html}}
+## 개념과 원리
+|@ 3 | 4 | 3 |
+| JavaScript | 뜻 | Python에서는 |
+| let / const | 바꿀 수 있는 변수 / 다시 대입할 수 없는 변수 | 변수 |
+| == / === | 자료형을 맞춘 뒤 비교 / 자료형까지 같아야 같음 | == |
+| `${name}` (백틱 문자열) | 템플릿 문자열 | f"{name}" |
+| 배열 [ ], push, length, join | 리스트 | list, append, len, join |
+| 객체 { brand: "현대" }, car.brand | 이름: 값 묶음 | dict, car["brand"] |
+| for (const x of 배열) | 하나씩 꺼내기 | for x in 리스트 |
+| function, (a, b) => a + b | 함수, 화살표 함수 | def, lambda |
+| switch ... case ... break | 값에 따라 갈라지기 | if/elif (match) |
+| JSON.stringify / JSON.parse | 객체 → JSON 글자 / 되돌리기 | json.dumps / json.loads |
+(2)는 수업(08/28)의 팁 그대로입니다. `"1" == 1`은 글자 "1"을 숫자로 바꿔 비교해 true이고, `"1" === 1`은 자료형이 달라 false입니다. 이런 자동 변환 때문에 생기는 실수를 막으려고 보통 ===를 씁니다. (7)의 `"2" + 3`이 "23"인 것도 자동 변환입니다(Python에서는 TypeError). 입력 칸의 값(value)은 늘 글자이므로 숫자로 계산하려면 `Number()`로 바꿉니다.
+(9) 다음의 `nofunc()`처럼 없는 함수를 부르면 Console에 **Uncaught ReferenceError**가 찍히고, 그 script의 나머지 줄은 실행되지 않습니다. 그래서 (10)이 없습니다. 화면이 생각대로 바뀌지 않으면 가장 먼저 Console의 빨간 오류를 봅니다.
+
+# 4 JavaScript DOM과 이벤트
+## 4 실습 12 문제 보기
+수업 login.html의 check() 함수를 줄여 옮겼습니다. 입력 칸의 값을 읽어 검사하고, 결과를 alert 대신 화면의 문단에 씁니다. 아래 script의 tests는 여러 입력으로 검사 함수를 미리 실행해 Console에 찍는 부분입니다.
+{{file:practice/02_front/12_js_dom_event.html}}
+## 결과 예상과 실행
+tests의 다섯 입력이 각각 어떤 메시지가 될지 먼저 적어 봅니다.
+{{console:practice/02_front/12_js_dom_event.html}}
+주소 끝에 #demo를 붙여 열면 아이디 칸에 공백만 넣고 전송 버튼을 누른 상황을 흉내 냅니다.
+{{page:practice/02_front/12_js_dom_event.html|640|300|#demo}}
+## 개념과 원리
+브라우저는 HTML을 읽어 태그마다 객체를 만듭니다. 이 객체들의 나무를 **DOM**이라 하고, JavaScript는 DOM을 통해 화면을 읽고 바꿉니다.
+|@ 4 | 6 |
+| 코드 | 하는 일 |
+| document.getElementById("email") | id가 email인 태그 객체 |
+| .value | 입력 칸에 적힌 글자(늘 문자열) |
+| .innerText = "..." | 태그 안의 글자를 바꿈. innerHTML은 태그까지 해석 |
+| .style.color = "red" | CSS를 코드로 바꿈 |
+| onclick="check()" | 클릭하면 check() 실행(이벤트). 수업의 onkeydown, onload도 같은 방식 |
+| location.hash, location.href = 주소 | 주소의 # 부분, 다른 주소로 이동(수업 del 함수) |
+공백만 넣은 아이디는 trim으로 앞뒤 공백을 지우면 길이 0이라 "아이디를 넣어주세요"가 됩니다. getByteLen은 영문·숫자 1, é처럼 일부 글자 2, 한글 3으로 셉니다. 한글 17자(51바이트)가 들어간 아이디가 50바이트를 넘어 "너무 길어요"가 된 이유입니다. 수업 코드가 글자 수 대신 바이트로 센 것은 DB의 칸 크기를 바이트로 생각했기 때문입니다.
+Console의 마지막 [DOM] 줄은 비밀번호 칸에 autocomplete 속성을 붙이라는 브라우저의 권고입니다. 오류가 아니며, `autocomplete="current-password"`를 붙이면 나오지 않습니다.
+?? 수업 코드의 alert(), confirm() 창은 화면 없이 실행하는 방식으로는 확인할 수 없어서, 이 교재는 결과를 문단에 쓰도록 바꿨습니다. 직접 열어 alert로 바꿔 보면 확인 창이 뜹니다.
+**한 가지 바꾸기** check() 안의 `msg.innerText = result;`를 `alert(result);`로 바꾸고 아이디를 비운 채 전송을 눌러 봅니다.
+
+# 4 JavaScript fetch로 JSON 받기
+## 4 실습 13 문제 보기
+수업(09/02) 차트 화면의 load()는 fetch로 chart_data를 받아 차트를 그렸습니다. 같은 흐름으로 practice/data/chart_data.json을 받아 CSS 막대로 그립니다. Console에 찍히는 순서를 먼저 예상해 보세요.
+{{file:practice/02_front/13_fetch_json.html}}
+## 결과 예상과 실행
+http://로 열었을 때입니다.
+{{console:practice/02_front/13_fetch_json.html}}
+{{page:practice/02_front/13_fetch_json.html|640|330}}
+파일을 더블클릭해 file://로 열었을 때입니다.
+{{console:practice/02_front/13_fetch_json.html|file}}
+## 개념과 원리
+`fetch(주소)`는 요청을 보내 놓고 **응답을 기다리지 않고** 다음 줄로 갑니다(비동기). 응답이 오면 `.then(...)` 안의 함수가 실행됩니다. 그래서 맨 아래 줄의 console.log가 "받은 labels"보다 먼저 찍혔습니다. 첫 then의 `response.json()`은 4 실습 6의 `r.json()`, 둘째 then의 data는 JSON을 바꾼 객체입니다. 수업이 이 방식을 "비동기 통신"(Ajax)이라 부른 이유이고, 페이지 전체를 다시 받지 않고 일부만 바꿀 수 있습니다.
+file://로 열면 브라우저가 보안 규칙(CORS)에 따라 다른 파일을 fetch로 읽는 것을 막습니다. 그래서 catch로 가서 "Failed to fetch"가 됩니다. 웹 서버(py -m http.server 또는 Django runserver)로 http:// 주소를 열어야 합니다. 수업에서는 Django가 서버였기 때문에 이 문제가 없었습니다.
+> 수업 차트는 Chart.js 파일을 내려받아 `new Chart(...)`로 그렸습니다. 이 권은 내려받을 파일 없이 동작하도록 CSS 막대로 그렸고, Chart.js는 4-10에서 다시 다룹니다.
+
+# 4 JavaScript 빈칸을 완성하기
+## 4 실습 14 지역별 인원 세기
+배열에서 부산시 사람을 세어 화면에 "부산시 2명"을 표시하려고 합니다. 빈칸 두 곳을 고치세요.
+{{file:practice/02_front/14_fill.html}}
+## 처음 상태로 실행하면
+비교할 값이 빈 글자라 아무도 세지 않고, 결과 문단도 비워 버립니다.
+{{console:practice/02_front/14_fill.html}}
+{{page:practice/02_front/14_fill.html|560|180}}
+## 완성 조건
+|@ 3 | 4 | 3 |
+| 항목 | 나와야 하는 결과 | 내 결과 |
+| Console | city: 부산시 count: 2 |  |
+| 화면 | 부산시 2명 |  |
+| const city = "서울시"로 바꾸면 | 서울시 4명 |  |
+막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답 HTML CSS JavaScript와 다음 학습]]에 있습니다.
+
+# 4 JavaScript 예제를 가리고 만들기
+## 4 실습 15 지역을 골라 보여 주기
+앞의 예제를 보지 말고 practice/02_front/15_make_it.html에 직접 작성하세요. HTML(select·button·ul), DOM, 이벤트, 배열을 한 파일에서 씁니다. 요구사항과 성공 조건은 파일 주석에 있습니다.
+{{file:practice/02_front/15_make_it.html}}
+## 스스로 확인하기
+1. select에서 다른 지역을 고르고 "보기"를 누르면 목록이 바뀌나요? 이전 목록이 남아 있으면 ul을 비우지 않은 것입니다.
+2. #demo를 붙여 열었을 때 광주시 2명이 바로 보이나요?
+3. Console에 빨간 오류가 없나요?
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답 HTML CSS JavaScript와 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 4 실습 7 빈칸 힌트
+1. `params={"email": email}` (requests가 ?email=...로 바꿔 붙입니다)
+2. `r.json()["is_exists"]`
+## 4 실습 8 혼자 만들기 힌트
+1. `for label, n in zip(d["labels"], d["data"]):`
+2. 가장 많은 지역: `d["labels"][d["data"].index(max(d["data"]))]`
+## 4 실습 14 빈칸 힌트
+1. `if (a.addr === city)`
+2. 4 실습 11의 템플릿 문자열(백틱으로 감싸고 ${city}, ${count}를 넣는 방식)을 씁니다.
+## 4 실습 15 혼자 만들기 힌트
+1. `addresses.filter(a => a.addr === city).map(a => a.name)`로 이름 배열을 만듭니다. for 문으로 만들어도 됩니다.
+2. 목록은 `ul.innerHTML = ""`로 비운 뒤, 이름마다 li 태그 글자를 `ul.innerHTML +=`로 더합니다.
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| ModuleNotFoundError: No module named 'mini_web' | 해답 폴더 등 다른 폴더에서 실행했습니다. 해답처럼 sys.path에 01_http 폴더를 넣습니다 |
+| ConnectionError (연습 서버) | start()를 부르기 전에 요청했거나 주소를 잘못 이었습니다 |
+| 404인데 오류 없이 지나감 | 상태 코드를 확인하지 않았습니다. r.ok나 raise_for_status() (4 실습 5) |
+| 폼 전송 뒤 엉뚱한 주소로 감 | 상대 주소 기준이 다릅니다. 페이지 주소 끝의 / 확인 (4 실습 2) |
+| 한글이 깨져 보임 | head에 <meta charset="utf-8">이 없습니다 |
+| CSS가 적용되지 않음 | 선택자 철자, class와 id 구분(. 과 #), link의 href 경로를 확인합니다 |
+| 버튼을 눌러도 아무 일 없음 | F12 Console의 빨간 오류를 봅니다. 함수 이름 철자, getElementById의 id 철자 |
+| Uncaught TypeError: Cannot set properties of null | getElementById가 태그를 못 찾았습니다. id 철자, 또는 script가 그 태그보다 위에 있음 |
+| Failed to fetch, CORS | file://로 열었습니다. py -m http.server로 http:// 주소를 엽니다 (4 실습 13) |
+| "1" + 1이 "11" | 입력값은 문자열입니다. Number()로 바꿉니다 (4 실습 11) |
+?? 이 교재의 화면과 Console은 Edge로만 확인했습니다. Chrome·Firefox 등 다른 브라우저에서는 글꼴이나 Console 메시지 문구가 조금 다를 수 있습니다.
+
+# 해답 웹 기초
+## 4 실습 7 해답
+{{file:practice/answers/04_07_fill_answer.py}}
+{{run:practice/answers/04_07_fill_answer.py}}
+## 4 실습 8 해답
+{{file:practice/answers/04_08_make_it_answer.py}}
+{{run:practice/answers/04_08_make_it_answer.py}}
+부산시와 광주시가 2명으로 같을 때 index는 먼저 나온 것을 돌려주므로, 1등이 같으면 labels 순서에서 앞선 지역이 나옵니다.
+## 예상 질문의 답
+4 실습 2의 5번째 줄은 페이지 주소가 /로 끝나지 않아 /soosapp/login_ok/ 로 갑니다. 4 실습 4에서 GET으로 보낸 pwd는 요청 줄(주소)에 그대로 보였습니다. 4 실습 5에서 allow_redirects=False를 빼면 302 대신 최종 응답 200을 받습니다.
+
+# 해답 HTML CSS JavaScript와 다음 학습
+## 4 실습 14 해답
+{{file:practice/answers/04_14_fill_answer.html}}
+{{console:practice/answers/04_14_fill_answer.html}}
+{{page:practice/answers/04_14_fill_answer.html|560|180}}
+## 4 실습 15 해답
+{{file:practice/answers/04_15_make_it_answer.html}}
+{{console:practice/answers/04_15_make_it_answer.html|#demo}}
+{{page:practice/answers/04_15_make_it_answer.html|560|260|#demo}}
+## 다음 날 복습하기
+해답을 가리고 4 실습 12의 check()를 새 파일에 다시 작성합니다. 그다음 비밀번호가 4자보다 짧으면 "비번이 너무 짧아요"가 나오도록 조건을 하나 더하고, tests에 그 경우를 넣어 Console로 확인합니다. 헷갈리면 [[쪽:4 JavaScript DOM과 이벤트]]를 다시 읽습니다.
+## 16권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음 권은 4-3 Django 프로젝트·앱·MTV 구조와 4-4 URL·View·Template 연결입니다. 이 권의 연습 서버가 if 문으로 하던 "주소 → 함수 → 응답"을 Django의 urls.py·views.py·templates로 나눠 만들고, HTML에 {{ 변수 }}와 {% for %}로 데이터를 채웁니다.

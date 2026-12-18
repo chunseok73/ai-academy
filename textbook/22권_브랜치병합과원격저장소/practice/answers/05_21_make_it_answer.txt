@@ -1,0 +1,55 @@
+5 실습 21 해답 (명령 순서의 한 예, 명령 프롬프트 기준)
+C:\GitStudy 처럼 연습용 폴더에서 시작합니다.
+
+mkdir team-study
+cd team-study
+git init --bare team.git                       (GitHub 저장소 대신 쓰는 원격)
+
+[팀장]
+py make_start.py의_경로 leader
+cd leader
+git init
+git config user.name "팀장"
+git config user.email "leader@example.com"
+git add --all
+git commit -m "팀장의 첫 커밋"
+git remote add origin ../team.git
+git push --set-upstream origin master
+cd ..
+
+[팀원]
+git clone team.git member
+cd member
+git config user.name "팀원"
+git config user.email "member@example.com"
+git checkout -b member-work
+(hello.py의 print 줄을 고치기)
+git commit -am "팀원이 인사 고침"
+git push -u origin member-work
+cd ..
+
+[팀장] 같은 줄을 다르게 고쳐서 먼저 올림
+cd leader
+(hello.py의 print 줄을 팀원과 다르게 고치기)
+git commit -am "팀장이 인사 고침"
+git push
+cd ..
+
+[팀원] master로 와서 합치고(풀 리퀘스트 대신) 충돌 해결
+cd member
+git checkout master
+git pull origin master
+git merge member-work                          (CONFLICT 발생)
+(hello.py에서 <<<<<<< ======= >>>>>>> 줄을 지우고 알맞게 고치기)
+git add hello.py
+git commit --no-edit
+git push origin master
+git push origin --delete member-work           (원격 브랜치 지우기)
+git branch -d member-work
+cd ..
+
+[팀장]
+cd leader
+git pull origin master
+cd ..
+py 21_make_it_check.py의_경로                  (team-study가 있는 폴더에서 실행)

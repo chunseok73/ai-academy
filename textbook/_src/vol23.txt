@@ -1,0 +1,252 @@
+@vol 23
+@dir 23권_팀작업통합과배포환경
+@title Python 학습 23권
+@subtitle 5-5 팀 작업 순서와 변경사항 통합과 5-6 개발 환경과 배포 환경의 차이
+@clean _work practice/pj_deploy/staticfiles practice/pj_deploy/db.sqlite3
+@exclude db.sqlite3 staticfiles
+@unit 5-5 = 5 Git 팀 저장소 시작하기 | 팀장·팀원 역할·GitHub에서 만든 저장소와 내 저장소 합치기(--allow-unrelated-histories)·내 브랜치를 최신 master로 갱신·충돌은 내 브랜치에서 해결·합친 뒤 실행 확인(이름 바꾸기로 생기는 숨은 충돌)·git stash
+@unit 5-6 = 5 배포 settings 나누기 | DEPLOY 스위치·DEBUG·ALLOWED_HOSTS·CSRF_TRUSTED_ORIGINS·SECRET_KEY와 환경 변수·자세한 오류 화면·정적 파일과 STATIC_ROOT·collectstatic·requirements.txt·check --deploy·.gitignore
+
+22권에서 브랜치, 병합, 원격 저장소의 명령을 하나씩 익혔습니다. 이번 권의 5-5는 그 명령들을 **팀의 순서**로 묶습니다. 여럿이 동시에 작업할 때 언제 pull하고, 충돌을 어디서 고치고, 합친 뒤 무엇을 확인하는지입니다(수업 09/07의 팀장·팀원 루틴). 5-6은 내 PC에서 잘 돌던 Django 프로젝트를 서버에 올리기 전에 무엇을 바꿔야 하는지, 즉 **개발 환경과 배포 환경의 차이**를 다룹니다(수업 09/02~09/03의 "배포 전 프로젝트 수정"). 실제 서버에 올리는 일은 다음 권(5-7)입니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+5-5: 팀장이 GitHub에 만든 저장소와 자기 PC의 저장소를 합칠 때(--allow-unrelated-histories, 수업 09/07), 두 팀원이 같은 파일을 고친 브랜치를 차례로 합치는 순서(내 브랜치를 최신 master로 갱신하고 충돌은 내 브랜치에서 해결), 글자는 충돌하지 않았는데 프로그램이 깨지는 경우(합친 뒤 실행해서 확인), 하던 작업을 잠시 치워 두는 git stash. 5-6: settings.py의 DEPLOY 스위치(수업 09/02), DEBUG에 따른 오류 화면 차이, ALLOWED_HOSTS와 CSRF_TRUSTED_ORIGINS, SECRET_KEY를 코드 밖(환경 변수)에 두기, 정적 파일과 STATIC_ROOT·collectstatic, requirements.txt, manage.py check --deploy, 배포용 .gitignore.
+## 준비 확인
+**필요한 환경** Git(이 PC는 2.56.1)과 17~20권에서 쓴 Django(6.1)입니다. 새로 설치한 것은 없습니다. GitHub와 PythonAnywhere 계정은 이 권의 실습에 필요하지 않습니다. 5-5는 22권처럼 _work 폴더 안의 원격용(bare) 저장소를 GitHub 대신 쓰고, 5-6은 내 PC에서만 실행합니다. DB는 Django 기본 SQLite만 씁니다.
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자는 이 PC에서 실제 실행해 붙인 결과입니다. 명령은 명령 프롬프트(cmd)에서 실행했고, 앞의 "(.venv) _work\a>"는 명령을 실행한 폴더입니다. 커밋 번호는 실행할 때마다 달라집니다. △ 표시는 이 PC에서 확인하지 못한 내용(GitHub 화면, 실제 서버 등)입니다.
+**연습 폴더** 5-5의 결과는 권 폴더 안의 _work 폴더에서 만들었습니다(ZIP에는 넣지 않음). 그 안에 원격 저장소 remote.git, 팀장 leader, 팀원1 a, 팀원2 b의 저장소를 만듭니다. 이름과 이메일은 저장소마다 정합니다(--global을 쓰지 않음).
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 5 실습 22~25 | 직접 명령으로 합니다. practice/make_github_repo.py, make_start.py, 바꿔 넣을 파일은 practice/02_edits |
+| 5 실습 26~29 | practice/pj_deploy (배포 설정을 넣은 작은 Django 프로젝트와 확인 스크립트) |
+| 5 실습 30 | practice/01_git/30_fill.py |
+| 5 실습 31 | practice/03_make/pj_mine을 고치고, 확인은 practice/03_make/31_make_it_check.py |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+> 관련 수업 기록: Slack 09/07(팀장: 조직·저장소 만들기, push, pull --allow-unrelated-histories / 팀원: clone, 브랜치, push, 풀 리퀘스트, 로컬 브랜치 삭제, pull / 반복 루틴), 09/08(Git 작업 루틴 정리), 09/02(배포 전 settings.py 수정: DEPLOY, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, DATABASES, STATIC_ROOT, MAX_UPLOAD_MB, requirements.txt), 09/03(PythonAnywhere에서 migrate, collectstatic, Static files 설정), 09/23(팀 배포 결과: 배포 URL, Git URL 제출). 실습 번호는 22권에 이어 5 실습 22부터입니다.
+
+# 5 Git 팀 저장소 시작하기
+## 5 실습 22 문제 보기
+수업에서 팀장은 GitHub에 저장소를 만들고, 자기 PC의 프로젝트를 git init해서 올렸습니다. GitHub에서 저장소를 만들 때 README나 .gitignore를 함께 만들면 원격에 이미 첫 커밋이 생깁니다. make_github_repo.py는 그런 원격 저장소(.gitignore가 든 첫 커밋)를 만들어 줍니다. 팀장 저장소를 올리면 어떻게 될까요?
+{{shell:_work|py ..\practice\make_github_repo.py remote.git}}
+{{shell:_work|py ..\practice\make_start.py leader}}
+{{shell:_work/leader|git init -q && git config user.name "팀장" && git config user.email "leader@example.com" && git add --all && git commit -q -m "팀장의 첫번째 커밋" && git remote add origin ../remote.git}}
+{{shell:_work/leader|git push -u origin master}}
+{{shell:_work/leader|git pull origin master}}
+{{shell:_work/leader|git pull --no-edit origin master --allow-unrelated-histories}}
+{{shell:_work/leader|git push -u origin master}}
+{{shell:_work/leader|git log --oneline --graph}}
+이제 팀원 두 명이 clone하고, 각자 자기 저장소에만 이름을 정합니다.
+{{shell:_work|git clone -q remote.git a && git clone -q remote.git b}}
+{{shell:_work/a|git config user.name "팀원1" && git config user.email "member1@example.com"}}
+{{shell:_work/b|git config user.name "팀원2" && git config user.email "member2@example.com"}}
+## 개념과 원리
+원격의 첫 커밋(Initial commit)과 팀장의 첫 커밋은 서로 아무 관계가 없는 두 기록의 시작입니다. 그래서 push는 거절되고(원격에 내가 모르는 커밋이 있음), pull도 "관계없는 기록은 합치지 않는다"(refusing to merge unrelated histories)며 멈춥니다. `--allow-unrelated-histories`는 "알고 하는 일이니 합쳐라"는 허락이고, 그 뒤에는 보통의 병합 커밋으로 합쳐집니다. 수업(09/07)에서 팀장이 git pull origin master --allow-unrelated-histories를 쓴 까닭입니다.
+|@ 3 | 7 |
+| 역할 | 할 일 (수업 09/07) |
+| 팀장 | 조직(Organization)과 저장소 만들기, 팀원 초대, 첫 프로젝트 push, 풀 리퀘스트 검토와 병합 |
+| 팀원 | clone, 작업 브랜치 만들기, 커밋, 브랜치 push, 풀 리퀘스트 올리기, 병합 뒤 로컬 브랜치 삭제와 pull |
+> 처음부터 이 문제를 피하려면 GitHub에서 빈 저장소(README·.gitignore 없이)를 만들어 첫 push를 하거나, 먼저 clone한 폴더에 프로젝트 파일을 넣어 커밋합니다.
+?? GitHub에서 조직을 만들고 팀원을 초대하는 화면, 저장소를 만들 때 README·.gitignore를 고르는 화면은 수업 기록을 옮긴 것이고, 이 교재에서 GitHub에 접속해 확인하지 않았습니다.
+
+# 5 Git 내 브랜치를 최신으로 맞추기
+## 5 실습 23 문제 보기
+팀원1은 feature-sub에서 빼기를, 팀원2는 feature-mul에서 곱하기를 동시에 만들었습니다. 둘 다 calc.py와 main.py의 끝에 줄을 더했습니다. 팀원1의 작업이 먼저 master에 합쳐졌을 때, 팀원2는 어떤 순서로 합쳐야 할까요?
+{{shell:_work/a|git checkout -q -b feature-sub && copy /Y ..\..\practice\02_edits\calc_sub.py calc.py >nul && copy /Y ..\..\practice\02_edits\main_sub.py main.py >nul && git commit -q -am "빼기 추가" && git push -q -u origin feature-sub}}
+{{shell:_work/b|git checkout -q -b feature-mul && copy /Y ..\..\practice\02_edits\calc_mul.py calc.py >nul && copy /Y ..\..\practice\02_edits\main_mul.py main.py >nul && git commit -q -am "곱하기 추가" && git push -q -u origin feature-mul}}
+팀원1의 풀 리퀘스트가 먼저 합쳐졌습니다(이 교재는 명령으로 합침).
+{{shell:_work/a|git checkout -q master && git merge feature-sub && git push -q && git push -q origin --delete feature-sub && git branch -q -d feature-sub}}
+팀원2는 풀 리퀘스트를 올리기 전에 **자기 브랜치에서** 최신 master를 받아 합칩니다.
+{{shell:_work/b|git pull --no-edit origin master}}
+{{shell:_work/b|git status -s}}
+{{shell:_work/b|type calc.py}}
+calc.py와 main.py 모두 두 사람의 함수를 다 남기도록 고칩니다(practice/02_edits의 calc_both.py, main_both.py).
+{{shell:_work/b|copy /Y ..\..\practice\02_edits\calc_both.py calc.py >nul && copy /Y ..\..\practice\02_edits\main_both.py main.py >nul && git add calc.py main.py && git commit -q --no-edit}}
+{{shell:_work/b|py main.py}}
+{{shell:_work/b|git push -q}}
+이제 팀원2의 브랜치를 master에 합치면 충돌 없이 끝납니다.
+{{shell:_work/b|git checkout -q master && git pull -q && git merge feature-mul}}
+{{shell:_work/b|git push -q && git push -q origin --delete feature-mul && git branch -q -d feature-mul && git log --oneline --graph -6}}
+## 개념과 원리
+충돌은 늦게 합치는 쪽이 고쳐야 합니다. 그런데 master에서 바로 충돌을 고치면 아무도 검토하지 않은 코드가 팀의 master에 들어갑니다. 그래서 **내 브랜치에서 최신 master를 받아(git pull origin master) 충돌을 해결하고 실행해 본 뒤** push하면, 풀 리퀘스트(여기서는 merge)는 충돌 없이 깔끔하게 끝납니다. GitHub 풀 리퀘스트 화면에 "Can't automatically merge"가 보일 때 내 PC에서 하는 일도 이것입니다.
+|@ 3 | 7 |
+| 순서 | 팀원이 할 일 |
+| 1 | git checkout master, git pull: 작업 시작 전에 최신으로 |
+| 2 | git checkout -b 기능이름: 기능 하나에 브랜치 하나 |
+| 3 | 작게 커밋하고, 하루에 한 번 이상 git push로 브랜치를 올려 둠 |
+| 4 | 풀 리퀘스트 전에 git pull origin master: 내 브랜치에서 충돌 해결과 실행 확인 |
+| 5 | 풀 리퀘스트, 검토, 병합 후 git checkout master, git pull, git branch -d 기능이름 |
+> pull로 합치면 충돌 표시의 >>>>>>> 뒤에 브랜치 이름 대신 받아 온 커밋의 번호가 붙습니다. "git status -s"의 UU는 양쪽(both)에서 고쳐 합치지 못한(Unmerged) 파일입니다. 22권 5 실습 15의 both modified와 같습니다.
+
+# 5 Git 합친 뒤 실행해서 확인하기
+## 5 실습 24 문제 보기
+이번에는 팀원1이 add 함수의 이름을 plus로 바꾸고(main.py도 함께 고침) master에 합쳤습니다. 같은 때에 팀원2는 add를 쓰는 report.py를 새로 만들었습니다. 두 사람은 서로 다른 파일을 고쳤으니 충돌은 없습니다. 합친 프로그램은 잘 돌아갈까요?
+{{shell:_work/a|git pull -q && git checkout -q -b rename-plus && copy /Y ..\..\practice\02_edits\calc_plus.py calc.py >nul && copy /Y ..\..\practice\02_edits\main_plus.py main.py >nul && git commit -q -am "add를 plus로 이름 바꿈" && git checkout -q master && git merge -q rename-plus && git push -q && git branch -q -d rename-plus}}
+{{file:practice/02_edits/report.py}}
+{{shell:_work/b|git checkout -q -b report && copy /Y ..\..\practice\02_edits\report.py report.py >nul && git add report.py && git commit -q -m "보고서 추가"}}
+{{shell:_work/b|py report.py}}
+{{shell:_work/b|git pull --no-edit origin master}}
+{{shell:_work/b|py report.py}}
+merge는 성공했지만 report.py가 깨졌습니다. 최신 master에 맞춰 plus로 고치고 다시 실행한 뒤에 올립니다.
+{{shell:_work/b|copy /Y ..\..\practice\02_edits\report_fixed.py report.py >nul && git commit -q -am "report를 plus에 맞춤" && py report.py && py main.py}}
+{{shell:_work/b|git checkout -q master && git pull -q && git merge -q report && git push -q && git branch -q -d report && git log --oneline -4}}
+## 개념과 원리
+Git의 충돌은 **같은 파일의 같은 곳**을 고쳤을 때만 납니다. 한 사람이 함수 이름을 바꾸고 다른 사람이 다른 파일에서 옛 이름을 쓰면, Git은 문제없이 합치지만 프로그램은 ImportError로 멈춥니다. 그래서 합친 뒤에는 **반드시 실행해 보고**(또는 테스트를 돌리고) push합니다. 함수나 파일 이름처럼 여러 곳에서 쓰는 것을 바꿀 때는 팀에 미리 알리는 것도 팀 규칙입니다.
+> 큰 팀은 GitHub Actions 같은 도구로 풀 리퀘스트마다 테스트를 자동으로 돌려, 깨진 코드가 master에 들어가지 않게 합니다. 이 교재 범위 밖입니다.
+
+# 5 Git 하던 작업 잠시 치워 두기
+## 5 실습 25 문제 보기
+팀원2가 main.py에 줄을 더하는 중(아직 커밋 안 함)인데, 팀원1이 main.py 맨 위에 설명을 단 커밋을 올렸다고 합니다. 받아 오려고 pull하면 어떻게 될까요?
+{{shell:_work/a|git pull -q && copy /Y ..\..\practice\02_edits\main_top.py main.py >nul && git commit -q -am "main 설명 추가" && git push -q}}
+{{shell:_work/b|copy /Y ..\..\practice\02_edits\main_wip.py main.py >nul}}
+{{shell:_work/b|git pull}}
+{{shell:_work/b|git stash}}
+{{shell:_work/b|git status -s}}
+{{shell:_work/b|git pull -q}}
+{{shell:_work/b|git stash pop}}
+{{shell:_work/b|type main.py}}
+{{shell:_work/b|py main.py}}
+## 개념과 원리
+pull로 바뀔 파일을 내가 고치는 중이면 Git은 내 변경을 덮어쓰지 않으려고 pull을 멈춥니다. `git stash`는 커밋하지 않은 변경을 잠시 따로 보관하고 작업 폴더를 마지막 커밋 상태로 되돌립니다. pull한 뒤 `git stash pop`으로 꺼내면 받은 변경 위에 내 변경을 합쳐 줍니다. 다른 곳을 고쳤으니 저절로 합쳐졌고, 같은 곳을 고쳤다면 충돌 표시가 생겨 22권 5 실습 15처럼 고칩니다.
+|@ 4 | 6 |
+| 명령 | 하는 일 |
+| git stash | 커밋 안 한 변경을 보관하고 작업 폴더를 깨끗하게 |
+| git stash list | 보관한 목록(stash@{0}이 가장 최근) |
+| git stash pop | 가장 최근 것을 꺼내 합치고 목록에서 지움 |
+| git stash drop | 꺼내지 않고 버림 |
+> 브랜치를 옮겨야 하는데 커밋하기에는 이른 작업이 있을 때도 stash를 씁니다. 다만 stash는 내 PC에만 있으므로 오래 두지 말고 꺼내서 커밋합니다.
+
+# 5 배포 settings 나누기
+## 5 실습 26 문제 보기
+수업(09/02)은 서버에 올리기 전에 settings.py의 맨 위에 DEPLOY = True/False 스위치를 만들고, 그 값에 따라 DEBUG, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, DATABASES, MAX_UPLOAD_MB를 다르게 정했습니다. practice/pj_deploy는 같은 방식으로 만든 작은 Django 프로젝트입니다. 설정 파일을 읽고, 개발과 배포에서 값이 어떻게 달라지는지 예상해 보세요.
+{{file:practice/pj_deploy/config/settings.py}}
+{{shell:practice/pj_deploy|py show_settings.py}}
+{{shell:practice/pj_deploy|set "DEPLOY=True" && py show_settings.py}}
+{{shell:practice/pj_deploy|set "DEPLOY=True" && set "DJANGO_SECRET_KEY=practice-only-secret-key-not-for-real-use-0123456789" && py show_settings.py}}
+## 개념과 원리
+|@ 3 | 3 | 4 |
+| 설정 | 개발(내 PC) | 배포(서버) |
+| DEBUG | True: 오류의 자세한 내용을 화면에 보여 줌 | False: 짧은 오류 화면만 (5 실습 27) |
+| ALLOWED_HOSTS | 127.0.0.1, localhost | 서버 주소(예: 아이디.pythonanywhere.com)만 |
+| CSRF_TRUSTED_ORIGINS | 필요 없음 | https://서버주소: https로 POST 폼을 보낼 때 필요 |
+| SECRET_KEY | 공개돼도 되는 개발용 값 | 서버에만 둔 비밀 값(환경 변수 등) |
+| STATIC_ROOT | runserver가 앱의 static을 바로 내보냄 | collectstatic으로 모은 폴더를 웹 서버가 내보냄 (5 실습 28) |
+| MAX_UPLOAD_MB | 5 | 2: 서버 저장 공간이 작음(수업 09/02) |
+**환경 변수**는 프로그램 밖에서 정해 주는 값입니다. cmd의 `set "이름=값"`은 그 창이 닫힐 때까지 유지되고, 파이썬에서는 os.environ.get("이름")으로 읽습니다. 수업처럼 settings.py의 DEPLOY 줄을 직접 바꿔도 되지만, 그러면 바꾼 settings.py가 Git에 올라가 개발용과 배포용이 섞이기 쉽습니다. 환경 변수로 하면 같은 코드를 그대로 두고 PC와 서버에서 다르게 동작시킬 수 있습니다. 비밀 키를 코드에 적지 않는 것도 같은 이유입니다. Git에 올린 것은 팀원과 GitHub를 보는 누구나 볼 수 있습니다.
+> 실습 창에서 배포 값을 지우려면 set DEPLOY= 와 set DJANGO_SECRET_KEY= 를 실행하거나 창을 새로 엽니다.
+?? 수업(09/02)은 개발에서 MariaDB(django.db.backends.mysql), 배포에서 SQLite를 쓰도록 DATABASES도 DEPLOY로 나눴습니다. 이 교재는 SQLite만 쓰므로 그 부분은 실행하지 않았습니다.
+
+# 5 배포 오류 화면과 허용 주소
+## 5 실습 27 문제 보기
+없는 주소(/nope/), 일부러 오류를 낸 주소(/boom/), 허용하지 않은 Host로 요청하면 개발과 배포에서 어떻게 다를까요? check_client.py는 서버를 켜지 않고 Django의 테스트 Client로 요청을 보내 응답의 상태 코드와 내용 요약을 보여 줍니다.
+{{shell:practice/pj_deploy|py check_client.py}}
+{{shell:practice/pj_deploy|py check_client.py deploy}}
+## 개념과 원리
+DEBUG=True의 오류 화면에는 코드 줄, 지역 변수, settings 값, URL 목록까지 나옵니다. 개발할 때는 고마운 정보지만, 서버에서 누구에게나 보이면 프로그램의 구조와 설정을 알려 주게 됩니다. 그래서 배포에서는 반드시 DEBUG=False로 하고, 그러면 "Not Found", "Server Error (500)"처럼 짧은 화면만 보입니다. 이때 생긴 오류는 서버의 오류 기록(error log)에서 봅니다.
+**ALLOWED_HOSTS**는 "이 주소로 들어온 요청만 받겠다"는 목록입니다. 목록에 없는 Host로 온 요청은 400 Bad Request가 됩니다. 수업에서 PythonAnywhere 주소를 넣은 것도, 내 PC의 IP(192.168.x.x)를 넣어 같은 공유기의 휴대폰에서 접속한 것도 이 설정입니다. 아무 주소나 받는 '*'는 쓰지 않습니다.
+> DEBUG=False일 때 404·500 화면을 꾸미려면 templates에 404.html, 500.html을 만듭니다.
+
+# 5 배포 정적 파일 모으기
+## 5 실습 28 문제 보기
+수업(09/03)은 서버에서 python manage.py collectstatic을 실행하고 PythonAnywhere의 Static files에 /static/과 staticfiles 폴더를 등록했습니다. 등록하기 전에는 "일부 서비스 불가(static 자원을 못 찾음)"였습니다. 왜 그랬는지 내 PC에서 확인합니다. static_check.py는 runserver를 잠깐 켜서 페이지와 css 파일을 요청합니다.
+{{shell:practice/pj_deploy|py static_check.py}}
+{{shell:practice/pj_deploy|py manage.py collectstatic --noinput}}
+{{tree:practice/pj_deploy/staticfiles}}
+## 개념과 원리
+DEBUG=True일 때 runserver는 각 앱의 static 폴더에서 css, js, 그림을 찾아 바로 내보내 줍니다. DEBUG=False가 되면 runserver는 이 일을 하지 않습니다(404). 실제 서버에서는 Django가 아니라 웹 서버가 정적 파일을 빠르게 내보내기 때문입니다. 그래서 배포 전에 `collectstatic`으로 흩어진 정적 파일을 STATIC_ROOT(staticfiles) 한 곳에 모으고, 웹 서버에게 "/static/ 주소는 이 폴더에서 찾아라"라고 알려 줍니다. 수업의 132개는 관리자(admin) 앱의 css·js까지 모은 수이고, 이 프로젝트는 admin을 쓰지 않아 1개입니다.
+staticfiles 폴더는 collectstatic으로 언제든 다시 만들 수 있으므로 Git에 올리지 않습니다(.gitignore, 5 실습 29). 업로드한 파일이 쌓이는 media 폴더도 같습니다.
+?? PythonAnywhere의 Web 탭에서 Static files(URL /static/, Directory .../staticfiles)를 등록하고 Reload하는 과정은 수업 기록(09/03)을 옮긴 것이고, 이 교재에서 실제 서버로 확인하지 않았습니다(다음 권 5-7).
+
+# 5 배포 준비물 점검
+## 5 실습 29 문제 보기
+서버에는 내 PC의 가상환경이 없으므로 어떤 라이브러리를 설치해야 하는지 알려 주는 requirements.txt가 필요합니다(수업 09/02: py -m django --version으로 버전을 확인하고 Django==6.1을 적음). 그리고 Django가 알려 주는 배포 점검(check --deploy)을 개발과 배포 설정에서 비교합니다.
+{{shell:practice/pj_deploy|py -m django --version}}
+{{shell:practice/pj_deploy|py -m pip show django | findstr /b "Name Version Requires"}}
+{{file:practice/pj_deploy/requirements.txt}}
+{{file:practice/pj_deploy/.gitignore}}
+{{shell:practice/pj_deploy|py manage.py check --deploy}}
+{{shell:practice/pj_deploy|set "DEPLOY=True" && set "DJANGO_SECRET_KEY=practice-only-secret-key-not-for-real-use-0123456789" && py manage.py check --deploy}}
+## 개념과 원리
+requirements.txt에는 "라이브러리==버전"을 한 줄에 하나씩 적습니다. 서버에서는 `pip install -r requirements.txt`로 한 번에 설치합니다. Django가 필요로 하는 asgiref, sqlparse, tzdata(Requires 줄)는 Django를 설치할 때 함께 설치되므로 적지 않아도 됩니다. `pip freeze > requirements.txt`는 가상환경에 설치된 모든 라이브러리를 적어 주는데, 이 교재처럼 여러 권의 라이브러리가 함께 설치된 가상환경에서는 쓰지 않는 것까지 들어가므로, 프로젝트마다 가상환경을 따로 만든 경우에 씁니다.
+`check --deploy`는 배포에 위험한 설정을 경고로 알려 줍니다. 개발 설정에서는 W009(SECRET_KEY가 짧거나 django-insecure-로 시작)와 W018(DEBUG=True)이 더 나왔고, 배포 설정에서는 그 둘이 사라졌습니다. 남은 W004, W008, W016은 https 관련 설정으로, 서버가 https로만 서비스할 때 SECURE_SSL_REDIRECT=True 등을 정해 없앨 수 있습니다.
+|@ 4 | 6 |
+| 배포 준비물 | 확인 |
+| settings.py의 DEPLOY 스위치 | DEBUG False, ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, SECRET_KEY |
+| requirements.txt | Django==6.1 처럼 버전까지 |
+| STATIC_ROOT와 collectstatic | 서버에서 collectstatic 후 웹 서버에 등록 |
+| .gitignore | db.sqlite3, media/, staticfiles/, .venv/, __pycache__/, .env |
+| 마이그레이션 파일 | migrations 폴더는 Git에 올림. 서버에서 migrate |
+?? 서버에서 pip install -r requirements.txt를 실행하는 과정은 이 교재에서 실행하지 않았습니다. 이 PC의 가상환경에는 Django 6.1이 이미 설치되어 있습니다.
+
+# 5 Git 명령 빈칸을 완성하기
+## 5 실습 30 하던 작업을 치워 두고 pull 받기
+파이썬의 subprocess로 원격 저장소와 두 사람(a, b)의 복사본을 만들어 5 실습 25의 상황을 재현합니다(임시 폴더에서 하고 끝나면 지움). 빈칸 두 곳을 고쳐 완성 조건처럼 나오게 하세요.
+{{file:practice/01_git/30_fill.py}}
+## 처음 상태로 실행하면
+b가 memo.txt를 고치는 중이라 pull이 멈췄고(커밋 수 1), 보관한 것이 없으니 stash drop도 할 일이 없었습니다.
+{{run:practice/01_git/30_fill.py}}
+## 완성 조건
+|@ 3 | 4 | 3 |
+| 줄 | 나와야 하는 결과 | 내 결과 |
+| (1) b의 커밋 수 | 2 |  |
+| (2) b의 memo | ['0', '1', '2', '3', '4'] |  |
+| (3) 남은 stash 수 | 0 |  |
+막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답 명령과 다음 학습]]에 있습니다.
+
+# 5 배포 예제를 가리고 만들기
+## 5 실습 31 내 프로젝트에 배포 설정 넣기
+practice/03_make/pj_mine은 pj_deploy와 같은 프로젝트인데 settings.py가 개발용 그대로입니다. 앞의 settings.py를 보지 말고, 이 프로젝트를 배포할 수 있게 다음 조건을 모두 채우세요. 원본은 그대로 두고 복사본을 고쳐도 됩니다(확인할 때 폴더 이름을 줌).
+|@ 4 | 6 |
+| 조건 | 확인 방법 |
+| 개발: DEBUG True, 127.0.0.1 허용, 업로드 5MB | 환경 변수 없이 settings를 읽음 |
+| 배포(DEPLOY=True): DEBUG False, 서버 주소만 허용, 업로드 2MB | DEPLOY=True로 settings를 읽음 |
+| 배포: CSRF_TRUSTED_ORIGINS를 https://서버주소로 | 같음 |
+| 배포: SECRET_KEY는 환경 변수 DJANGO_SECRET_KEY에서 | 같음 |
+| STATIC_ROOT를 staticfiles로 | 같음 |
+| requirements.txt와 .gitignore 만들기 | 파일 내용 |
+다 만든 뒤 확인 스크립트를 실행합니다(`py 경로\31_make_it_check.py 프로젝트폴더`, 폴더를 안 주면 스크립트 옆의 pj_mine). 확인 스크립트는 settings.py를 개발·배포 두 가지로 따로 읽기만 합니다. 고치기 전의 pj_mine은 이렇게 나옵니다.
+{{run:practice/03_make/31_make_it_check.py}}
+## 스스로 확인하기
+1. 확인 스크립트가 아홉 항목 모두 O와 "성공"을 출력하나요?
+2. 고친 프로젝트 폴더에서 check_client.py를 복사해 실행했을 때 5 실습 27과 같은 차이가 나오나요?
+3. 더 해 보기: pj_mine을 Git 저장소로 만들고 git status로 db.sqlite3와 staticfiles가 목록에 안 나오는지 확인합니다.
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답 명령과 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 5 실습 30 빈칸 힌트
+1. pull 전에 커밋하지 않은 변경을 보관합니다. git(b, "stash")입니다.
+2. 보관한 것을 꺼내 합치는 것은 drop이 아니라 pop입니다(5 실습 25의 표).
+## 5 실습 31 혼자 만들기 힌트
+1. 맨 위에 import os, DEPLOY = os.environ.get("DEPLOY", "False") == "True"를 두고, DEBUG = not DEPLOY로 시작합니다.
+2. if DEPLOY: 안에 배포 값(ALLOWED_HOSTS, CSRF_TRUSTED_ORIGINS, SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY")), else: 안에 개발 값을 둡니다. MAX_UPLOAD_MB = 2 if DEPLOY else 5처럼 한 줄로도 쓸 수 있습니다.
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| fatal: refusing to merge unrelated histories | 따로 시작한 두 기록입니다. 한 번만 --allow-unrelated-histories (5 실습 22) |
+| 풀 리퀘스트에 Can't automatically merge | 내 브랜치에서 git pull origin master, 충돌 해결, 실행 확인, push (5 실습 23) |
+| 합친 뒤 ImportError, NameError | 다른 사람이 이름을 바꿨습니다. 최신 이름에 맞춰 고치고 실행 확인 후 push (5 실습 24) |
+| Your local changes ... would be overwritten by merge | git stash, git pull, git stash pop (5 실습 25) |
+| stash pop에서 CONFLICT | 같은 곳을 고쳤습니다. 표시 줄을 고치고 git add. 보관본은 git stash drop으로 지움 |
+| 서버에서 DisallowedHost, 400 Bad Request | ALLOWED_HOSTS에 서버 주소가 없습니다 (5 실습 27) |
+| 서버에서 폼을 보내면 403 CSRF verification failed | CSRF_TRUSTED_ORIGINS에 https://서버주소를 넣습니다 (수업 09/02) |
+| 서버에서 화면은 나오는데 css·js·그림이 안 나옴 | collectstatic, 웹 서버의 Static files 등록 (5 실습 28) |
+| ImproperlyConfigured: ... SECRET_KEY | 배포 설정에서 비밀 키 환경 변수를 정하지 않았습니다 (5 실습 26) |
+| 서버에서 ModuleNotFoundError: No module named 'django' | 서버의 가상환경에 pip install -r requirements.txt를 하지 않았습니다 |
+
+# 해답 명령과 다음 학습
+## 5 실습 30 해답
+{{file:practice/answers/05_30_fill_answer.py}}
+{{run:practice/answers/05_30_fill_answer.py}}
+## 5 실습 31 해답
+answers/05_31_pj_mine_answer 폴더가 해답 프로젝트입니다. settings.py는 5 실습 26의 pj_deploy와 같고, requirements.txt와 .gitignore도 5 실습 29와 같습니다. 해답 폴더를 확인 스크립트로 검사한 결과입니다.
+{{shell:practice/03_make|py 31_make_it_check.py ..\answers\05_31_pj_mine_answer}}
+## 예상 질문의 답
+5 실습 22에서 원격과 팀장의 첫 커밋은 관계가 없어 push와 pull이 모두 멈춥니다. 5 실습 23에서 팀원2는 자기 브랜치에서 최신 master를 받아 충돌을 고칩니다. 5 실습 24는 Git 충돌이 없지만 report.py가 옛 이름 add를 써서 ImportError가 납니다. 5 실습 26의 배포 설정은 비밀 키 환경 변수가 없으면 읽히지 않습니다.
+## 다음 날 복습하기
+교재를 보지 말고 17~20권의 pj_study 사본에 5 실습 31과 같은 배포 설정을 넣어 봅니다. 확인 스크립트에 그 폴더를 주어 "성공"이 나오고, DEPLOY=True에서 collectstatic이 되면 성공입니다. 막히면 [[쪽:5 배포 settings 나누기]]와 [[쪽:5 배포 정적 파일 모으기]]의 설명을 다시 읽습니다.
+## 23권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음 권은 5-7 클라우드 서버에 Django 배포와 정적 파일 확인, 5-8 AI 코딩 도구와 팀 규칙 파일입니다. 수업(09/02~09/03)의 PythonAnywhere 배포 순서(업로드, 가상환경, migrate, collectstatic, WSGI, Static files)를 정리하고, 팀 프로젝트에서 AI 코딩 도구를 쓸 때 정하는 규칙 파일을 다룹니다.

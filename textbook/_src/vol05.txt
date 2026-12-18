@@ -1,0 +1,188 @@
+@vol 05
+@dir 05권_모듈과파일예외
+@title Python 학습 05권
+@subtitle 1-7 모듈과 패키지, 1-8 파일 입출력과 예외 처리
+@unit 1-7 = 1 Python 기초 표준 모듈 import | import·from·내 모듈·패키지·__name__
+@unit 1-8 = 1 Python 기초 파일 쓰기와 읽기 | open·with·파일 읽기/쓰기·try/except
+@exclude memo.txt summary.txt
+
+이 권은 코드를 여러 파일로 나누어 불러 쓰는 방법(모듈과 패키지)과, 파일에 저장된 데이터를 읽고 쓰는 방법, 그리고 오류가 나도 프로그램이 멈추지 않게 하는 예외 처리를 다룹니다. 04권의 결제 함수를 모듈로 옮기고, 코드에 적어 두던 가격표를 파일에서 읽습니다.
+## 이번에 공부하는 범위
+1-7: import와 from, 표준 모듈(math, random, datetime), 내가 만든 모듈, 패키지 폴더와 __init__.py, `__name__ == "__main__"`, ModuleNotFoundError. 1-8: open과 with, 쓰기·추가·읽기 모드, 줄 단위 처리와 split, try·except·finally, 잘못된 데이터 건너뛰기.
+## 준비 확인
+**필요한 환경** Python 3과 편집기만 있으면 됩니다. 사용하는 모듈은 모두 Python에 기본으로 들어 있습니다.
+**실행 위치** 이 권 폴더에서 실행합니다. 모듈 실습은 실행하는 파일과 같은 폴더의 모듈을 찾으므로, 파일을 다른 폴더로 옮기면 import가 실패할 수 있습니다.
+```
+cd 05권_모듈과파일예외
+py .\practice\08_modules\33_stdlib.py
+```
+**파일 실습** 09_files의 실습은 실행 파일과 같은 폴더에 memo.txt, summary.txt를 만듭니다. 지워도 다시 실행하면 새로 생깁니다. 데이터 파일(prices.txt, scores.txt, expenses.txt)은 UTF-8로 저장돼 있습니다. 메모장에서 고칠 때도 UTF-8로 저장하세요.
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자는 교재를 만들 때 실제로 실행해 붙인 결과입니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 1 실습 33~36 | practice/08_modules (shop_utils.py, shop 폴더 포함) |
+| 1 실습 37~41 | practice/09_files (데이터 파일 포함) |
+| 해답 | practice/answers |
+> 관련 수업 기록: Slack 07/23, 07/24, 08/18 (학습화면.html의 1-7, 1-8 줄)
+
+# 1 Python 기초 표준 모듈 import
+## 1 실습 33 문제 보기
+제곱근, 올림, 무작위 수, 날짜 계산을 직접 만들어야 할까요? Python에는 이미 만들어진 기능이 **모듈**로 들어 있습니다. import하면 바로 쓸 수 있습니다.
+{{file:practice/08_modules/33_stdlib.py}}
+## 개념과 원리
+|@ 4 | 6 |
+| 코드 | 뜻 |
+| import math | math 모듈 전체를 불러옴. 쓸 때는 math.sqrt처럼 모듈 이름을 붙임 |
+| from datetime import date | datetime 모듈에서 date만 꺼내 옴. 쓸 때는 date(...)로 바로 씀 |
+| random.seed(1) | 무작위 수의 시작점을 고정. 같은 seed면 실행할 때마다 같은 결과 |
+| d.weekday() | 요일 번호. 월요일 0 ~ 일요일 6 |
+## 결과 예상과 실행
+math 줄과 날짜 줄을 먼저 예상합니다. 무작위 수는 예상하지 않아도 됩니다.
+{{run:practice/08_modules/33_stdlib.py}}
+weekday가 4이므로 2026-12-18은 금요일입니다. 날짜끼리 빼면 기간이 나오고 `.days`로 일수를 꺼냅니다.
+## 한 가지 바꾸기
+`random.seed(1)` 줄을 지우고 두세 번 실행해 보세요. 실행할 때마다 주사위 값이 달라집니다. seed는 결과를 다시 확인해야 하는 시험이나 교재에서 씁니다.
+
+# 1 Python 기초 내가 만든 모듈과 패키지
+## 1 실습 34 문제 보기
+04권의 결제 함수를 여러 프로그램에서 쓰고 싶다면 매번 복사해야 할까요? 함수를 파일 하나(shop_utils.py)에 모아 두면, 다른 파일에서 import해서 씁니다. **.py 파일 하나가 모듈**입니다.
+{{file:practice/08_modules/shop_utils.py}}
+{{file:practice/08_modules/34_use_module.py}}
+## 개념과 원리
+`import shop_utils`는 같은 폴더의 shop_utils.py를 찾아 위에서부터 실행하고, 그 안의 이름을 `shop_utils.이름`으로 쓰게 합니다. 모듈 이름은 파일 이름에서 .py를 뺀 것입니다.
+`__name__`은 파일마다 자동으로 정해지는 이름입니다. 직접 실행한 파일은 `"__main__"`, import된 파일은 모듈 이름입니다. 그래서 shop_utils.py 아래쪽의 `if __name__ == "__main__":` 부분은 직접 실행할 때만 동작하고, import할 때는 실행되지 않습니다. 모듈 안에 시험 코드를 넣어 둘 때 씁니다.
+## 실행하고 비교하기
+{{run:practice/08_modules/34_use_module.py}}
+shop_utils의 시험 줄이 출력되지 않은 것을 확인하세요. 이번에는 모듈 파일을 직접 실행합니다.
+{{run:practice/08_modules/shop_utils.py}}
+## 1 실습 35 패키지
+모듈이 많아지면 폴더로 묶습니다. **__init__.py가 있는 폴더가 패키지**입니다. shop 폴더 안에 __init__.py와 discount.py가 있습니다.
+{{file:practice/08_modules/shop/discount.py}}
+{{file:practice/08_modules/35_use_package.py}}
+{{run:practice/08_modules/35_use_package.py}}
+`shop.discount`는 "shop 패키지 안의 discount 모듈"입니다. `import shop`은 __init__.py를 실행하므로 그 안의 VERSION을 쓸 수 있습니다. `as dc`는 긴 이름을 짧게 부르는 별명입니다.
+
+# 1 Python 기초 import 오류 읽기
+## 1 실습 36 일부러 만든 오류
+모듈 이름의 철자가 하나 틀렸습니다(shop_utils → shop_util).
+{{file:practice/08_modules/36_import_error.py}}
+{{run:practice/08_modules/36_import_error.py}}
+## 원인 찾는 순서
+|@ 3 | 7 |
+| 확인할 것 | 방법 |
+| 철자 | 파일 이름에서 .py를 뺀 것과 import 이름이 같은지 봅니다 |
+| 위치 | 실행하는 파일과 모듈 파일이 같은 폴더에 있는지 봅니다. 다른 폴더라면 해답 [[쪽:해답 모듈과 파일 예외]]처럼 경로를 추가하거나 패키지로 만듭니다 |
+| 외부 패키지 | pandas처럼 설치해야 하는 모듈이면 pip install이 필요합니다. 3번 영역에서 가상환경과 함께 다룹니다 |
+| 이름 충돌 | 내 파일 이름을 random.py, math.py처럼 표준 모듈과 같게 지으면 표준 모듈 대신 내 파일이 불러와집니다. 파일 이름을 바꿉니다 |
+
+# 1 Python 기초 파일 쓰기와 읽기
+## 1 실습 37 문제 보기
+프로그램이 끝나면 변수의 값은 사라집니다. 다음에 다시 쓰려면 파일에 저장해야 합니다. 텍스트 파일을 만들고, 줄을 추가하고, 읽어 봅니다.
+{{file:practice/09_files/37_write_read.py}}
+## 개념과 원리
+|@ 4 | 6 |
+| 코드 | 뜻 |
+| open(경로, "w", encoding="utf-8") | 쓰기. 파일이 있으면 내용을 지우고 새로 씀 |
+| open(경로, "a", ...) | 추가. 기존 내용 뒤에 이어 씀 |
+| open(경로, "r", ...) | 읽기(기본값). 파일이 없으면 FileNotFoundError |
+| with open(...) as f: | 묶음이 끝나면 파일을 자동으로 닫음 |
+| f.read() / for line in f | 전체를 한 문자열로 / 한 줄씩 |
+`Path(__file__).parent`는 "이 .py 파일이 있는 폴더"입니다. 터미널의 현재 위치와 관계없이 실습 파일 옆에 memo.txt를 만들기 위해 씁니다. 한글이 있는 파일은 encoding="utf-8"을 꼭 적습니다. 적지 않으면 Windows에서 다른 인코딩으로 저장되어 글자가 깨질 수 있습니다.
+## 결과 예상과 실행
+`repr(text)`는 줄바꿈을 \n으로 보여 줍니다. 몇 개의 \n이 보일지 예상한 뒤 실행합니다.
+{{run:practice/09_files/37_write_read.py}}
+`line.strip()`은 줄 끝의 \n과 앞뒤 공백을 없앱니다. strip을 빼면 print가 줄을 한 번 더 바꿔 빈 줄이 생깁니다. `enumerate(f, 1)`은 1부터 번호를 붙여 줍니다.
+## 한 가지 바꾸기
+두 번째 with의 "a"를 "w"로 바꾸면 memo.txt에 몇 줄이 남을지 예상하고 실행한 뒤 되돌립니다. 실행 후 메모장으로 memo.txt를 열어 확인해도 됩니다.
+
+# 1 Python 기초 파일에서 데이터 읽기
+## 1 실습 38 가격표 파일
+04권까지 코드에 적던 가격표를 prices.txt로 옮겼습니다. 가격이 바뀌면 코드를 고치지 않고 파일만 고치면 됩니다.
+{{file:practice/09_files/prices.txt}}
+{{file:practice/09_files/38_read_prices.py}}
+## 개념과 원리
+`"볼펜,1500".split(",")`은 쉼표를 기준으로 나눈 리스트 `["볼펜", "1500"]`을 만들고, `name, price = ...`로 나눠 받습니다. 파일에서 읽은 값은 모두 문자열이므로 02권처럼 `int()`로 바꿔야 계산할 수 있습니다. 마지막 줄의 `sum(... for ...)`는 for로 만든 값들을 바로 더하는 줄임 표현입니다.
+## 결과 예상과 실행
+{{run:practice/09_files/38_read_prices.py}}
+## 한 가지 바꾸기
+prices.txt의 노트 가격을 3500으로 고쳐 저장한 뒤 실행하면 상품 금액이 얼마가 될지 예상합니다. 확인한 뒤 3000으로 되돌립니다.
+
+# 1 Python 기초 예외 처리 try except
+## 1 실습 39 문제 보기
+사용자가 숫자 대신 글자를 입력하거나, 읽을 파일이 없으면 프로그램이 오류로 멈춥니다. 오류가 날 수 있는 부분을 try로 감싸면, 오류가 났을 때 멈추지 않고 except의 코드를 실행합니다.
+{{file:practice/09_files/39_try_except.py}}
+## 개념과 원리
+try 안에서 오류(예외)가 나면 그 줄 아래는 건너뛰고, 오류 이름이 맞는 except로 갑니다. `except ValueError as e`의 e에는 오류 내용이 들어 있습니다. finally는 오류가 났든 안 났든 마지막에 항상 실행됩니다. except에는 **예상한 오류 이름**을 적습니다. 이름 없이 `except:`만 쓰면 오타 같은 다른 실수까지 숨겨서 원인을 찾기 어려워집니다.
+## 결과 예상과 실행
+네 문자열 중 어떤 것이 숫자로 바뀌는지 먼저 적습니다. `int(" 7 ")`처럼 앞뒤 공백은 int가 알아서 무시합니다.
+{{run:practice/09_files/39_try_except.py}}
+
+# 1 Python 기초 빈칸을 완성하기
+## 1 실습 40 잘못된 줄 건너뛰기
+scores.txt에는 빈 줄과 잘못된 점수가 섞여 있습니다. 올바른 점수만 모아 평균을 내도록 None 두 개를 채우세요.
+{{file:practice/09_files/scores.txt}}
+{{file:practice/09_files/40_scores_fill.py}}
+## 처음 상태로 실행하면
+{{run:practice/09_files/40_scores_fill.py}}
+빈칸 1에 None이 들어가 모든 점수가 None이 되었고, 평균을 구하는 덧셈에서 TypeError가 납니다.
+## 완성 조건
+읽은 점수는 민수 88, 철수 95, 영희 72이고, 건너뛴 줄은 "지영,abc"와 "준호,100점" 두 줄, 평균은 85.0이어야 합니다. 막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답 모듈과 파일 예외]]입니다.
+
+# 1 Python 기초 예제를 가리고 만들기
+## 1 실습 41 분류별 지출 합계
+expenses.txt를 읽어 분류별 합계를 구하고 summary.txt로 저장합니다. 앞의 예제를 보지 말고 작성하세요.
+{{file:practice/09_files/expenses.txt}}
+{{file:practice/09_files/41_expense.py}}
+## 스스로 확인하기
+|@ 4 | 3 | 3 |
+| 확인 | 정답 | 내 결과 |
+| 식비 | 27000 |  |
+| 교통 | 2900 |  |
+| 도서 | 18000 |  |
+| 전체 | 47900 |  |
+| summary.txt | 위 네 줄이 "분류,합계" 형식으로 저장됨 |  |
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 힌트는 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답 혼자 만들기와 다음 학습]]입니다.
+
+# 힌트와 오류 해결
+## 1 실습 40 빈칸 힌트
+1. 빈칸 1: 문자열 value를 정수로 바꿉니다. 바꿀 수 없으면 여기서 오류가 납니다.
+2. 빈칸 2: "abc"를 int()로 바꿀 때 나는 오류 이름입니다. 실습 39를 보세요.
+## 1 실습 41 지출 합계 힌트
+1. 실습 38처럼 한 줄을 `split(",")`해서 날짜, 분류, 금액 세 개로 나눠 받습니다.
+2. 04권 실습 29의 `get(키, 0) + 값` 방식으로 분류별 합계를 누적합니다.
+3. 저장은 "w" 모드로 열고 `f.write(f"{분류},{합계}\n")`처럼 씁니다. f"..." 안의 {} 자리에는 변수 값이 들어갑니다.
+## 자주 만나는 오류
+|@ 4 | 6 |
+| 마지막 줄 | 원인과 해결 |
+| ModuleNotFoundError: No module named ... | 철자, 파일 위치, 설치 여부를 확인합니다 (1 실습 36) |
+| FileNotFoundError: ... No such file or directory | 경로가 틀렸거나 현재 위치가 다릅니다. Path(__file__).parent 기준으로 경로를 만듭니다 |
+| UnicodeDecodeError | 파일 인코딩이 다릅니다. open에 encoding="utf-8"을 적고, 파일도 UTF-8로 저장합니다 |
+| ValueError: not enough values to unpack | 쉼표가 없는 줄(빈 줄 등)을 split해서 나눠 받았습니다. 빈 줄을 먼저 건너뜁니다 |
+| ValueError: invalid literal for int() | 숫자가 아닌 글자를 int()로 바꿨습니다. try/except로 처리합니다 |
+| 글자가 깨져 보임 | 저장과 읽기 인코딩이 다릅니다. 둘 다 utf-8로 맞춥니다 |
+
+# 해답 모듈과 파일 예외
+## 1 실습 36 해답
+철자를 shop_utils로 고치면 됩니다. 다른 폴더(answers)에서 불러오려면 import할 폴더를 sys.path에 추가합니다.
+{{file:practice/answers/01_36_import_fixed.py}}
+{{run:practice/answers/01_36_import_fixed.py}}
+## 1 실습 40 해답
+{{file:practice/answers/01_40_scores_fill_answer.py}}
+{{run:practice/answers/01_40_scores_fill_answer.py}}
+## 예상 질문의 답
+실습 37에서 "a"를 "w"로 바꾸면 앞의 두 줄이 지워지고 "추가한 줄입니다." 한 줄만 남습니다. 실습 38에서 노트를 3500으로 바꾸면 상품 금액은 28500 + 500 × 4 = 30500입니다.
+
+# 해답 혼자 만들기와 다음 학습
+## 1 실습 41 해답
+{{file:practice/answers/01_41_expense_answer.py}}
+{{run:practice/answers/01_41_expense_answer.py}}
+## 다음 날 복습하기
+해답을 가리고 실습 38을 새 파일에 다시 작성하되, 가격표를 읽는 부분을 함수 `load_prices(path)`로 만들고 shop_utils처럼 모듈로 분리해 봅니다. 헷갈리면 [[쪽:1 Python 기초 내가 만든 모듈과 패키지]]를 다시 읽습니다.
+## 05권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 만난 오류의 마지막 줄 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음 권은 1-9 Turtle 화면·이벤트·간단한 게임과 1-10 실행파일 만들기입니다. 지금까지 배운 반복, 조건, 함수를 화면과 키보드 입력에 연결합니다.

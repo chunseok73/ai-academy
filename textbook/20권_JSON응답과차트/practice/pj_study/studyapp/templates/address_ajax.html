@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Address with fetch</title>
+    <style>
+        body { font-family: "맑은 고딕", sans-serif; }
+        table, th, td { border: 1px solid black; border-collapse: collapse; }
+        th, td { padding: 5px; }
+        a { text-decoration: none }
+    </style>
+</head>
+<body>
+<center>
+    <h2>주소록 (fetch로 받은 JSON)</h2>
+    <input id="q" size="15" placeholder="이름이나 주소"> <button onclick="load()">검색</button>
+    &nbsp; <a href="{% url 'index' %}">홈</a>
+    <p id="info">불러오는 중...</p>
+    <table id="tbl" width="420">
+        <thead><tr><th>번호</th><th>이름</th><th>주소</th><th>날짜</th></tr></thead>
+        <tbody></tbody>
+    </table>
+</center>
+<script>
+    function load() {
+        const q = document.getElementById('q').value.trim();
+        fetch("{% url 'api_addresses' %}?q=" + encodeURIComponent(q))     // ① 요청 보내기
+            .then(response => response.json())                           // ② 응답 본문을 JSON으로 풀기
+            .then(data => {                                              // ③ 받은 값으로 화면 바꾸기
+                document.getElementById('info').innerText = (data.q ? '"' + data.q + '" 검색: ' : '') + '모두 ' + data.count + '명';
+                const tbody = document.querySelector('#tbl tbody');
+                tbody.innerHTML = '';                                    // 이전 줄 지우기
+                for (const row of data.rows) {
+                    const tr = document.createElement('tr');
+                    for (const v of [row.id, row.name, row.addr, row.rdate.replace('T', ' ').slice(0, 16)]) {
+                        const td = document.createElement('td');
+                        td.align = 'center';
+                        td.innerText = v;
+                        tr.appendChild(td);
+                    }
+                    tbody.appendChild(tr);
+                }
+            })
+            .catch(error => { document.getElementById('info').innerText = '오류: ' + error; });
+    }
+    document.getElementById('q').addEventListener('keydown', e => { if (e.key === 'Enter') load(); });
+    const first = new URLSearchParams(location.search).get('q');     // 주소의 ?q= 를 검색칸에
+    if (first) document.getElementById('q').value = first;
+    load();                                                          // 페이지가 열리면 바로 한 번
+</script>
+</body>
+</html>

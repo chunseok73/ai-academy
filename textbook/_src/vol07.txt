@@ -1,0 +1,178 @@
+@vol 07
+@dir 07권_DB기초와SELECT
+@title Python 학습 07권
+@subtitle 2-1 데이터베이스 기초, 2-2 MariaDB 접속과 연습 데이터, 2-3 SELECT
+@unit 2-1 = 2 SQL 데이터베이스와 테이블 | 테이블·행·열·기본키·외래키
+@unit 2-2 = 2 SQL MariaDB 접속과 연습 데이터 | 설치 확인·계정·스키마·연습 데이터
+@unit 2-3 = 2 SQL SELECT로 필요한 열 꺼내기 | SELECT·WHERE·ORDER BY·LIMIT·NULL
+@issue 2-2 = 설치 화면 캡처가 없습니다. 노션에 있는 MariaDB/HeidiSQL 설치 캡처를 넣으면 좋습니다. root 계정 생성 단계는 이 PC에 이미 되어 있어 수업 기록 기준으로만 실었습니다.
+
+1번 영역에서는 데이터를 변수, 리스트, 파일에 저장했습니다. 데이터가 많아지고 여러 사람이 함께 쓰면 파일만으로는 찾기와 수정이 어렵습니다. 이 권부터 데이터를 표 형태로 저장하고 SQL로 꺼내는 데이터베이스를 배웁니다. 수업에서 쓴 MariaDB와 연습용 scott 데이터(사원 emp, 부서 dept)를 그대로 사용합니다.
+## 이번에 공부하는 범위
+2-1: 데이터베이스, 테이블, 행, 열, 기본키, 외래키. 2-2: MariaDB 접속 확인, scott 계정과 python_schema, 연습 데이터 넣기. 2-3: SELECT, 별명, 계산 열, DISTINCT, WHERE(비교, BETWEEN, IN, LIKE, IS NULL, AND/OR), ORDER BY, LIMIT.
+## 준비 확인
+**필요한 환경** MariaDB 서버와 명령줄 클라이언트(mysql). 설치와 계정 준비는 [[쪽:2 SQL MariaDB 접속과 연습 데이터]]에서 단계별로 확인합니다.
+**SQL 실습 파일** 실습은 .sql 파일로 제공합니다. 파일 안의 문장을 MariaDB 프롬프트에 복사해 실행하거나, PowerShell에서 파일 전체를 한 번에 실행합니다.
+```
+cd 07권_DB기초와SELECT
+Get-Content .\practice\01_db\01_look.sql | mysql -u scott -ptiger -t python_schema
+```
+**결과 표시 구분** ✔ 표시는 이 PC의 MariaDB 12.3에 scott 계정으로 실제 실행한 결과입니다. 결과의 행 순서는 ORDER BY가 없으면 PC마다 다를 수 있습니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 준비 | practice/00_setup (계정 만들기, 연습 데이터) |
+| 2 실습 1~2 | practice/01_db |
+| 2 실습 3~7 | practice/02_select |
+| 해답 | practice/answers |
+> 관련 수업 기록: Slack 08/03, 08/04, 08/05 (학습화면.html의 2-1~2-3 줄). 수업 자료: C:\LCS\MariaDB\자료실
+
+# 2 SQL 데이터베이스와 테이블
+## 2 실습 1 문제 보기
+05권에서는 가격표를 텍스트 파일에 "볼펜,1500"처럼 저장했습니다. 사원 수천 명의 이름, 부서, 급여를 저장하고 "30번 부서에서 급여가 1500 이상인 사람"을 찾으려면 어떻게 해야 할까요? 데이터베이스는 이런 데이터를 표(테이블)로 저장하고 SQL이라는 언어로 찾습니다.
+## 개념과 원리
+|@ 3 | 7 |
+| 용어 | 뜻 (dept 테이블 예) |
+| 데이터베이스(스키마) | 테이블을 모아 두는 공간. 이 교재는 python_schema |
+| 테이블 | 하나의 주제에 대한 표. dept는 부서, emp는 사원 |
+| 열(컬럼) | 항목. DEPTNO, DNAME, LOC |
+| 행(레코드) | 한 건의 데이터. 10, ACCOUNTING, NEW YORK |
+| 기본키(PK) | 행 하나를 구별하는 열. 값이 겹치거나 비면 안 됨. dept의 DEPTNO |
+| 외래키(FK) | 다른 테이블의 기본키를 가리키는 열. emp의 DEPTNO는 dept의 DEPTNO를 가리킴 |
+SQL 문장은 세미콜론(;)으로 끝납니다. 키워드는 대소문자를 구분하지 않습니다. 이 교재는 키워드를 소문자로 씁니다.
+## 결과 예상과 실행
+`show tables`는 테이블 목록, `describe dept`는 열의 이름·자료형·키를 보여 줍니다. Key 칸에 PRI가 붙을 열을 예상한 뒤 실행합니다.
+{{file:practice/01_db/01_look.sql}}
+{{sql:practice/01_db/01_look.sql}}
+테이블 목록에는 수업 중에 만든 연습 테이블(dept2, emp2, bonus 등)도 보입니다. 여러분의 PC에서는 목록이 다를 수 있습니다. 이 권은 dept와 emp만 씁니다.
+## 한 가지 바꾸기
+`describe emp`를 실행해 emp의 기본키 열과 자료형을 확인합니다. DATE와 DECIMAL(7,2)가 무엇을 뜻할지 이름으로 추측해 보세요. (날짜, 전체 7자리 중 소수 2자리 숫자)
+
+# 2 SQL MariaDB 접속과 연습 데이터
+## 단계 1 설치 확인
+PowerShell에서 다음 두 명령으로 MariaDB가 설치되고 실행 중인지 확인합니다.
+```
+mysql --version
+Get-Service -Name *maria*
+```
+!! 이 PC에서 확인: MariaDB 12.3.2 설치, 서비스 이름 MariaDB, 상태 Running
+첫 명령이 "인식되지 않습니다"라고 나오면 설치가 안 됐거나 PATH에 없는 것입니다. 수업 자료실(C:\LCS\MariaDB\자료실)의 mariadb-12.3.2-winx64.msi로 설치하고, 설치 중 root 비밀번호를 정해 기억해 둡니다. 설치 후에도 명령을 찾지 못하면 `& "C:\Program Files\MariaDB 12.3\bin\mysql.exe" --version`처럼 전체 경로로 실행합니다.
+## 단계 2 계정과 스키마 만들기 (처음 한 번)
+8월 3일 수업에서는 root로 접속해 연습용 계정 scott(비밀번호 tiger)과 스키마 python_schema를 만들었습니다. 이미 만든 PC에서는 다시 실행하지 않습니다.
+{{file:practice/00_setup/01_create_user_root.sql}}
+?? 이 단계는 이 PC에 이미 되어 있어 교재를 만들 때 다시 실행하지 않았습니다(수업 기록 기준). 이미 있는 계정을 다시 만들면 ERROR 1396이 납니다.
+## 단계 3 접속 확인
+```
+mysql -u scott -ptiger -h localhost python_schema
+```
+프롬프트가 `MariaDB [python_schema]>`로 바뀌면 접속된 것입니다. 끝낼 때는 `quit`을 입력합니다. -p와 비밀번호 사이에는 공백이 없습니다.
+{{file:practice/01_db/02_check.sql}}
+{{sql:practice/01_db/02_check.sql}}
+## 단계 4 연습 데이터 넣기
+emp가 14행, dept가 4행이면 준비가 끝났습니다. 테이블이 없거나 개수가 다르면 연습 데이터 파일을 실행합니다.
+```
+Get-Content .\practice\00_setup\scott_maria.sql | mysql -u scott -ptiger python_schema
+```
+**주의** 이 파일은 맨 앞에서 DEPT, EMP 등을 지우고(DROP) 다시 만듭니다. 연습 데이터를 고쳐 둔 것이 있다면 처음 상태로 돌아갑니다. 교재를 만들 때는 이 PC의 기존 데이터를 지키기 위해 이 파일을 실행하지 않았고, 이미 있는 14행 데이터로 실습 결과를 만들었습니다.
+
+# 2 SQL SELECT로 필요한 열 꺼내기
+## 2 실습 3 문제 보기
+사원 테이블에는 열이 8개 있습니다. 이름, 직무, 급여만 보고 싶거나 연봉을 계산해서 보고 싶을 때 SELECT를 씁니다.
+{{file:practice/02_select/03_select_basic.sql}}
+## 개념과 원리
+`select 열1, 열2 from 테이블`의 순서로 씁니다. `*`는 모든 열입니다. 열 자리에 `sal * 12` 같은 계산식을 쓸 수 있고, `as year_sal`로 결과 열에 별명을 붙입니다. `distinct`는 중복된 행을 하나만 보여 줍니다.
+## 결과 예상과 실행
+세 번째 문장의 결과가 몇 행일지 먼저 예상하세요. 직무의 종류는 몇 가지일까요?
+{{sql:practice/02_select/03_select_basic.sql}}
+
+# 2 SQL WHERE로 조건에 맞는 행 찾기
+## 2 실습 4 문제 보기
+02권의 if처럼, SQL에서는 WHERE 뒤에 조건을 적어 맞는 행만 꺼냅니다.
+{{file:practice/02_select/04_where.sql}}
+## 개념과 원리
+|@ 4 | 6 |
+| 조건 | 뜻 |
+| = , <> , >= | 같다, 다르다(!= 도 가능), 이상 |
+| between 1500 and 2500 | 1500 이상 2500 이하 (양 끝 포함) |
+| in ('MANAGER', 'ANALYST') | 목록 중 하나와 같다 |
+| like 'J%' | J로 시작. %는 글자 여러 개, _는 글자 한 개 |
+| is null / is not null | 값이 비어 있다 / 있다 |
+| and, or, not | 02권과 같은 뜻 |
+문자열과 날짜는 작은따옴표로 감쌉니다. MariaDB는 기본 설정에서 문자열 비교 시 대소문자를 구분하지 않습니다.
+## 결과 예상과 실행
+{{sql:practice/02_select/04_where.sql}}
+## 한 가지 바꾸기
+마지막 문장의 and를 or로 바꾸면 행이 늘어날까요, 줄어들까요? 예상한 뒤 실행합니다.
+
+# 2 SQL 정렬과 NULL
+## 2 실습 5 ORDER BY와 LIMIT
+{{file:practice/02_select/05_order.sql}}
+{{sql:practice/02_select/05_order.sql}}
+`order by 열 desc`는 큰 값부터(내림차순), asc는 작은 값부터(오름차순, 생략 가능)입니다. 열을 두 개 쓰면 첫 열이 같을 때 둘째 열로 정렬합니다. `limit 5`는 앞에서 5행만 보여 줍니다. ORDER BY가 없으면 행 순서는 보장되지 않습니다.
+## NULL은 특별한 값
+NULL은 "값이 없음"입니다. 0이나 빈 문자열과 다릅니다. 아래 결과를 먼저 예상해 보세요.
+{{file:practice/02_select/05_null_error.sql}}
+{{sql:practice/02_select/05_null_error.sql}}
+`comm = null`은 오류는 아니지만 결과가 하나도 없습니다(Empty set). NULL과의 비교는 참도 거짓도 아니기 때문입니다. NULL은 is null로 찾습니다. 또 `sal + comm`처럼 NULL이 섞인 계산은 결과도 NULL이 되므로, `ifnull(comm, 0)`으로 NULL을 0으로 바꿔 계산합니다. TURNER의 comm은 NULL이 아니라 0.00입니다.
+
+# 2 SQL 빈칸을 완성하기
+## 2 실습 6 조건과 정렬 함께 쓰기
+30번 부서에서 급여가 1500 이상인 사원의 이름, 직무, 급여를 급여가 높은 순으로 보이도록 ___ 세 곳을 채우세요.
+{{file:practice/02_select/06_fill.sql}}
+## 처음 상태로 실행하면
+{{sql:practice/02_select/06_fill.sql}}
+ERROR 1064는 SQL 문법 오류입니다. near 뒤에 보이는 부분이 MariaDB가 이해하지 못한 시작 위치입니다.
+## 완성 조건
+결과는 BLAKE 2850, ALLEN 1600, TURNER 1500의 3행이고 이 순서여야 합니다. 막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답 DB기초와 SELECT]]입니다.
+
+# 2 SQL 예제를 가리고 만들기
+## 2 실습 7 세 가지 질문
+practice/02_select/07_make.sql에 직접 작성하세요.
+{{file:practice/02_select/07_make.sql}}
+## 스스로 확인하기
+|@ 4 | 6 |
+| 문제 | 확인할 점 |
+| 1) 1981년 입사 | 10행. 첫 행 ALLEN 1981-02-20, 마지막 행 입사일 1981-12-03 |
+| 2) 이름에 A | 7행 (ALLEN, WARD, MARTIN, BLAKE, CLARK, ADAMS, JAMES) |
+| 3) 연봉 상위 3명 | KING 60000.00이 첫 행 |
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 힌트는 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답 혼자 만들기와 다음 학습]]입니다.
+
+# 힌트와 오류 해결
+## 2 실습 6 빈칸 힌트
+1. 첫 빈칸은 두 조건을 모두 만족해야 하므로 and입니다.
+2. 정렬 기준 열은 sal이고, 높은 순이므로 desc입니다.
+## 2 실습 7 힌트
+1. 날짜 범위는 `hiredate between '1981-01-01' and '1981-12-31'`처럼 따옴표로 씁니다.
+2. "들어간다"는 앞뒤에 %를 붙여 `like '%A%'`입니다.
+3. 연봉 계산식에 별명을 붙이면 order by에서 그 별명을 쓸 수 있습니다. 상위 3명은 limit 3입니다.
+## 자주 만나는 오류
+|@ 4 | 6 |
+| 메시지 | 원인과 해결 |
+| ERROR 1064 ... syntax | 철자, 쉼표, 따옴표 짝, 세미콜론 위치를 확인합니다 |
+| ERROR 1054 Unknown column | 열 이름 철자가 틀렸거나 그 테이블에 없는 열입니다. describe로 확인합니다 |
+| ERROR 1146 Table ... doesn't exist | 테이블이 없거나 다른 스키마에 접속했습니다. select database();로 확인합니다 |
+| ERROR 1045 Access denied | 계정 또는 비밀번호가 틀렸습니다. -p와 비밀번호를 붙여 씁니다 |
+| ERROR 2002 Can't connect | MariaDB 서비스가 꺼져 있습니다. Get-Service로 확인합니다 |
+| 프롬프트가 -> 로 바뀌고 멈춤 | 세미콜론을 빠뜨렸습니다. ; 를 입력하고 Enter |
+| 결과가 Empty set | 조건이 너무 좁거나 NULL을 = 로 비교했습니다 |
+
+# 해답 DB기초와 SELECT
+## 2 실습 6 해답
+{{file:practice/answers/02_06_fill_answer.sql}}
+{{sql:practice/answers/02_06_fill_answer.sql}}
+## 예상 질문의 답
+실습 3의 직무는 CLERK, SALESMAN, MANAGER, ANALYST, PRESIDENT 5가지입니다. 실습 4의 마지막 문장을 or로 바꾸면 "SALESMAN이거나 급여 1500 이상"이 되어 행이 늘어납니다. emp의 기본키는 EMPNO입니다.
+
+# 해답 혼자 만들기와 다음 학습
+## 2 실습 7 해답
+{{file:practice/answers/02_07_make_answer.sql}}
+{{sql:practice/answers/02_07_make_answer.sql}}
+## 다음 날 복습하기
+해답을 가리고 "20번 부서 사원 중 이름이 S로 끝나는 사람을 이름 순으로" 같은 문제를 스스로 만들어 SQL로 답해 봅니다. NULL이 헷갈리면 [[쪽:2 SQL 정렬과 NULL]]을 다시 봅니다.
+## 07권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 만난 오류 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음 권은 2-4 함수와 그룹 집계, 2-5 조인과 서브쿼리입니다. 부서별 평균 급여, 사원 이름과 부서 이름을 함께 보기 같은 질문에 답합니다.

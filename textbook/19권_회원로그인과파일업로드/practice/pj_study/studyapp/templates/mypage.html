@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>My page</title>
+    <style>
+        body { font-family: "맑은 고딕", sans-serif; }
+        table, th, td { border: 1px solid black; border-collapse: collapse; }
+        th, td { padding: 5px; }
+        a { text-decoration: none }
+        .error { color: #c0392b; }
+    </style>
+</head>
+<body>
+<center>
+    <h2>내 정보</h2>
+    <table width="360">
+        <tr><th>이메일</th><td>{{ member.email }}</td></tr>
+        <tr><th>이름</th><td>{{ member.name }}</td></tr>
+        <tr><th>전화</th><td>{{ member.phone|default:"(없음)" }}</td></tr>
+        <tr><th>가입일</th><td>{{ member.rdate|date:"Y-m-d H:i" }}</td></tr>
+    </table>
+    <p><a href="{% url 'index' %}">홈</a> &nbsp; <a href="{% url 'logout' %}">로그아웃</a></p>
+</center>
+</body>
+</html>

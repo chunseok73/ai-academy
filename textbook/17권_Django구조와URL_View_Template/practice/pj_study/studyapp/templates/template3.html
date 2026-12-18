@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<style> body { font-family: "맑은 고딕", sans-serif; } p { margin: 6px 0; } </style>
+<p>(1) {% for x in fruits %}[{{x}}] {% endfor %}</p>
+<p>(2) {% for x in cars %}{{x.brand}} / {{x.model}} / {{x.year}}<br/>{% endfor %}</p>
+<p>(3) reversed: {% for a in addresses reversed %}{{a.id}}.{{a.name}} {% endfor %}</p>
+<p>(4) empty: {% for a in empty_list %}{{a}}{% empty %}No address{% endfor %}</p>
+<p>(5) counter / revcounter: {% for x in fruits %}{{forloop.counter}}·{{forloop.revcounter}} {% endfor %}</p>
+<div>(6) last:
+{% for x in fruits %}
+    <div {% if forloop.last %}style='background-color:pink'{% endif %}>{{x}}</div>
+{% endfor %}
+</div>
+<p>(7) 필터: {{fruits|length}}개, {{fruits|join:", "|upper}}, {{cars.0.model}}</p>

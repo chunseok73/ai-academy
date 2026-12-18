@@ -1,0 +1,2 @@
+# 4 실습 41 해답: studyapp/urls.py의 urlpatterns 안에 한 줄 추가
+    path('search/', views.search, name='search'),

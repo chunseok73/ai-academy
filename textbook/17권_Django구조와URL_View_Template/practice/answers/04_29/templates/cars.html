@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<h2>자동차 목록 ({{cars|length}}대)</h2>
+<table border="1">
+    <tr><th>번호</th><th>브랜드</th><th>모델</th><th>연식</th></tr>
+    {% for car in cars %}
+    <tr><td>{{forloop.counter}}</td><td>{{car.brand}}</td><td>{{car.model}}</td><td>{{car.year}}</td></tr>
+    {% empty %}
+    <tr><td colspan="4">자동차 없음</td></tr>
+    {% endfor %}
+</table>
+<a href="{% url 'index' %}">처음으로</a>

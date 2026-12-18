@@ -1,0 +1,10 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ko">
+<head><meta charset="utf-8"><title>우리 팀 사이트</title>
+<link rel="stylesheet" href="{% static 'css/site.css' %}"></head>
+<body>
+<h1>우리 팀 사이트</h1>
+<p>{% if deploy %}서버{% else %}내 PC{% endif %}에서 실행 중입니다. 업로드는 {{ max_mb }}MB 이하.</p>
+<p>새 소식: 2차 업데이트를 배포했습니다.</p>
+</body>
+</html>

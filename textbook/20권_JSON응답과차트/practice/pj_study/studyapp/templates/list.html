@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Address List</title>
+    <style>
+        body { font-family: "맑은 고딕", sans-serif; }
+        table, th, td { border: 1px solid black; border-collapse: collapse; }
+        th, td { padding: 5px; }
+        a { text-decoration: none }
+    </style>
+</head>
+<body>
+<center>
+    <h1>Address List with Django</h1>
+    <a href="{% url 'write' %}">입력</a> &nbsp;&nbsp;&nbsp; <a href="{% url 'index' %}">홈</a><br/><br/>
+    <table width="70%">
+        <tr><th>번호</th><th>이름</th><th>주소</th><th>날짜</th><th>수정</th><th>삭제</th></tr>
+        {% for address in addresses %}
+        <tr>
+            <td align="center">{{ address.id }}</td>
+            <td align="center"><a href="{% url 'detail' address.id %}">{{ address.name }}</a></td>
+            <td align="center">{{ address.addr }}</td>
+            <td align="center">{{ address.rdate|date:"Y-m-d H:i" }}</td>
+            <td align="center"><a href="{% url 'update' address.id %}">수정</a></td>
+            <td align="center">
+                <form action="{% url 'delete' address.id %}" method="post" style="margin:0"
+                      onsubmit="return confirm('{{ address.name|escapejs }}\n\n삭제하시겠습니까?')">
+                    {% csrf_token %}<button>삭제</button>
+                </form>
+            </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" align="center">등록된 주소가 없습니다</td></tr>
+        {% endfor %}
+    </table>
+    <p>모두 {{ addresses|length }}명</p>
+</center>
+</body>
+</html>

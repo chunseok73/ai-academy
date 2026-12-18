@@ -1,0 +1,282 @@
+@vol 22
+@dir 22권_브랜치병합과원격저장소
+@title Python 학습 22권
+@subtitle 5-3 브랜치·병합·충돌 해결과 5-4 원격 저장소 clone·push·pull
+@clean _work
+@unit 5-3 = 5 Git 브랜치 만들기 | git branch·checkout -b(switch -c)·브랜치마다 다른 파일·merge(Fast-forward, 병합 커밋)·log --graph·branch -d와 -D·충돌(CONFLICT)·충돌 표시 고치기·merge --abort
+@unit 5-4 = 5 Git 원격 저장소에 올리기 | 원격 저장소(bare)·remote add origin·remote -v·push --set-upstream·clone·브랜치 push -u·원격 브랜치 지우기·pull·push 거절과 pull 후 push·push한 커밋은 reset 대신 revert
+
+21권에서는 내 PC 안의 저장소 하나에 기록하고 되돌렸습니다. 팀으로 일하면 여러 사람이 같은 프로젝트를 동시에 고치므로, 각자 **브랜치**(가지)에서 작업한 뒤 합치고(5-3), 모두가 함께 쓰는 **원격 저장소**에 올리고 받아 옵니다(5-4). 수업(09/07~09/08)은 GitHub에 조직(Organization)과 저장소를 만들고 팀장·팀원이 push·pull request·pull을 했습니다. 이 교재는 GitHub 계정 없이도 똑같이 연습할 수 있도록 **내 PC 안의 원격용 저장소**를 GitHub 대신 씁니다. 명령은 GitHub를 쓸 때와 같고, 주소만 다릅니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+5-3: git branch로 브랜치 보기, git checkout -b(또는 git switch -c)로 만들고 이동, 브랜치마다 파일이 다르게 보이는 것, git merge(Fast-forward와 병합 커밋), git log --graph, git branch -d와 -D(수업 09/08), 같은 줄을 고쳐 생기는 충돌과 해결, git merge --abort. 5-4: git init --bare로 원격용 저장소 만들기, git remote add origin, git push --set-upstream origin master(수업 09/07), git clone, 작업 브랜치 push와 병합(풀 리퀘스트 대신), 원격 브랜치 지우기, git pull origin master, 먼저 올라간 변경이 있을 때 push가 거절되는 이유와 해결, 이미 push한 커밋을 되돌리는 법(21권에서 미룬 내용).
+## 준비 확인
+**필요한 환경** 21권과 같이 Git만 있으면 됩니다(이 PC는 Git 2.56.1). GitHub 계정·로그인·인터넷은 이 권의 실습에 필요하지 않습니다. Python 라이브러리도, DB도 쓰지 않습니다.
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자는 이 PC에서 Git 2.56.1(Windows)로 실제 실행해 붙인 결과입니다. 명령은 명령 프롬프트(cmd)에서 실행했고, 앞의 "(.venv) _work\test-repo>"는 명령을 실행한 폴더입니다. 커밋 번호는 실행할 때마다 달라지므로 내 화면과 달라도 정상입니다. △ 표시는 이 PC에서 확인하지 못한 내용(GitHub 웹 화면, 로그인 등)입니다.
+**연습 폴더** 결과는 권 폴더 안의 _work 폴더에서 만들었습니다(ZIP에는 넣지 않음). 그 안에 팀장 저장소 test-repo, 원격 저장소 remote.git, 팀원 저장소 member를 차례로 만듭니다. 직접 할 때는 C:\GitStudy처럼 **새로 만든 빈 폴더**에서 하고, 이름과 이메일은 저장소마다 정합니다(--global을 쓰지 않음).
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 5 실습 12~19 | 직접 명령으로 합니다. 연습 폴더는 practice/make_start.py로 만들고, 바꿔 넣을 파일은 practice/02_edits |
+| 5 실습 20 | practice/01_git/20_fill.py |
+| 5 실습 21 | 직접 만들고, 확인은 practice/01_git/21_make_it_check.py |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+> 관련 수업 기록: Slack 09/07(GitHub 조직·저장소, remote·push, clone, checkout -b, push -u, pull request와 충돌 해결, 로컬 브랜치 삭제, pull, 팀장·팀원 루틴), 09/08(pull, reset 뒤 새 브랜치로 push, branch -D, Git 작업 루틴 정리). 실습 번호는 21권에 이어 5 실습 12부터입니다.
+
+# 5 Git 브랜치 만들기
+## 5 실습 12 문제 보기
+21권처럼 test-repo를 만들고 첫 커밋을 한 뒤, 빼기 기능을 만들 작업용 브랜치 feature-sub를 만듭니다. 이번 권의 test-repo는 팀장의 저장소라서 이름을 "팀장"으로 정합니다. 21권에서 한 준비 명령은 &&로 이어 한 줄로 실행했습니다(앞 명령이 성공하면 다음 명령을 실행).
+{{shell:_work|py ..\practice\make_start.py test-repo}}
+{{shell:_work/test-repo|git init -q && git config user.name "팀장" && git config user.email "leader@example.com" && git add --all && git commit -q -m "첫 번째 커밋"}}
+{{shell:_work/test-repo|git branch}}
+{{shell:_work/test-repo|git checkout -b feature-sub}}
+{{shell:_work/test-repo|git branch}}
+feature-sub 브랜치에서 calc.py에 빼기를 더하고 커밋합니다.
+{{shell:_work/test-repo|copy /Y ..\..\practice\02_edits\calc_sub.py calc.py >nul}}
+{{shell:_work/test-repo|git commit -am "빼기 추가"}}
+{{shell:_work/test-repo|py calc.py}}
+master로 돌아가면 calc.py는 어떻게 보일까요?
+{{shell:_work/test-repo|git checkout master}}
+{{shell:_work/test-repo|py calc.py}}
+{{shell:_work/test-repo|git log --oneline --all --decorate}}
+## 개념과 원리
+**브랜치**는 커밋 기록의 갈래입니다. 처음에는 master 하나뿐이고, `git checkout -b 이름`은 지금 커밋에서 새 갈래를 만들고 그리로 옮겨 갑니다(수업 09/07의 git checkout -b khs-test). `git branch`의 * 표시가 지금 있는 브랜치입니다. 새 브랜치에서 한 커밋은 그 브랜치에만 있어서, master로 돌아가면 작업 폴더의 파일도 master의 내용으로 바뀝니다. 그래서 여러 기능을 브랜치마다 나눠 만들어도 서로 섞이지 않습니다.
+|@ 4 | 6 |
+| 명령 | 하는 일 |
+| git branch | 브랜치 목록, * 는 지금 브랜치 |
+| git checkout -b 이름 | 새 브랜치를 만들고 이동. 새 명령으로는 git switch -c 이름 |
+| git checkout 이름 | 그 브랜치로 이동. 새 명령으로는 git switch 이름 |
+| git log --oneline --all --decorate | 모든 브랜치의 커밋과 그 끝에 붙은 브랜치 이름. (HEAD -> master)는 지금 있는 곳 |
+> 브랜치를 옮기기 전에는 git status로 커밋하지 않은 변경이 없는지 봅니다. 변경이 남아 있으면 그대로 따라오거나, 이동이 거절됩니다(오류 표 참고).
+
+# 5 Git 브랜치 합치기
+## 5 실습 13 문제 보기
+feature-sub의 빼기 기능을 master에 합칩니다. 합치는 명령은 **받는 쪽 브랜치(master)에서** 실행합니다. 합친 뒤에는 다 쓴 브랜치를 지웁니다.
+{{shell:_work/test-repo|git merge feature-sub}}
+{{shell:_work/test-repo|git log --oneline}}
+{{shell:_work/test-repo|git branch -d feature-sub}}
+{{shell:_work/test-repo|git branch}}
+합치지 않은 브랜치는 -d로 지워지지 않습니다. 시험용 브랜치를 만들어 커밋한 뒤 master로 돌아와 지워 봅니다(수업 09/08의 git branch -D newbranch).
+{{shell:_work/test-repo|git checkout -q -b try-branch && echo 시험 > try.txt && git add try.txt && git commit -q -m "시험 커밋" && git checkout -q master}}
+{{shell:_work/test-repo|git branch -d try-branch}}
+{{shell:_work/test-repo|git branch -D try-branch}}
+## 개념과 원리
+master에 새 커밋이 없는 동안 feature-sub만 앞으로 나갔다면, 합칠 때 master의 이름표를 feature-sub의 끝으로 옮기기만 하면 됩니다. 이것을 **Fast-forward**(빨리 감기)라 하고 새 커밋이 생기지 않습니다.
+|@ 4 | 6 |
+| 명령 | 하는 일 |
+| git merge 브랜치 | 그 브랜치의 커밋을 지금 브랜치로 합침 |
+| git branch -d 브랜치 | 이미 합친 브랜치 지우기. 안 합친 커밋이 있으면 거절(not fully merged) |
+| git branch -D 브랜치 | 안 합친 커밋이 있어도 강제로 지우기. 그 커밋은 버려짐(reflog로는 찾을 수 있음) |
+
+# 5 Git 병합 커밋
+## 5 실습 14 문제 보기
+이번에는 feature-mul 브랜치에서 곱하기를 만드는 동안 master에서도 README.md를 고쳤습니다. 두 갈래가 모두 앞으로 나갔을 때 합치면 어떻게 될까요?
+{{shell:_work/test-repo|git checkout -b feature-mul}}
+{{shell:_work/test-repo|copy /Y ..\..\practice\02_edits\calc_mul.py calc.py >nul}}
+{{shell:_work/test-repo|git commit -am "곱하기 추가"}}
+{{shell:_work/test-repo|git checkout master}}
+{{shell:_work/test-repo|copy /Y ..\..\practice\02_edits\README_v2.md README.md >nul}}
+{{shell:_work/test-repo|git commit -am "README 고침"}}
+{{shell:_work/test-repo|git merge --no-edit feature-mul}}
+{{shell:_work/test-repo|git log --oneline --graph}}
+{{shell:_work/test-repo|py calc.py}}
+{{shell:_work/test-repo|git branch -d feature-mul}}
+## 개념과 원리
+두 브랜치가 각자 커밋을 가졌으면 Git은 양쪽 변경을 모두 담은 **병합 커밋**(merge commit)을 새로 만듭니다("Merge made by the 'ort' strategy"). 서로 다른 파일(calc.py와 README.md)을 고쳤거나, 같은 파일이라도 다른 곳을 고쳤으면 Git이 알아서 합칩니다. `git log --graph`의 | 와 / \ 선은 갈라졌다 다시 만난 기록을 그림으로 보여 줍니다.
+`--no-edit`은 병합 커밋 메시지를 편집기로 묻지 않고 "Merge branch 'feature-mul'"로 정하라는 뜻입니다. 빼면 편집기(Git Bash는 vim)가 열리고, 저장하고 닫으면 병합이 끝납니다.
+
+# 5 Git 충돌 해결
+## 5 실습 15 문제 보기
+팀원은 hello-team 브랜치에서, 팀장은 master에서 hello.py의 **같은 줄**을 다르게 고쳤습니다. 합치면 Git은 어느 쪽을 고를까요?
+{{shell:_work/test-repo|git checkout -b hello-team}}
+{{shell:_work/test-repo|copy /Y ..\..\practice\02_edits\hello_team.py hello.py >nul}}
+{{shell:_work/test-repo|git commit -am "팀원이 인사 고침"}}
+{{shell:_work/test-repo|git checkout master}}
+{{shell:_work/test-repo|copy /Y ..\..\practice\02_edits\hello_leader.py hello.py >nul}}
+{{shell:_work/test-repo|git commit -am "팀장이 인사 고침"}}
+{{shell:_work/test-repo|git merge hello-team}}
+{{shell:_work/test-repo|git status}}
+{{shell:_work/test-repo|type hello.py}}
+## 충돌 고치기
+Git은 고르지 않고 두 내용을 모두 파일에 적은 뒤 멈춥니다. 사람이 파일을 열어 <<<<<<<, =======, >>>>>>> 표시 줄을 지우고 알맞은 내용으로 고친 뒤 add와 commit을 하면 병합이 끝납니다. 교재는 고친 파일(practice/02_edits/hello_fixed.py)로 바꿔 넣습니다.
+{{file:practice/02_edits/hello_fixed.py}}
+{{shell:_work/test-repo|copy /Y ..\..\practice\02_edits\hello_fixed.py hello.py >nul}}
+{{shell:_work/test-repo|git add hello.py}}
+{{shell:_work/test-repo|git commit --no-edit}}
+{{shell:_work/test-repo|git log --oneline --graph -4}}
+{{shell:_work/test-repo|git branch -d hello-team}}
+## 개념과 원리
+|@ 3 | 7 |
+| 충돌 표시 | 뜻 |
+| <<<<<<< HEAD | 여기부터 지금 브랜치(master, 받는 쪽)의 내용 |
+| ======= | 위와 아래를 나누는 줄 |
+| >>>>>>> hello-team | 여기까지 합치려는 브랜치(hello-team)의 내용 |
+충돌은 오류가 아니라 "둘 다 같은 곳을 고쳤으니 사람이 정해 달라"는 뜻입니다. 한쪽만 남겨도, 둘을 섞어도 됩니다. 표시 줄 세 개를 모두 지웠는지 확인한 뒤 git add로 "해결했음"을 알립니다. 합치기를 그만두고 merge 전으로 돌아가려면 `git merge --abort`를 씁니다.
+수업(09/07)은 이 과정을 GitHub 웹 화면의 풀 리퀘스트에서 했습니다. 편집기 안의 <<<<<<< khs-test ... >>>>>>> master 줄을 지우고 정상 코드로 고친 뒤 'Mark as resolved', 'Commit merge'를 눌렀고, 하는 일은 위의 명령과 같습니다.
+?? GitHub 풀 리퀘스트 화면의 버튼 이름과 순서('Compare & pull request', 'Able to merge'/'Can't automatically merge', 'Resolve conflicts', 'Mark as resolved', 'Merge pull request', 'Delete branch')는 수업 기록(09/07)을 옮긴 것이고, 이 교재에서 GitHub에 접속해 확인하지 않았습니다.
+
+# 5 Git 원격 저장소에 올리기
+## 5 실습 16 문제 보기
+수업은 GitHub에서 저장소를 만들고 그 주소를 origin으로 등록해 push했습니다. 이 교재는 같은 일을 하는 **원격용(bare) 저장소** remote.git을 _work 폴더 안에 만들어 GitHub 대신 씁니다.
+{{shell:_work|git init --bare remote.git}}
+{{shell:_work|dir /b remote.git}}
+{{shell:_work/test-repo|git remote add origin ../remote.git}}
+{{shell:_work/test-repo|git remote -v}}
+{{shell:_work/test-repo|git push --set-upstream origin master}}
+{{shell:_work/test-repo|git status}}
+## 개념과 원리
+**bare 저장소**는 작업 폴더 없이 .git 안의 내용(HEAD, objects, refs 등)만 있는 저장소입니다. 아무도 그 안에서 파일을 고치지 않고, 여러 사람이 push·pull만 하는 곳이라 원격 저장소로 씁니다. GitHub의 저장소도 서버 안에서는 이런 모양으로 보관됩니다.
+|@ 4 | 6 |
+| 명령 | 하는 일 |
+| git remote add origin 주소 | 원격 저장소에 origin이라는 별명을 붙임(별명은 보통 origin) |
+| git remote -v | 등록한 원격 저장소와 주소 확인(fetch는 받기, push는 올리기) |
+| git push --set-upstream origin master | master를 origin에 올리고, 앞으로 이 브랜치의 짝을 origin/master로 정함. 짧게 -u |
+| git push / git pull | 짝을 정한 뒤에는 origin master를 빼도 됨 |
+git status의 "Your branch is up to date with 'origin/master'"는 내 master와 원격의 master가 같다는 뜻입니다. 앞으로 커밋하면 "ahead of"(내가 앞섬, push 필요), 원격이 앞서면 "behind"(pull 필요)로 바뀝니다.
+> 수업의 주소는 https://github.com/조직이름/test-repo.git였고, 이 교재의 주소는 ../remote.git(한 칸 위 폴더의 remote.git)입니다. 주소만 다르고 명령은 같습니다.
+?? GitHub 주소로 처음 push하면 로그인 창(Git Credential Manager)이 뜨고, 브라우저로 GitHub에 로그인하거나 토큰을 넣어야 합니다. GitHub의 새 저장소 기본 브랜치가 main이면 master 대신 main으로 push하거나 Settings에서 기본 브랜치를 바꿉니다(수업 09/07). 이 교재에서는 GitHub에 로그인하거나 push하지 않아 확인하지 않았습니다.
+
+# 5 Git 팀원이 clone해서 브랜치 올리기
+## 5 실습 17 문제 보기
+팀원이 원격 저장소를 통째로 받아(clone) 자기 저장소 member를 만들고, 작업 브랜치에서 d.py를 만들어 올립니다(수업 09/07의 홍길동의 커밋1). 팀원도 이름과 이메일을 그 저장소에만 정합니다.
+{{shell:_work|git clone remote.git member}}
+{{shell:_work/member|git config user.name "팀원" && git config user.email "member@example.com"}}
+{{shell:_work/member|git log --oneline -3}}
+{{shell:_work/member|git checkout -b member-work}}
+{{shell:_work/member|copy /Y ..\..\practice\02_edits\d.py d.py >nul}}
+{{shell:_work/member|git add d.py}}
+{{shell:_work/member|git commit -m "팀원의 커밋1"}}
+{{shell:_work/member|git push -u origin member-work}}
+## 풀 리퀘스트 대신 직접 합치기
+수업은 여기서 GitHub의 풀 리퀘스트로 member-work를 master에 합치고(Merge pull request), 원격 브랜치를 지웠습니다(Delete branch). 이 교재는 같은 일을 명령으로 합니다.
+{{shell:_work/member|git checkout master}}
+{{shell:_work/member|git merge member-work}}
+{{shell:_work/member|git push origin master}}
+{{shell:_work/member|git push origin --delete member-work}}
+{{shell:_work/member|git branch -d member-work}}
+## 개념과 원리
+`git clone 주소 폴더`는 원격 저장소의 모든 기록을 받아 새 폴더에 저장소를 만들고, 그 주소를 origin으로 등록하고, master의 짝(origin/master)까지 정해 줍니다. 그래서 팀원은 git init이나 git remote add를 할 필요가 없습니다. `git push -u origin 브랜치`는 그 브랜치를 원격에 처음 올리면서 짝을 정하고, -u는 처음 한 번만 씁니다(수업 09/07).
+**풀 리퀘스트**(pull request)는 "내 브랜치를 master에 합쳐 주세요"라는 요청을 GitHub 화면에 올리는 것입니다. 다른 팀원이 바뀐 내용을 보고 의견을 남긴 뒤 합치므로, 혼자 master에 바로 push하는 것보다 안전합니다. 합치는 일 자체는 위의 git merge와 같습니다.
+
+# 5 Git 받아 오기와 push 거절
+## 5 실습 18 문제 보기
+팀장 저장소에는 아직 팀원의 d.py가 없습니다. pull로 받아 옵니다(수업 09/07의 팀장 pull).
+{{shell:_work/test-repo|git pull origin master}}
+{{shell:_work/test-repo|py d.py}}
+이번에는 팀장과 팀원이 각자 메모 파일을 만들어 커밋했습니다. 팀장이 먼저 push하고, 그 사실을 모르는 팀원이 push합니다.
+{{shell:_work/test-repo|copy /Y ..\..\practice\02_edits\note_leader.txt note_leader.txt >nul && git add note_leader.txt && git commit -q -m "팀장 메모" && git push -q}}
+{{shell:_work/member|copy /Y ..\..\practice\02_edits\note_member.txt note_member.txt >nul && git add note_member.txt && git commit -q -m "팀원 메모"}}
+{{shell:_work/member|git push}}
+{{shell:_work/member|git pull --no-edit origin master}}
+{{shell:_work/member|git log --oneline --graph -4}}
+{{shell:_work/member|git push}}
+{{shell:_work/test-repo|git pull -q && dir /b *.txt}}
+## 개념과 원리
+`git pull origin master`는 원격의 master를 받아 와서(fetch) 지금 브랜치에 합치는(merge) 두 일을 한 번에 합니다. 원격에 내가 모르는 커밋이 있으면 push는 거절됩니다("rejected ... fetch first"). 그대로 덮어쓰면 다른 사람의 커밋이 사라지기 때문입니다. 그래서 **push 전에 pull**이 팀 작업의 기본 순서입니다.
+양쪽에 서로 다른 커밋이 있으면 pull은 5 실습 14처럼 병합 커밋을 만들어 합칩니다. Windows용 Git을 기본 설정으로 설치하면 pull.rebase=false(병합으로 합치기)가 정해지기 때문입니다. --no-edit은 병합 커밋 메시지를 묻지 않게 하며, 빼면 메시지 편집기가 열립니다. 서로 다른 파일을 고쳤으니 충돌 없이 합쳐졌고, 같은 줄을 고쳤다면 이때 충돌이 나서 5 실습 15처럼 고친 뒤 add·commit·push 합니다.
+?? 이 설정이 없는 Git(다른 운영체제 등)은 갈라진 기록을 pull할 때 "Need to specify how to reconcile divergent branches"라며 멈춥니다. 그때는 git pull --no-rebase origin master로 하거나 저장소에 git config pull.rebase false를 정합니다. 이 PC는 설정이 있어 멈추는 화면을 확인하지 못했습니다.
+> clone으로 만든 member 저장소의 origin 주소는 remote.git의 전체 경로로 저장됩니다. 교재 화면에서는 앞부분을 줄여 _work/remote.git으로 보입니다.
+|@ 3 | 7 |
+| 수업 09/08 작업 루틴 | 명령 |
+| (1) 작업 브랜치 생성·이동 | git checkout -b 브랜치 |
+| (2)~(4) 코드 작업, 스테이징, 커밋 | git add --all, git commit -m "메시지" |
+| (5) 푸시 | git push -u origin 브랜치 (처음), 그 뒤 git push |
+| (6) 원격에서 master와 병합 | GitHub 풀 리퀘스트 (이 교재는 5 실습 17처럼 git merge) |
+| (7) master에서 풀 | git checkout master, git pull origin master |
+
+# 5 Git push한 커밋 되돌리기
+## 5 실습 19 문제 보기
+21권에서 "이미 push한 커밋에는 reset을 쓰지 않는다"고만 하고 미뤘던 내용을 확인합니다. 팀장이 잘못 고친 커밋을 push해 버렸습니다. reset --hard로 지우면 원격에서도 사라질까요?
+{{shell:_work/test-repo|copy /Y ..\..\practice\02_edits\calc_bad.py calc.py >nul}}
+{{shell:_work/test-repo|git commit -am "잘못 고친 커밋"}}
+{{shell:_work/test-repo|git push -q}}
+{{shell:_work/test-repo|git reset --hard HEAD~1}}
+{{shell:_work/test-repo|git status}}
+{{shell:_work/test-repo|git push}}
+reset은 내 저장소의 기록만 지우고, 원격과 팀원에게 이미 간 커밋은 그대로입니다. pull하면 지운 커밋이 다시 돌아옵니다. 그래서 push한 커밋은 revert로 되돌리는 새 커밋을 만들어 올립니다.
+{{shell:_work/test-repo|git pull -q && git log --oneline -2}}
+{{shell:_work/test-repo|git revert --no-edit HEAD}}
+{{shell:_work/test-repo|git push -q}}
+{{shell:_work/member|git pull -q && py calc.py}}
+{{shell:_work/member|git log --oneline -3}}
+## 개념과 원리
+reset으로 내 기록을 원격보다 뒤로 돌리면 git status는 "behind"(원격이 앞섬)라고 하고, push는 원격의 커밋을 지우게 되므로 거절됩니다("non-fast-forward"). revert는 기록을 지우지 않고 반대 변경을 더하므로 그대로 push할 수 있고, 팀원도 pull 한 번으로 고친 상태를 받습니다.
+?? git push --force(강제 push)를 쓰면 거절을 무시하고 원격 기록을 내 기록으로 덮어씁니다. 팀원이 이미 받은 커밋과 어긋나 팀원의 pull이 꼬이므로 팀 저장소에서는 쓰지 않습니다. 이 교재에서는 실행해 확인하지 않았습니다.
+수업(09/08)은 reset을 한 뒤 원격의 master에 바로 올리지 않고 새 브랜치(newbranch)를 만들어 push했습니다. 원격 master를 덮어쓰지 않으면서, 풀 리퀘스트로 고친 내용을 합치려는 방법입니다.
+
+# 5 Git 명령 빈칸을 완성하기
+## 5 실습 20 두 사람이 원격 저장소 함께 쓰기
+파이썬의 subprocess로 원격 저장소 하나와 두 사람(a, b)의 복사본을 만들어 git 명령을 차례로 실행합니다(임시 폴더에서 하고 끝나면 지움). 빈칸 두 곳을 고쳐 완성 조건처럼 나오게 하세요.
+{{file:practice/01_git/20_fill.py}}
+## 처음 상태로 실행하면
+a가 메모 2를 원격에 올리지 않아 b가 받지 못했고, b는 fix 브랜치에 그대로 있어서 fix를 fix에 합치는 일만 했습니다.
+{{run:practice/01_git/20_fill.py}}
+## 완성 조건
+|@ 3 | 4 | 3 |
+| 줄 | 나와야 하는 결과 | 내 결과 |
+| (1) b의 memo | ['1', '2'] |  |
+| (2) b의 지금 브랜치 | master |  |
+| (3) b master의 memo | ['1', '2', '3'] |  |
+| (4) a의 memo | ['1', '2', '3'] |  |
+막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답 명령과 다음 학습]]에 있습니다.
+
+# 5 Git 예제를 가리고 만들기
+## 5 실습 21 팀 저장소 만들기
+앞의 예제를 보지 말고, 새 폴더 team-study 안에 원격 저장소 team.git, 팀장 저장소 leader, 팀원 저장소 member를 만들어 다음 조건을 모두 채우세요. 두 사람이 hello.py의 같은 줄을 다르게 고쳐 충돌을 만들고 해결하는 것이 핵심입니다.
+|@ 4 | 6 |
+| 조건 | 확인 방법 |
+| team.git은 git init --bare로 만듦 | dir team.git 에 HEAD, objects, refs |
+| leader와 member의 origin이 team.git | git remote -v |
+| 두 저장소 모두 이 저장소에만 user.name, user.email | git config --local --list |
+| 원격 master에 충돌을 해결한 병합 커밋이 있음 | git log --oneline --graph |
+| 충돌 표시 줄이 남지 않음 | <<<<<<< 가 파일에 없음 |
+| leader와 member 모두 pull해서 원격과 같음 | git status 가 up to date |
+| 남은 변경 없음 | nothing to commit, working tree clean |
+다 만든 뒤 team-study가 있는 폴더에서 확인 스크립트를 실행합니다(`py 경로\21_make_it_check.py`, 다른 이름이면 뒤에 폴더 이름). 확인 스크립트는 저장소를 읽기만 합니다. 아직 만들지 않았으면 이렇게 나옵니다.
+{{run:practice/01_git/21_make_it_check.py}}
+## 스스로 확인하기
+1. 확인 스크립트가 여덟 항목 모두 O와 "성공"을 출력하나요?
+2. member에서 git log --oneline --graph를 보고, 어느 커밋이 누구의 것인지 설명할 수 있나요?
+3. 더 해 보기: 팀원 역할로 push하기 전에 pull을 빼먹어 거절당한 뒤, pull로 받아 합치고 다시 push해 봅니다.
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답 명령과 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 5 실습 20 빈칸 힌트
+1. b가 받으려면 a가 먼저 올려야 합니다. 다른 줄처럼 git(a, "push", "-q", "origin", "master")를 넣습니다.
+2. 합치는 명령은 받는 쪽 브랜치에서 실행합니다(5 실습 13). fix가 아니라 master로 checkout합니다.
+## 5 실습 21 혼자 만들기 힌트
+1. 순서는 5 실습 16(bare, remote add, push -u) → 17(clone, 브랜치 push) → 15(같은 줄 고쳐 충돌, 해결) → 18(pull)입니다.
+2. 충돌을 만들려면 팀원이 브랜치에서 hello.py를 고쳐 push하고, 팀장도 master에서 같은 줄을 다르게 고쳐 push한 뒤, 팀원이 master를 pull하고 자기 브랜치를 merge합니다.
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| error: Your local changes ... would be overwritten by checkout | 커밋하지 않은 변경이 있어 브랜치를 옮길 수 없습니다. 커밋하거나 git restore로 버린 뒤 이동합니다 |
+| error: the branch '...' is not fully merged | 합치지 않은 커밋이 있습니다. 필요 없으면 git branch -D (5 실습 13) |
+| CONFLICT (content): Merge conflict in 파일 | 같은 곳을 고쳤습니다. 파일의 표시 줄을 지우고 고친 뒤 add, commit (5 실습 15) |
+| 충돌 중에 그만두고 싶음 | git merge --abort |
+| ! [rejected] ... (fetch first) | 원격에 내가 모르는 커밋이 있습니다. git pull 뒤 push (5 실습 18) |
+| fatal: Need to specify how to reconcile divergent branches | git pull --no-rebase origin master 또는 git config pull.rebase false (5 실습 18의 △) |
+| ! [rejected] ... (non-fast-forward) | 내 기록이 원격보다 뒤이거나 갈라졌습니다. reset으로 지웠다면 pull 후 revert (5 실습 19) |
+| fatal: 'origin' does not appear to be a git repository | git remote add origin 주소를 하지 않았거나 주소가 틀렸습니다. git remote -v로 확인 |
+| fatal: refusing to merge unrelated histories | 따로 init한 두 저장소를 합칠 때입니다. 수업 09/07처럼 git pull origin master --allow-unrelated-histories |
+| error: src refspec master does not match any | 커밋이 하나도 없거나 브랜치 이름이 main입니다. git branch로 이름 확인 |
+
+# 해답 명령과 다음 학습
+## 5 실습 20 해답
+{{file:practice/answers/05_20_fill_answer.py}}
+{{run:practice/answers/05_20_fill_answer.py}}
+## 5 실습 21 해답
+명령 순서의 한 예입니다.
+{{file:practice/answers/05_21_make_it_answer.txt}}
+같은 순서를 임시 폴더에서 실행하고 확인 스크립트로 검사한 결과입니다(확인용 스크립트 answers/05_21_make_it_answer.py, 끝나면 임시 폴더를 지움).
+{{run:practice/answers/05_21_make_it_answer.py}}
+## 예상 질문의 답
+5 실습 12에서 master로 돌아가면 calc.py에 빼기가 없습니다(feature-sub에만 있는 커밋). 5 실습 15에서 Git은 어느 쪽도 고르지 않고 둘 다 적은 뒤 사람에게 맡깁니다. 5 실습 19에서 reset --hard는 내 저장소만 바꾸므로 원격의 커밋은 그대로이고, pull하면 다시 돌아옵니다.
+## 다음 날 복습하기
+교재를 보지 말고 5 실습 21을 처음부터 다시 해 봅니다. 이번에는 브랜치 이름과 고칠 파일을 바꾸고, 충돌을 merge --abort로 한 번 취소했다가 다시 merge해서 해결하면 성공입니다. 막히면 [[쪽:5 Git 충돌 해결]]과 [[쪽:5 Git 받아 오기와 push 거절]]의 설명을 다시 읽습니다.
+## 22권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음 권은 5-5 팀 작업 순서와 변경사항 통합과 5-6 개발 환경과 배포 환경의 차이입니다. 이번 권의 브랜치·풀 리퀘스트·pull 루틴을 팀 규칙으로 정리하고, 내 PC(개발)와 서버(배포)에서 설정과 파일이 어떻게 달라지는지 배웁니다.

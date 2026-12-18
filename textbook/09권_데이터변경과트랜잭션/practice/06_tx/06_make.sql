@@ -1,0 +1,4 @@
+-- 09권 · 2 실습 19 혼자 만들기
+-- 도서 대출 테이블 study_book(id 자동 증가 기본키, title 필수, author, stock 기본값 1, stock은 0 이상)을 만들고
+-- 1) 책 3권을 넣고   2) 'Python 입문'의 stock을 1 줄이고   3) stock이 0인 책 목록을 조회하세요.
+-- 4) stock을 -1로 바꾸는 update가 거부되는지 확인하세요.

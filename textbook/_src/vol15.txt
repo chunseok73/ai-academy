@@ -1,0 +1,305 @@
+@vol 15
+@dir 15권_시각화와웹자료수집
+@title Python 학습 15권
+@subtitle 3-7 Matplotlib과 Seaborn 시각화와 3-8 Requests와 BeautifulSoup 웹 자료 수집
+@python _pyenv
+@exclude duration_hist.png my_chart.png prices.csv
+@unit 3-7 = 3 Matplotlib 선 그래프 그리기 | plot·title/label·한글 글꼴·subplot·scatter/bar/pie/hist·df.plot·savefig·Seaborn
+@unit 3-8 = 3 BeautifulSoup HTML에서 태그 꺼내기 | BeautifulSoup·find/select·Requests·상태 코드·인코딩·read_html·표→차트
+
+14권에서는 data.csv의 분포와 상관관계를 숫자로 요약했습니다. 숫자만으로는 한눈에 보이지 않는 모양을 그래프로 그리는 것이 **시각화**입니다. 이 권의 앞부분은 수업(08/20)의 Matplotlib·Seaborn 코드로 그래프를 그리고, 뒷부분은 수업(08/24)의 Requests·BeautifulSoup 코드로 웹 페이지에서 자료를 꺼내 표와 차트로 만듭니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+3-7: plot과 선 모양(마커·선 종류·색), 제목·축 이름·격자, 한글 글꼴, subplot, scatter·bar·pie·hist, DataFrame의 plot, savefig로 저장, Seaborn의 boxplot·regplot·heatmap. 3-8: BeautifulSoup의 find·find_all, CSS 선택자 select, Requests의 요청과 응답(상태 코드·Content-Type·인코딩), 실제 사이트에 요청할 때 지킬 점, read_html로 웹 표를 DataFrame으로 바꾸어 차트로 그리기.
+## 준비 확인
+**필요한 환경** 13권의 가상환경(.venv)에 matplotlib, seaborn, requests, beautifulsoup4, lxml이 있어야 합니다. 없으면 가상환경을 켜고 아래처럼 설치합니다. DB는 쓰지 않습니다. 3 실습 52만 인터넷 연결이 필요하고, 나머지 웹 실습은 내 PC 안에서만 동작하는 연습 사이트를 씁니다.
+```
+pip install matplotlib seaborn requests beautifulsoup4 lxml
+cd 15권_시각화와웹자료수집
+.\.venv\Scripts\python.exe .\practice\07_plot\41_line.py
+```
+> 수업에서는 pip install bs4로 설치했습니다. bs4는 beautifulsoup4를 설치해 주는 이름이라 결과는 같습니다.
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자와 그림은 이 PC의 Python 3.14.5, matplotlib 3.11.2, seaborn 0.13.2, requests 2.34.2, beautifulsoup4 4.15.0으로 실제 실행해 붙인 결과입니다. 그림은 창을 띄우는 대신 plt.show()를 부를 때의 그래프를 파일로 저장해 실었습니다. 직접 실행하면 같은 그림이 창으로 뜨고, 창을 닫아야 다음 줄로 넘어갑니다. △ 표시는 이 PC에서 실행해 보지 못한 내용입니다.
+**연습 사이트** practice/site의 HTML 파일들은 이 교재가 만든 연습용 페이지입니다. practice/08_web/local_site.py의 start()가 이 폴더를 내 PC 안의 웹 서버(http://127.0.0.1:임의 포트)로 열어 줍니다. 그래서 실제 사이트에 요청을 여러 번 보내지 않고도 Requests를 연습할 수 있고, 몇 번을 실행해도 같은 결과가 나옵니다. "연습전자(가상)"의 시세는 실제 종목이 아닌 가상 자료입니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 3 실습 41~48 | practice/07_plot |
+| 3 실습 49~55 | practice/08_web (local_site.py는 연습 서버 도우미) |
+| 연습 사이트 | practice/site (index.html, ranking.html, price_1.html, price_2.html) |
+| 데이터 | practice/data (data.csv, 14권과 같은 파일) |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+> 관련 수업 기록: Slack 08/20(Matplotlib 선·점·색, subplot, scatter·bar·pie·hist, Seaborn), 08/24(BeautifulSoup, Requests, 실시간 검색어·종가 수집). 학습화면.html의 3-7, 3-8 줄에서 바로 열 수 있습니다.
+
+# 3 Matplotlib 선 그래프 그리기
+## 3 실습 41 문제 보기
+같은 숫자 여섯 개도 선의 모양·색·점에 따라 다르게 보입니다. 세 줄의 plot이 각각 어떤 선을 그릴지 먼저 예상해 보세요.
+{{file:practice/07_plot/41_line.py}}
+## 결과 예상과 실행
+{{plot:practice/07_plot/41_line.py}}
+## 개념과 원리
+`plt.plot(y)`처럼 값을 하나만 주면 x는 0, 1, 2, ...가 됩니다. plot을 여러 번 부르면 한 그래프에 선이 겹쳐 그려지고, 색은 차례로 바뀝니다. `plt.show()`를 불러야 화면에 그래프 창이 뜹니다.
+|@ 3 | 7 |
+| 쓰는 법 | 뜻 |
+| "o--r" (형식 문자열) | 마커 o + 선 종류 -- + 색 r을 한 번에. "o:g", "x" 등 |
+| marker="D" | 점 모양: o 원, x 엑스, D 다이아몬드 |
+| ls 또는 linestyle | "-" 실선, "--" 대시, ":" 점선, "-." 대시+점 |
+| color 또는 c | "r"처럼 한 글자, "red" 같은 이름, "#2a9d8f" 같은 색 코드 |
+| ms, mec, mfc | 마커 크기, 마커 테두리 색, 마커 안쪽 색 |
+**한 가지 바꾸기** 세 번째 plot의 ms=8을 ms=20으로 바꾸고, 수업 코드처럼 mec="r"을 더해 봅니다.
+
+# 3 Matplotlib 제목 축 이름 한글 글꼴
+## 3 실습 42 문제 보기
+data.csv 앞 9행의 운동 시간(Duration)과 열량(Calories)으로 선 그래프를 그립니다. (1)은 글꼴을 정하지 않고 한글 제목을 붙였고, (2)는 한글 글꼴을 정한 뒤 제목·축 이름·격자를 붙였습니다.
+{{file:practice/07_plot/42_title_label.py}}
+## 결과 예상과 실행
+{{plot:practice/07_plot/42_title_label.py}}
+## 개념과 원리
+Matplotlib의 기본 글꼴(DejaVu Sans)에는 한글이 없어서 (1)의 제목이 네모로 보입니다. 경고를 켜고 실행하면 "Glyph 50868 (\N{HANGUL SYLLABLE UN}) missing from font(s) DejaVu Sans"처럼 글자가 없다는 UserWarning이 나옵니다. (2)처럼 `plt.rcParams["font.family"] = "Malgun Gothic"`으로 한글 글꼴을 정하면 제대로 보입니다. `axes.unicode_minus = False`는 한글 글꼴에서 음수 기호(-)가 네모로 보이는 것을 막습니다. 수업(08/24)의 종가 차트는 글꼴 파일 경로(C:\Windows\Fonts\malgun.ttf)에서 이름을 읽어 같은 설정을 했습니다.
+?? Windows의 맑은 고딕으로만 확인했습니다. macOS(AppleGothic)나 Linux(나눔고딕 등)에서는 글꼴 이름이 달라 이 줄을 바꿔야 하며, 이 PC에서 확인하지 않았습니다.
+그림 (2)의 선이 오른쪽으로 갔다가 되돌아오는 것은 x값(60, 60, 60, 45, 45, ...)이 정렬되어 있지 않은데 plot은 **데이터 순서대로 점을 잇기** 때문입니다. 순서가 의미 없는 두 값의 관계는 다음 실습들의 산점도(scatter)가 알맞습니다.
+
+# 3 Matplotlib 한 창에 여러 그래프
+## 3 실습 43 문제 보기
+그래프 두 개를 한 창에 나란히 놓으려면 어떻게 할까요?
+{{file:practice/07_plot/43_subplot.py}}
+{{plot:practice/07_plot/43_subplot.py}}
+## 개념과 원리
+`plt.subplot(행, 열, 번호)`는 창을 칸으로 나누고 그중 한 칸을 고릅니다. 번호는 왼쪽 위에서 1부터 오른쪽으로 셉니다. 고른 뒤에 부르는 plot과 title은 그 칸에 들어갑니다. `plt.suptitle`은 모든 칸 위의 전체 제목입니다. (1, 2, ...)를 (2, 1, ...)로 바꾸면 위아래로 놓입니다.
+> 같은 일을 `fig, axes = plt.subplots(1, 2)`로 칸들을 한꺼번에 만든 뒤 `axes[0].plot(...)`처럼 칸을 골라 그리는 방법도 있습니다. 3 실습 46의 Seaborn에서 이 방법을 씁니다.
+
+# 3 Matplotlib 그래프 종류 고르기
+## 3 실습 44 문제 보기
+수업에서 하나씩 그린 산점도·막대·원·히스토그램을 2행 2열의 한 창에 모았습니다. 산점도와 막대는 data.csv를, 히스토그램은 수업처럼 무작위로 만든 값 500개를 씁니다.
+{{file:practice/07_plot/44_chart_types.py}}
+## 결과 예상과 실행
+{{plot:practice/07_plot/44_chart_types.py}}
+## 개념과 원리
+|@ 3 | 3 | 4 |
+| 함수 | 무엇을 보나 | 이 실습에서 |
+| scatter(x, y) | 두 값의 관계 | 운동 시간이 길수록 열량이 큼(14권 상관계수 0.92) |
+| bar(이름, 값) / barh | 항목별 크기 비교 | 60분 기록이 79개로 가장 많음 |
+| pie(값, labels=) | 전체 중 비율 | explode로 조각을 떼어 냄, startangle=90은 12시 방향에서 시작 |
+| hist(값) | 값이 어디에 몰려 있나(분포) | 평균 100 근처에 몰린 종 모양 |
+수업에서는 `numpy.random.normal(100, 2, 500)`으로 값을 만들어 실행할 때마다 그림이 조금씩 달랐습니다. 이 실습은 `default_rng(0)`으로 시작값을 고정해서 언제 실행해도 같은 값(평균 99.95)이 나옵니다. `plt.tight_layout()`은 칸끼리 제목과 눈금 글자가 겹치지 않게 간격을 맞춥니다.
+
+# 3 Matplotlib DataFrame으로 그리고 저장하기
+## 3 실습 45 문제 보기
+Pandas의 DataFrame과 Series에는 plot이 들어 있어 열 이름만으로 그래프를 그릴 수 있습니다. 그린 그래프를 PNG 파일로 저장하는 방법도 봅니다.
+{{file:practice/07_plot/45_pandas_plot.py}}
+{{plot:practice/07_plot/45_pandas_plot.py}}
+## 개념과 원리
+`df.plot(kind="scatter", x="열", y="열")`은 plt.scatter와 같은 그림을 그리고 축 이름을 열 이름으로 붙여 줍니다. kind에는 "line"(기본), "bar", "barh", "hist", "pie", "scatter" 등을 씁니다. `plt.savefig(경로, dpi=해상도)`는 지금 그래프를 파일로 저장합니다. 결과 파일은 practice/07_plot/output/duration_hist.png입니다.
+**savefig는 show보다 먼저** 부릅니다. 창으로 띄우는 환경에서는 show 창을 닫으면 그 그래프가 정리되기 때문입니다.
+?? show를 먼저 부른 뒤 savefig를 하면 빈 그림이 저장된다는 점은 창을 띄우는 환경에서 생기는 일이라, 창 없이 실행한 이 PC의 빌드에서는 확인하지 않았습니다.
+
+# 3 Seaborn 상자 그림 회귀선 히트맵
+## 3 실습 46 문제 보기
+Seaborn은 Matplotlib 위에서 통계 그래프를 짧은 코드로 그려 줍니다. 운동 시간을 "60분 이상/미만"으로 나눠 열량을 비교하고, 열끼리의 상관계수를 색으로 봅니다.
+{{file:practice/07_plot/46_seaborn.py}}
+## 결과 예상과 실행
+{{plot:practice/07_plot/46_seaborn.py}}
+## 개념과 원리
+|@ 3 | 7 |
+| 함수 | 그림 |
+| sns.boxplot(x=, y=, data=) | 상자 그림. 상자 가운데 선이 중앙값, 상자는 가운데 50%, 점은 동떨어진 값 |
+| sns.regplot(x=, y=, data=) | 산점도 + 경향을 나타내는 직선(회귀선)과 그 범위 |
+| sns.heatmap(표, annot=True) | 표의 값을 색으로. annot=True는 칸에 숫자 표시 |
+| sns.histplot, kdeplot, countplot, barplot, violinplot, pairplot 등 | 수업 08/20 코드의 주석에 16가지가 정리되어 있음 |
+Seaborn 함수는 `data=표`와 열 이름을 받습니다. `ax=axes[0]`은 subplots로 만든 칸 중 어디에 그릴지 정합니다. 히트맵의 숫자는 14권 3 실습 38의 상관계수 표와 같습니다(Duration-Calories 0.92, Pulse-Maxpulse 0.79).
+## 오류 재현 글자 열이 있는 표의 corr
+수업에서 `sns.heatmap(df.corr(), ...)`에 "#오류"라고 적었던 부분입니다. 수업의 tips 표처럼 글자 열(sex)이 섞여 있으면 corr()이 실패합니다.
+{{file:practice/07_plot/46_corr_error.py}}
+{{run:practice/07_plot/46_corr_error.py}}
+**해결** 'Female'을 숫자로 바꿀 수 없다는 오류입니다. `df.corr(numeric_only=True)`로 숫자 열만 계산하거나, 위 실습처럼 시간대 열을 만든 뒤 numeric_only=True를 씁니다.
+> 수업의 `sns.load_dataset("tips")`는 예제 표를 인터넷에서 내려받습니다. 이 교재는 인터넷 없이도 실행되도록 data.csv를 썼습니다.
+
+# 3 Matplotlib 빈칸을 완성하기
+## 3 실습 47 운동 시간별 기록 수
+운동 시간별 기록 수를 막대그래프로 그리려고 합니다. 빈칸 세 곳을 고치세요.
+{{file:practice/07_plot/47_fill.py}}
+## 처음 상태로 실행하면
+오류는 나지 않지만 선 그래프로 그려지고 제목과 x축 이름이 비어 있습니다.
+{{plot:practice/07_plot/47_fill.py}}
+## 완성 조건
+|@ 3 | 4 | 3 |
+| 항목 | 나와야 하는 결과 | 내 결과 |
+| 그래프 종류 | bar(막대 16개) |  |
+| 제목, x축 이름 | 운동 시간별 기록 수, 운동 시간(분) |  |
+| 가장 많은 운동 시간 | 60 분, 79 번 |  |
+막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답 시각화]]에 있습니다.
+
+# 3 Matplotlib 예제를 가리고 만들기
+## 3 실습 48 운동 기록 요약 그림
+앞의 예제를 보지 말고 practice/07_plot/48_make_it.py에 직접 작성하세요. subplot, scatter, hist, 한글 글꼴, savefig를 한 파일에서 씁니다. 요구사항과 성공 조건은 파일 주석에 있습니다.
+{{file:practice/07_plot/48_make_it.py}}
+## 스스로 확인하기
+1. output/my_chart.png가 만들어졌나요? 파일을 열어 창에 뜬 그림과 같은지 봅니다.
+2. 왼쪽 산점도가 오른쪽 위로 올라가는 모양인가요? 상관계수 0.92와 맞는지 생각합니다.
+3. 제목의 한글이 네모로 보이면 글꼴 설정이 그림을 그리기 전에 있는지 확인합니다.
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답 시각화]]에 있습니다.
+
+# 3 BeautifulSoup HTML에서 태그 꺼내기
+## 3 실습 49 문제 보기
+웹 페이지는 HTML이라는 글자로 되어 있습니다. 수업(08/24)의 짧은 HTML에서 제목, 첫 문단, 링크를 꺼내 봅니다.
+{{file:practice/08_web/49_bs4_basic.py}}
+## 결과 예상과 실행
+(5)에서 a 태그가 몇 개일지, (7)에서 class가 story인 p가 몇 개일지 먼저 세어 봅니다.
+{{run:practice/08_web/49_bs4_basic.py}}
+## 개념과 원리
+`BeautifulSoup(HTML 글자, "html.parser")`는 글자를 태그의 나무 구조로 바꿉니다. 그다음 태그 이름을 점으로 이어 찾아갑니다.
+|@ 3 | 7 |
+| 쓰는 법 | 결과 |
+| soup.title, soup.p, soup.a | 그 이름의 **첫 번째** 태그 |
+| .text 또는 .get_text() | 태그를 빼고 글자만 |
+| .parent, .name | 감싸고 있는 태그, 태그 이름 |
+| soup.find_all("a") | 그 이름의 태그 **모두**(리스트) |
+| soup.find(id="link3") | 조건에 맞는 첫 태그. class는 예약어라 class_="story" |
+| a["href"], a.get("href") | 속성값. 속성이 없을 때 a["href"]는 오류, get은 None |
+> 수업의 `print(soup.prettify())`는 HTML을 들여쓰기해 계층 구조로 보여 줍니다. 구조가 헷갈리면 먼저 찍어 봅니다.
+
+# 3 BeautifulSoup CSS 선택자로 목록 꺼내기
+## 3 실습 50 문제 보기
+수업에서는 포털의 실시간 이슈 키워드를 브라우저의 "검사 → Copy → Copy selector"로 찾은 선택자로 꺼냈습니다. 같은 방법을 연습 사이트의 ranking.html로 해 봅니다. 이 파일은 인터넷 없이 파일에서 바로 읽습니다.
+{{file:practice/08_web/50_select.py}}
+{{run:practice/08_web/50_select.py}}
+## 개념과 원리
+`select("CSS 선택자")`는 맞는 태그를 모두 리스트로, `select_one`은 첫 번째 하나를 돌려줍니다.
+|@ 3 | 7 |
+| 선택자 | 뜻 |
+| #keywords | id가 keywords인 태그 |
+| .word | class가 word인 태그 |
+| #keywords > li | keywords 바로 아래(자식)의 li |
+| li:nth-child(1) | 형제 중 1번째 li |
+| table.type2 td span | type2 표 안 어딘가(자손)의 span |
+세 번째 li는 광고라서 .word가 없습니다. `select_one`은 찾지 못하면 None을 돌려주므로 수업 코드처럼 `if span:`으로 확인한 뒤 글자를 꺼냅니다. 확인하지 않고 None에 get_text를 부르면 AttributeError가 납니다. `get_text(strip=True)`는 앞뒤 공백을 없앱니다(" 파이썬 설치 " → "파이썬 설치").
+
+# 3 Requests 요청과 응답 살펴보기
+## 3 실습 51 문제 보기
+브라우저가 주소를 열 때처럼 Python이 웹 서버에 **요청**하고 **응답**을 받습니다. 연습 서버에 index.html과 없는 주소를 요청하고 응답을 살펴봅니다.
+{{file:practice/08_web/51_requests_local.py}}
+## 결과 예상과 실행
+{{run:practice/08_web/51_requests_local.py}}
+## 개념과 원리
+|@ 3 | 7 |
+| 응답에서 보는 것 | 뜻 |
+| r.status_code | 200 성공, 404 주소 없음, 403 거절, 500 서버 오류 |
+| r.ok | 상태 코드가 400 미만이면 True |
+| r.headers["Content-Type"] | 무엇을 보냈나(text/html, application/json 등)와 charset(글자 인코딩) |
+| r.text | 응답 바이트를 r.encoding으로 읽은 글자 |
+| r.content | 응답 바이트 그대로(그림 파일 저장, 직접 decode할 때) |
+연습 서버는 Content-Type에 charset을 붙이지 않습니다. 그러면 requests는 HTTP 규칙대로 인코딩을 ISO-8859-1로 정하고, UTF-8로 쓴 한글이 깨진 글자 16자로 읽힙니다((4)가 False). `r.encoding = "utf-8"`로 바로잡으면 (5)처럼 제대로 읽힙니다. 13권의 CSV 인코딩과 같은 문제입니다.
+!! 같은 응답을 `BeautifulSoup(r.content, "html.parser")`처럼 바이트로 넘기면 HTML 안의 meta charset="utf-8"을 읽어 제목이 "연습 사이트"로 나왔고, `r.apparent_encoding`은 "utf-8"이었습니다(이 교재를 만들 때 따로 실행해 확인했습니다).
+> 수업에서 nate.com과 naver.com의 HTML을 그대로 찍었을 때는 서버가 charset을 알려 주어 한글이 깨지지 않았습니다. 응답 머리글을 확인하는 습관을 들이면 깨진 글자의 원인을 빨리 찾을 수 있습니다.
+
+# 3 Requests 실제 사이트에 요청하기
+## 3 실습 52 문제 보기
+이번에는 인터넷의 실제 사이트에 한 번 요청합니다. 수업 주소(포털)는 화면 구성이 자주 바뀌므로 이 교재는 python.org를 씁니다.
+{{file:practice/08_web/52_requests_web.py}}
+{{run:practice/08_web/52_requests_web.py}}
+> 실제 사이트의 결과는 사이트가 바뀌거나 인터넷이 끊기면 달라질 수 있습니다. 위 결과는 표시된 날짜에 이 PC에서 받은 것입니다. 인터넷이 없으면 requests.exceptions.ConnectionError가 납니다.
+## 개념과 원리
+**headers={"User-Agent": "Mozilla/5.0"}**는 "브라우저에서 온 요청"이라는 머리글입니다. 수업의 종가 페이지처럼 이 머리글이 없는 요청을 막는 사이트가 있습니다. **timeout=10**은 10초 안에 응답이 없으면 기다리지 않고 오류를 내게 합니다. 이 값이 없으면 응답이 안 올 때 프로그램이 멈춘 것처럼 기다릴 수 있습니다.
+**실제 사이트에서 수집할 때 지킬 점**
+|@ 3 | 7 |
+| 확인할 것 | 이유 |
+| 이용약관과 robots.txt | 사이트가 자동 수집을 허락하는 범위가 적혀 있습니다. 주소 뒤에 /robots.txt를 붙여 엽니다((5)) |
+| 요청 횟수와 간격 | 짧은 시간에 많이 요청하면 서버에 부담을 주고 차단될 수 있습니다. 여러 쪽을 받을 때는 time.sleep(1)처럼 쉬고, 필요한 쪽만 받습니다 |
+| 개인정보·저작물 | 모은 자료를 다른 곳에 올리거나 팔면 안 되는 경우가 많습니다 |
+수업(08/24)의 종가 수집 코드는 마지막 쪽(755쪽 등)까지 쉬지 않고 모두 요청합니다. 연습할 때는 쪽 수를 2~3쪽으로 줄이고 쉬는 시간을 넣으세요. 다음 실습은 같은 순서를 연습 사이트로 해 봅니다.
+?? 수업의 nate.com 실시간 이슈 키워드와 finance.naver.com 일별 시세 코드는 이 교재를 만들 때 실행하지 않았습니다. 사이트 구성(id·class 이름)이 바뀌면 선택자를 다시 찾아야 하고, 요청이 많아 사이트 이용 조건도 확인해야 하기 때문입니다.
+
+# 3 웹 표 수집에서 차트까지
+## 3 실습 53 문제 보기
+수업의 종가 수집 코드와 같은 다섯 단계를 연습 사이트의 "연습전자(가상)" 일별 시세로 해 봅니다. price.html?page=1과 page=2 두 쪽에 10일씩 들어 있고, 표 사이에 빈 줄이 있습니다.
+{{file:practice/08_web/53_table_to_chart.py}}
+## 결과 예상과 실행
+#사이즈(1)과 #사이즈(2)가 각각 몇일지 먼저 예상합니다(쪽마다 날짜 10줄과 빈 줄 4줄).
+{{plot:practice/08_web/53_table_to_chart.py}}
+## 개념과 원리
+|@ 2 | 8 |
+| 단계 | 하는 일 |
+| (1) | find("span", class_="tah p11")로 첫 번째 종가. 날짜 칸은 class가 "tah p10 gray03"이라 걸리지 않음 |
+| (2) | 맨뒤 링크의 href "/price.html?page=2"를 "="로 나눠 마지막 조각 "2"를 꺼냄 |
+| (3) | 쪽마다 요청해 `pd.read_html(StringIO(글자), header=0)[0]`으로 첫 번째 표를 DataFrame으로 읽고 concat으로 합침 |
+| (4) | 빈 줄이 NaN 행이 되어 28행 → dropna()로 20행. 최근 날짜가 위에 있으므로 날짜 오름차순으로 정렬 |
+| (5) | 한글 글꼴을 정하고 날짜-종가 선 그래프 |
+read_html은 13권 3 실습 26에서 쓴 함수로, lxml이 필요합니다. 종가 등이 52000.0처럼 실수로 보이는 것은 빈 줄의 NaN 때문에 열 전체가 실수 자료형이 되었기 때문입니다. 필요하면 `df["종가"].astype(int)`로 바꿉니다. `.content.decode("utf-8")`는 3 실습 51의 인코딩 문제를 피하려고 바이트를 직접 UTF-8로 읽은 것입니다.
+
+# 3 웹 수집 빈칸을 완성하기
+## 3 실습 54 인기 검색어 모으기
+연습 서버의 ranking.html에서 광고를 뺀 검색어만 리스트로 모으려고 합니다. 빈칸 두 곳을 고치세요.
+{{file:practice/08_web/54_fill.py}}
+## 처음 상태로 실행하면
+items가 빈 리스트라 반복이 한 번도 돌지 않습니다.
+{{run:practice/08_web/54_fill.py}}
+## 완성 조건
+|@ 3 | 4 | 3 |
+| 항목 | 나와야 하는 결과 | 내 결과 |
+| li 개수 | 6 (광고 포함) |  |
+| 검색어 | 5개, 첫째는 '파이썬 설치'(앞뒤 공백 없음) |  |
+막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답 웹 수집과 다음 학습]]에 있습니다.
+
+# 3 웹 수집 예제를 가리고 만들기
+## 3 실습 55 일별 시세 요약
+앞의 예제를 보지 말고 practice/08_web/55_make_it.py에 직접 작성하세요. 3 실습 53의 (3)·(4) 단계와 14권의 집계, 13권의 to_csv를 이어서 씁니다. 요구사항과 성공 조건은 파일 주석에 있습니다.
+{{file:practice/08_web/55_make_it.py}}
+## 스스로 확인하기
+1. 행 수가 20인가요? 28이면 빈 행을 지우지 않은 것입니다.
+2. 최고 종가의 날짜를 `df.loc[df["종가"].idxmax()]`처럼 그 행에서 꺼냈나요?
+3. output/prices.csv를 Excel로 열었을 때 한글 열 이름이 보이나요?
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답 웹 수집과 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 3 실습 47 빈칸 힌트
+1. kind에 넣을 막대그래프 이름은 "bar"입니다(가로 막대는 "barh").
+2. 제목과 축 이름은 따옴표 안에 글자를 넣습니다: `plt.title("운동 시간별 기록 수")`
+## 3 실습 48 혼자 만들기 힌트
+1. 순서: 글꼴 설정 → read_csv → `plt.subplot(1, 2, 1)` 산점도 → `plt.subplot(1, 2, 2)` 히스토그램 → suptitle → savefig → print → show.
+2. 저장 폴더는 `Path(__file__).parent / "output"`로 만들고 `mkdir(exist_ok=True)`를 먼저 부릅니다.
+## 3 실습 54 빈칸 힌트
+1. `soup.select("#keywords > li")`
+2. `span.get_text(strip=True)`
+## 3 실습 55 혼자 만들기 힌트
+1. 3 실습 53의 (3) 반복을 [1, 2]에 대해 돌리고 `pd.concat(리스트, ignore_index=True)`로 합칩니다.
+2. `df.to_csv(경로, index=False, encoding="utf-8-sig")` (13권 3 실습 24)
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| 그래프 창이 뜨지 않음 | plt.show()를 부르지 않았습니다 |
+| 창을 닫아야 다음 줄이 실행됨 | show는 창이 닫힐 때까지 기다립니다. 정상입니다 |
+| 한글이 네모로 보임 | 한글 글꼴 설정이 없거나, 그림을 그린 뒤에 했습니다 (3 실습 42) |
+| 저장한 PNG가 비어 있음 | savefig를 show 뒤에 불렀습니다 (3 실습 45) |
+| ValueError: could not convert string to float | 글자 열이 있는 표로 corr()을 했습니다. numeric_only=True (3 실습 46) |
+| ModuleNotFoundError: No module named 'bs4' | 가상환경에 beautifulsoup4가 없거나 다른 python으로 실행했습니다 |
+| 한글이 이상한 글자로 깨짐 | r.encoding이 맞지 않습니다. r.encoding = "utf-8" 또는 r.content 사용 (3 실습 51) |
+| AttributeError: 'NoneType' object has no attribute 'get_text' | select_one·find가 태그를 못 찾았습니다. 선택자 확인, if로 None 검사 (3 실습 50) |
+| ModuleNotFoundError: No module named 'local_site' | 해답 폴더 등 다른 폴더에서 import했습니다. 해답 파일처럼 sys.path에 08_web 폴더를 넣습니다 |
+| 수업 코드의 선택자로 아무것도 안 나옴 | 사이트 구성이 바뀌었습니다. 브라우저의 검사로 선택자를 다시 찾습니다 |
+
+# 해답 시각화
+## 3 실습 47 해답
+{{file:practice/answers/03_47_fill_answer.py}}
+{{plot:practice/answers/03_47_fill_answer.py}}
+## 3 실습 48 해답
+{{file:practice/answers/03_48_make_it_answer.py}}
+{{plot:practice/answers/03_48_make_it_answer.py}}
+> 해답의 결과 파일은 practice/answers/output/my_chart.png에 만들어집니다.
+## 예상 질문의 답
+3 실습 41에서 ms=20으로 바꾸면 세 번째 선의 다이아몬드만 커집니다. 3 실습 43에서 subplot(2, 1, ...)로 바꾸면 두 그래프가 위아래로 놓입니다. 3 실습 44의 히스토그램에서 표준편차 2를 10으로 바꾸면 값이 더 넓게 퍼져 종 모양이 납작해집니다.
+
+# 해답 웹 수집과 다음 학습
+## 3 실습 54 해답
+{{file:practice/answers/03_54_fill_answer.py}}
+{{run:practice/answers/03_54_fill_answer.py}}
+## 3 실습 55 해답
+{{file:practice/answers/03_55_make_it_answer.py}}
+{{run:practice/answers/03_55_make_it_answer.py}}
+## 다음 날 복습하기
+해답을 가리고 3 실습 53을 새 파일에 다시 작성합니다. 그다음 차트를 거래량 막대그래프(plt.bar)로 바꾸고, 가장 거래량이 많은 날이 언제인지 예상한 뒤 실행합니다. 헷갈리면 [[쪽:3 웹 표 수집에서 차트까지]]를 다시 읽습니다.
+## 15권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+이것으로 3번 영역(데이터 다루기)을 마칩니다. 다음 권은 4-1 웹 기초(HTTP, URL, 요청과 응답)와 4-2 HTML·CSS·JavaScript 기초입니다. 이번 권에서 Python으로 보낸 요청과 받은 HTML을 브라우저와 웹 서버 쪽에서 다시 보고, 4-3부터 Django로 직접 웹 서버를 만듭니다.

@@ -1,0 +1,4 @@
+# Git이 모른 척할 파일 (저장소에 .gitignore 라는 이름으로 둡니다)
+__pycache__/
+*.log
+.venv/

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Login result</title>
+    <style>
+        body { font-family: "맑은 고딕", sans-serif; }
+        table, th, td { border: 1px solid black; border-collapse: collapse; }
+        th, td { padding: 5px; }
+        a { text-decoration: none }
+        .error { color: #c0392b; }
+    </style>
+</head>
+<body>
+<center>
+    {% if result == 2 %}
+        <h2>로그인 성공^^</h2>
+        <p>{{ request.session.login_name }}님 반갑습니다</p>
+        <a href="{% url 'index' %}">홈으로</a>
+    {% elif result == 1 %}
+        <h2>로그인 실패</h2>
+        <p class="error">비밀번호가 틀립니다</p>
+        <a href="{% url 'login' %}">다시 로그인</a>
+    {% else %}
+        <h2>로그인 실패</h2>
+        <p class="error">가입하지 않은 이메일입니다</p>
+        <a href="{% url 'join' %}">회원가입</a> &nbsp; <a href="{% url 'login' %}">다시 로그인</a>
+    {% endif %}
+</center>
+</body>
+</html>

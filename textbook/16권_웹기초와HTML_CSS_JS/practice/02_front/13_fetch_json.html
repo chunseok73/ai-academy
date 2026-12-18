@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>4 실습 13 fetch로 JSON 받기</title>
+  <style>
+    body { font-family: "맑은 고딕", sans-serif; margin: 24px; }
+    .row { display: flex; align-items: center; margin: 6px 0; }
+    .label { width: 70px; }
+    .bar { background: #4e79a7; color: white; padding: 2px 6px; }
+  </style>
+</head>
+<body>
+  <h2>지역별 인원수</h2>
+  <div id="chart">불러오는 중...</div>
+  <p id="total"></p>
+  <script>
+    // 수업 09/02 chart.html의 load()와 같은 흐름: 요청 → JSON → 화면 그리기
+    fetch("../data/chart_data.json")
+      .then(response => response.json())
+      .then(data => {
+        console.log("받은 labels:", data.labels.join(","));
+        console.log("받은 data:", data.data.join(","));
+        const chart = document.getElementById("chart");
+        chart.innerHTML = "";
+        let total = 0;
+        for (let i = 0; i < data.labels.length; i++) {
+          const n = data.data[i];
+          total += n;
+          chart.innerHTML += `<div class="row"><span class="label">${data.labels[i]}</span>`
+                           + `<span class="bar" style="width:${n * 60}px">${n}</span></div>`;
+        }
+        document.getElementById("total").innerText = "합계 " + total + "명";
+        console.log("합계:", total);
+      })
+      .catch(error => {
+        console.log("Error:", String(error));
+        document.getElementById("chart").innerText = "불러오지 못했습니다: " + error;
+      });
+    console.log("fetch를 부른 바로 다음 줄 (응답보다 먼저 찍힘)");
+  </script>
+</body>
+</html>

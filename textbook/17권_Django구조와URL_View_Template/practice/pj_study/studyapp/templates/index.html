@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+{% load static %}
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Study index</title>
+    <link rel="stylesheet" href="{% static 'css/study.css' %}">
+</head>
+<body>
+    <h1>Study's index.html</h1>
+    <p class="note">4-3·4-4 실습 페이지 목록</p>
+    <ul class="menu">
+        <li><a href="hello/">hello (HttpResponse)</a></li>
+        <li><a href="{% url 'template1' %}">template1 (변수와 for)</a></li>
+        <li><a href="{% url 'template2' %}">template2 (if)</a></li>
+        <li><a href="{% url 'template3' %}">template3 (for 더 보기)</a></li>
+        <li><a href="{% url 'address_detail' 3 %}">address/3 (주소 변환기)</a></li>
+        <li><a href="{% url 'search' %}?q=서울">search?q=서울 (GET)</a></li>
+        <li><a href="{% url 'write' %}">write (POST 폼)</a></li>
+    </ul>
+    <script src="{% static 'js/trim.js' %}"></script>
+</body>
+</html>

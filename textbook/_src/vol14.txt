@@ -1,0 +1,215 @@
+@vol 14
+@dir 14권_결측치정제와집계상관
+@title Python 학습 14권
+@subtitle 3-5 결측치·중복·잘못된 데이터 처리와 3-6 집계·상관관계
+@python _pyenv
+@unit 3-5 = 3 Pandas 빈 값 찾기 | isna·dropna·fillna·to_datetime·잘못된 값·drop_duplicates
+@unit 3-6 = 3 Pandas 대표값 평균 중앙값 최빈값 | mean·median·mode·describe·groupby·corr
+
+13권에서 data.csv를 info()로 살펴봤을 때 Calories에 빈 값이 5개 있었습니다. 실제 데이터에는 빈 값, 형식이 다른 날짜, 잘못 입력한 값, 같은 행이 두 번 들어간 경우가 흔합니다. 분석 전에 이런 데이터를 고치는 일을 **정제(cleaning)**라고 합니다. 이 권은 수업(08/19)의 dirtydata.csv를 정제하고, 수업(08/20)에서 정리한 대표값(평균·중앙값·최빈값)과 상관관계로 데이터를 요약합니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+3-5: isna로 빈 값 찾기, dropna, fillna(평균·중앙값·최빈값), inplace와 다시 대입하기, to_datetime으로 날짜 형식 맞추기, 잘못된 값 고치기(loc), duplicated와 drop_duplicates. 3-6: mean·median·mode, describe, value_counts, groupby와 agg(SQL group by와 비교), corr 상관계수.
+## 준비 확인
+**필요한 환경** 13권의 가상환경(.venv)에 설치한 pandas만 있으면 됩니다. 새로 설치할 패키지는 없습니다. 3 실습 37의 뒷부분은 07권의 emp 테이블을 읽으므로 MariaDB와 scott 계정이 필요합니다(읽기만 합니다). 이 권은 DB에 아무것도 만들지 않습니다.
+```
+cd 14권_결측치정제와집계상관
+.\.venv\Scripts\python.exe .\practice\05_clean\29_find_missing.py
+```
+> 13권 폴더에 만든 .venv를 그대로 쓰려면 그 경로의 python.exe를 쓰거나, 13권과 같은 방법으로 이 폴더에 .venv를 새로 만듭니다.
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자는 이 PC의 Python 3.14.5, pandas 3.1.2, MariaDB 12.3으로 실제 실행해 붙인 결과입니다. △ 표시는 이 PC에서 실행해 보지 못한 내용입니다. "예상"이라고 쓴 칸은 여러분이 실행 전에 적는 곳입니다.
+**데이터 파일** practice/data의 dirtydata.csv(32행)와 data.csv(169행)는 수업(08/19)에서 받은 운동 기록 자료입니다. 실습은 파일을 읽기만 하고 고친 결과를 저장하지 않으므로, 몇 번을 실행해도 같은 결과가 나옵니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 3 실습 29~35 | practice/05_clean |
+| 3 실습 36~40 | practice/06_stats |
+| 데이터 | practice/data (dirtydata.csv, data.csv) |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+> 관련 수업 기록: Slack 08/19 오후(dropna, fillna, to_datetime, drop_duplicates), 08/20 오전(대표값과 빈 값 표현 정리, corr). 학습화면.html의 3-5, 3-6 줄에서 바로 열 수 있습니다.
+
+# 3 Pandas 빈 값 찾기
+## 3 실습 29 문제 보기
+dirtydata.csv에서 비어 있는 칸은 어디일까요? 32행을 눈으로 다 읽지 않고 찾는 방법을 봅니다.
+{{file:practice/05_clean/29_find_missing.py}}
+## 개념과 원리
+CSV의 빈 칸은 읽을 때 **NaN**(Not a Number)이 됩니다. 수업(08/20) 정리처럼 빈 값은 NaN 외에도 NA, NaT(빈 날짜), Python의 None으로 나타날 수 있고, Pandas는 이것들을 모두 "빈 값"으로 다룹니다. `isna()`는 칸마다 빈 값이면 True인 표를 만듭니다. 여기에 `sum()`을 하면 True가 1로 계산되어 열마다 빈 값의 개수가 나옵니다. `isna().any(axis=1)`은 "행 안에 True가 하나라도 있나"입니다.
+## 결과 예상과 실행
+{{run:practice/05_clean/29_find_missing.py}}
+빈 값은 세 행에 있습니다. 18번과 28번은 Calories, 22번은 Date가 비었습니다. 다음 실습에서 이 행들을 지우거나 채웁니다.
+
+# 3 Pandas 빈 값이 있는 행 지우기
+## 3 실습 30 문제 보기
+빈 값이 있는 행을 지우는 가장 쉬운 방법은 dropna입니다. 새 표를 받는 방법과 원본을 직접 바꾸는 방법(inplace=True)을 비교합니다.
+{{file:practice/05_clean/30_dropna.py}}
+{{run:practice/05_clean/30_dropna.py}}
+## 개념과 원리
+`df.dropna()`는 원본을 그대로 두고 지운 결과를 **새 표**로 돌려줍니다. `inplace=True`를 붙이면 원본을 바꾸고 None을 돌려줍니다. 그래서 `df = df.dropna(inplace=True)`처럼 쓰면 df가 None이 됩니다. `subset=["Date"]`는 Date 열이 빈 행만 지웁니다. 행을 지우면 데이터가 줄어들므로, 지워도 되는 행인지 먼저 생각합니다.
+**알아 둘 점** 이 PC의 pandas 3.1.2에서 경고를 켜고 실행하면 inplace=True에 "앞으로 없앨 예정"이라는 Pandas4Warning이 나옵니다(교재의 결과 상자는 경고를 끄고 실행했습니다). 그래서 이 교재는 inplace 대신 `df = df.dropna()`처럼 결과를 다시 대입하는 방법을 권합니다.
+
+# 3 Pandas 빈 값 채우기
+## 3 실습 31 문제 보기
+Calories가 빈 두 행을 지우지 않고 그럴듯한 값으로 채우려면 어떤 값이 좋을까요? 수업 코드처럼 열을 꺼내 inplace=True로 채우면 정말 채워질까요?
+{{file:practice/05_clean/31_fillna.py}}
+## 결과 예상과 실행
+(1)과 (2) 뒤의 빈 값 개수를 먼저 예상합니다.
+{{run:practice/05_clean/31_fillna.py}}
+## 개념과 원리
+(1)은 오류 없이 실행되었지만 빈 값이 그대로 2개입니다. pandas 3부터는 `df["열"]`로 꺼낸 열이 원본과 분리된 복사본처럼 동작(Copy-on-Write)해서, 그 복사본만 채워지고 df는 바뀌지 않습니다. (2)처럼 **채운 결과를 열에 다시 대입**하면 pandas 버전과 상관없이 확실하게 바뀝니다.
+?? 수업(08/19)은 pandas 2 계열에서 (1)의 방법으로 채웠습니다. 이 PC에는 pandas 3.1.2만 있어 pandas 2에서 (1)이 원본을 바꾸는지는 확인하지 않았습니다. 이 PC에서 (1)을 경고를 켜고 실행하면 ChainedAssignmentError 경고가 출력됩니다(교재의 결과 상자에는 경고를 끄고 실행한 결과를 실었습니다).
+|@ 2 | 3 | 5 |
+| 값 | 이 데이터 | 언제 쓰나 |
+| 평균 mean | 304.68 | 값이 고르게 퍼져 있을 때 |
+| 중앙값 median | 291.2 | 아주 크거나 작은 값이 섞여 있을 때 |
+| 최빈값 mode | 300.0 | 가장 흔한 값이 의미 있을 때, 글자 데이터 |
+
+# 3 Pandas 날짜 형식 맞추기
+## 3 실습 32 문제 보기
+Date 열은 대부분 '2020/12/01'처럼 따옴표가 붙은 글자인데, 26번 행만 20201226입니다. 이대로는 날짜순 정렬이나 "가장 늦은 날" 같은 계산을 제대로 할 수 없습니다.
+{{file:practice/05_clean/32_date_format.py}}
+{{run:practice/05_clean/32_date_format.py}}
+## 개념과 원리
+`pd.to_datetime(열, format="mixed")`는 행마다 형식을 따로 알아내 날짜 자료형(datetime64)으로 바꿉니다. 날짜가 빈 행은 바꿀 수 없으므로 먼저 지웠습니다. 바꾼 뒤에는 min, max, 정렬이 날짜 기준으로 동작하고, `.date()`로 날짜 부분만 꺼낼 수 있습니다. 바꾸기 전 자료형 str은 pandas 3에서 글자 열을 나타내는 이름입니다(pandas 2에서는 object로 보입니다).
+
+# 3 Pandas 잘못된 값 고치기
+## 3 실습 33 문제 보기
+다른 날은 운동 시간이 30~60분인데 7번 행은 450분입니다. 45분을 잘못 입력했을 가능성이 큽니다. 고치는 방법 세 가지를 비교합니다.
+{{file:practice/05_clean/33_wrong_value.py}}
+{{run:practice/05_clean/33_wrong_value.py}}
+## 개념과 원리
+|@ 3 | 7 |
+| 방법 | 언제 쓰나 |
+| df.loc[행, 열] = 값 | 어느 칸이 틀렸고 맞는 값이 무엇인지 알 때 |
+| df.loc[조건, 열] = 값 | 기준을 넘는 값을 모두 같은 값으로 맞출 때 |
+| df[조건]으로 남기기 | 틀린 행을 믿을 수 없어 빼는 편이 나을 때 |
+어느 방법이 맞는지는 데이터를 아는 사람이 정합니다. 방법마다 분석 결과가 달라질 수 있다는 것을 3 실습 40에서 확인합니다. 원본을 지키려고 `df.copy()`로 복사본을 만들어 고쳤습니다(12권 copy와 같은 생각입니다).
+
+# 3 Pandas 중복 행 지우기
+## 3 실습 34 문제 보기
+11번과 12번 행은 날짜부터 열량까지 모두 같습니다. 같은 기록을 두 번 입력한 것입니다.
+{{file:practice/05_clean/34_duplicates.py}}
+{{run:practice/05_clean/34_duplicates.py}}
+## 개념과 원리
+`duplicated()`는 앞에 똑같은 행이 이미 있으면 True입니다. 그래서 처음 나온 11번은 False, 두 번째인 12번만 True입니다. `drop_duplicates()`는 True인 행을 뺀 새 표를 돌려줍니다. 수업 코드의 주석처럼 index(왼쪽 번호)는 비교에 쓰지 않고 열의 값만 비교합니다.
+
+# 3 Pandas 정제 빈칸을 완성하기
+## 3 실습 35 dirtydata 한 번에 정리하기
+지금까지 배운 정제를 순서대로 이어 붙였습니다. 빈칸 두 줄을 고쳐 중복을 지우고 Calories의 빈 값을 중앙값으로 채우세요.
+{{file:practice/05_clean/35_fill.py}}
+## 처음 상태로 실행하면
+빈칸 두 줄은 df를 그대로 두는 코드라 오류는 나지 않습니다. 대신 중복 행이 남아 31행이고, 빈 값이 2개 남습니다.
+{{run:practice/05_clean/35_fill.py}}
+## 완성 조건
+|@ 3 | 4 | 3 |
+| 항목 | 나와야 하는 결과 | 내 결과 |
+| shape | (30, 5) |  |
+| 남은 빈 값 | 0 |  |
+| Calories 평균 | 306.9 |  |
+막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답 데이터 정제]]에 있습니다.
+
+# 3 Pandas 대표값 평균 중앙값 최빈값
+## 3 실습 36 문제 보기
+수업(08/20)의 예 1, 3, 2, 5, 1로 세 대표값을 구하고, 아주 큰 값 100을 하나 더했을 때 평균과 중앙값이 어떻게 달라지는지 봅니다.
+{{file:practice/06_stats/36_center.py}}
+## 결과 예상과 실행
+100을 더한 뒤의 평균과 중앙값을 먼저 예상합니다.
+{{run:practice/06_stats/36_center.py}}
+## 개념과 원리
+평균은 큰 값 하나에 크게 끌려가지만(2.4 → 18.67), 중앙값은 거의 그대로입니다(2.0 → 2.5). mode는 가장 많이 나온 값이고, 여러 개일 수 있어 Series로 나옵니다. 그래서 수업 코드는 `mode()[0]`으로 첫 번째 값을 꺼냈습니다. `describe()`는 개수(count), 평균, 표준편차(std, 흩어진 정도), 최솟값, 사분위수(25%, 50%=중앙값, 75%), 최댓값을 한 번에 보여 줍니다. Calories의 평균(375.8)이 중앙값(318.6)보다 꽤 큰 것은 최댓값 1860.4 같은 큰 값이 있기 때문입니다.
+
+# 3 Pandas 그룹별 집계
+## 3 실습 37 문제 보기
+운동 시간이 30분, 45분, 60분인 기록끼리 묶어 평균 열량을 비교하려면 어떻게 할까요? 08권의 SQL group by와 같은 일을 Pandas로 합니다.
+{{file:practice/06_stats/37_groupby.py}}
+{{run:practice/06_stats/37_groupby.py}}
+## 개념과 원리
+|@ 4 | 6 |
+| Pandas | SQL (08권) |
+| df["열"].value_counts() | select 열, count(*) ... group by 열 order by 2 desc |
+| df.groupby("열")["값열"].agg(["count", "mean", "max"]) | select 열, count(값열), avg(값열), max(값열) ... group by 열 |
+45분의 value_counts는 35인데 groupby의 count는 33입니다. count는 빈 값(NaN)을 세지 않기 때문입니다. SQL의 count(열)도 null을 세지 않는 것과 같습니다. emp로 비교한 결과도 부서별 인원과 평균 급여가 SQL과 같습니다. sal은 DB에서 decimal로 오므로 `astype(float)`로 바꿔 계산했습니다.
+> groupby와 agg는 수업 기록에는 없고, 3-6 "집계"를 위해 이 교재에서 보충한 내용입니다.
+
+# 3 Pandas 상관관계
+## 3 실습 38 문제 보기
+운동 시간이 길수록 열량도 클까요? 맥박과 최고 맥박은 함께 움직일까요? 두 열의 관계를 숫자 하나로 나타내는 것이 **상관계수**입니다.
+{{file:practice/06_stats/38_corr.py}}
+## 결과 예상과 실행
+Calories와 가장 관계가 큰 열이 무엇일지 먼저 예상합니다.
+{{run:practice/06_stats/38_corr.py}}
+## 개념과 원리
+|@ 3 | 7 |
+| 상관계수 | 뜻 (수업 08/20 정리) |
+| 1에 가까움 | 한쪽이 커지면 다른 쪽도 커짐. Duration–Calories 0.92 |
+| 0에 가까움 | 함께 움직이는 경향이 거의 없음. Pulse–Calories 0.03 |
+| -1에 가까움 | 한쪽이 커지면 다른 쪽은 작아짐. Duration–Pulse -0.16은 약한 음수 |
+`df.corr()`는 숫자 열끼리 모든 쌍의 상관계수를 표로 만듭니다. 대각선이 1.00인 것은 자기 자신과의 상관이기 때문입니다. 상관계수가 크다고 해서 한쪽이 다른 쪽의 **원인**이라는 뜻은 아닙니다. "함께 움직인다"까지만 말할 수 있습니다.
+
+# 3 Pandas 집계 빈칸을 완성하기
+## 3 실습 39 맥박 요약
+None 두 곳을 고쳐 Pulse의 중앙값, 중앙값보다 맥박이 높은 행 수, Pulse와 Maxpulse의 상관계수를 출력하세요.
+{{file:practice/06_stats/39_fill.py}}
+## 처음 상태로 실행하면
+pandas 3에서는 `df["Pulse"] > None`이 오류 없이 모두 False가 되어 0행이 나옵니다. 오류가 없어도 결과가 틀릴 수 있다는 예입니다(02권 1 실습 11의 조건 순서처럼).
+{{run:practice/06_stats/39_fill.py}}
+## 완성 조건
+|@ 3 | 4 | 3 |
+| 항목 | 나와야 하는 결과 | 내 결과 |
+| Pulse 중앙값 | 105.0 |  |
+| 중앙값보다 높은 행 수 | 83 |  |
+| Pulse-Maxpulse 상관계수 | 0.79 (3 실습 38의 표와 같음) |  |
+막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답 집계와 다음 학습]]에 있습니다.
+
+# 3 Pandas 정제와 집계 예제를 가리고 만들기
+## 3 실습 40 정리한 뒤 요약하기
+앞의 예제를 보지 말고 practice/06_stats/40_make_it.py에 직접 작성하세요. 3-5의 정제와 3-6의 집계를 이어서 씁니다. 요구사항과 성공 조건은 파일 주석에 있습니다.
+{{file:practice/06_stats/40_make_it.py}}
+## 스스로 확인하기
+1. 정리 뒤 30행인가요? (중복 1행, 날짜 없는 1행이 빠짐)
+2. Duration 120 그룹의 평균이 253.3인가요? (450분이 120으로 바뀐 그 한 행)
+3. 상관계수가 0.03인가요? data.csv의 0.92와 왜 이렇게 다른지 생각해 보고, 해답의 설명과 비교합니다.
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답 집계와 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 3 실습 35 빈칸 힌트
+1. 중복 지우기는 `df.drop_duplicates()`이고, 결과를 다시 df에 넣습니다.
+2. `df["Calories"].fillna(df["Calories"].median())`의 결과를 df["Calories"]에 다시 넣습니다. inplace=True는 쓰지 않습니다(3 실습 31).
+## 3 실습 39 빈칸 힌트
+1. 중앙값은 `df["Pulse"].median()`입니다.
+2. 두 열의 상관계수는 `df["Pulse"].corr(df["Maxpulse"])`이고, `round(값, 2)`로 둘째 자리까지 반올림합니다.
+## 3 실습 40 혼자 만들기 힌트
+1. 순서는 3 실습 35와 같고, 채우는 값만 median 대신 mean입니다.
+2. `df.groupby("Duration")["Calories"].mean().round(1)`
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| fillna나 dropna를 했는데 원본이 그대로 | 결과를 다시 대입하지 않았습니다. df = df.dropna() 또는 df["열"] = df["열"].fillna(값) (3 실습 31) |
+| df가 None이 됨 | df = df.dropna(inplace=True)처럼 inplace=True 결과를 대입했습니다 (3 실습 30) |
+| to_datetime에서 오류 | 빈 날짜나 날짜가 아닌 글자가 있습니다. 빈 행을 먼저 지우거나 format="mixed"를 씁니다 |
+| groupby의 count가 행 수보다 작음 | 빈 값은 세지 않습니다 (3 실습 37) |
+| 오류 없이 0행·이상한 값 | 비교 기준이 None이거나 열 이름이 바뀌었는지 확인합니다 (3 실습 39) |
+?? to_datetime 오류는 이 교재의 실습에서 재현하지 않았습니다. format="mixed"로도 바꿀 수 없는 값이 있으면 `errors="coerce"`로 그 값을 빈 날짜(NaT)로 만들 수 있다는 것도 실행해 보지 않았습니다.
+
+# 해답 데이터 정제
+## 3 실습 35 해답
+{{file:practice/answers/03_35_fill_answer.py}}
+{{run:practice/answers/03_35_fill_answer.py}}
+## 예상 질문의 답
+3 실습 30에서 dropna()로 지운 행은 빈 값이 있는 18, 22, 28번입니다. 3 실습 31의 (1)이 원본을 바꾸지 못한 이유는 꺼낸 열이 복사본처럼 동작하기 때문이고, (2)처럼 다시 대입하면 됩니다. 3 실습 34에서 `drop_duplicates(keep="last")`로 바꾸면 11번 대신 12번이 남습니다.
+
+# 해답 집계와 다음 학습
+## 3 실습 39 해답
+{{file:practice/answers/03_39_fill_answer.py}}
+{{run:practice/answers/03_39_fill_answer.py}}
+## 3 실습 40 해답
+{{file:practice/answers/03_40_make_it_answer.py}}
+{{run:practice/answers/03_40_make_it_answer.py}}
+상관계수 0.03은 data.csv의 0.92와 크게 다릅니다. 정리한 dirtydata는 30행뿐이고 그중 23행이 60분이라 운동 시간의 차이가 거의 없습니다. 게다가 450분을 120으로 맞춘 행은 운동 시간이 가장 긴데 열량(253.3)은 낮은 편이라 관계를 거꾸로 끌어내립니다. 같은 정리에서 450을 45로 고치면 상관계수는 0.34, 그 행을 지우면 0.31이 됩니다(이 교재를 만들 때 따로 계산해 확인했습니다). 잘못된 값을 어떻게 고치느냐에 따라 분석 결과가 달라지므로, 정제 방법을 기록해 두어야 합니다.
+## 다음 날 복습하기
+해답을 가리고 3 실습 35를 새 파일에 다시 작성합니다. 그다음 Calories를 중앙값 대신 최빈값(mode()[0])으로 채우고 평균이 어떻게 바뀌는지 예상한 뒤 실행합니다. 헷갈리면 [[쪽:3 Pandas 빈 값 채우기]]를 다시 읽습니다.
+## 14권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음 권은 3-7 Matplotlib과 Seaborn 시각화와 3-8 Requests와 BeautifulSoup 웹 자료 수집입니다. 이번 권에서 숫자로 본 분포와 상관관계를 그래프로 그리고, 웹 페이지에서 자료를 모읍니다.
