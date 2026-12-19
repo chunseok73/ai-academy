@@ -107,9 +107,9 @@ addStudy는 원래 배열에 push하고 **같은 객체**를 setItems에 넘깁�
 글쓰기 → 이름, 제목, 내용 입력 → 전송 → "제목2" 보기 → 수정 → 제목을 "제목2 고침"으로 → 수정 완료 → 삭제(확인)의 순서로 누를 때 Console의 mode와 글 수를 예상합니다.
 {{console:practice/02_react/r02-state/dist/index.html?ex=31&act=c:글쓰기~t:writer=김학생~t:title=state 정리~t:content=새 배열로 넘기기~c:전송~c:제목2~c:수정~t:title=제목2 고침~c:수정 완료~c:삭제}}
 글을 전송한 직후의 목록과, 1번 글을 연 상세 화면, 2번 글을 고치는 화면입니다.
-{{page:practice/02_react/r02-state/dist/index.html?ex=31&act=c:글쓰기~t:writer=김학생~t:title=state 정리~t:content=새 배열로 넘기기~c:전송|560|230}}
-{{page:practice/02_react/r02-state/dist/index.html?ex=31&act=c:제목1|560|250}}
-{{page:practice/02_react/r02-state/dist/index.html?ex=31&act=c:제목2~c:수정~t:title=제목2 고침|560|250}}
+{{page:practice/02_react/r02-state/dist/index.html?ex=31&act=c:글쓰기~t:writer=김학생~t:title=state 정리~t:content=새 배열로 넘기기~c:전송|560|270}}
+{{page:practice/02_react/r02-state/dist/index.html?ex=31&act=c:제목1|560|280}}
+{{page:practice/02_react/r02-state/dist/index.html?ex=31&act=c:제목2~c:수정~t:title=제목2 고침|560|300}}
 ## 개념과 원리
 게시판의 화면은 다섯 가지(목록, 작성, 상세, 수정, 삭제)지만 주소는 하나이고, **mode라는 state가 지금 화면**을 정합니다. App은 mode에 따라 메뉴(nav)와 본문(article)을 골라 담고, 메뉴나 본문이 부모가 준 함수를 부르면 mode와 데이터 state가 바뀌어 다시 그려집니다. 데이터는 9 실습 30의 규칙대로 쓰기는 `[...boardData, 새 글]`, 수정은 map으로 그 번호만 `{ ...row, 바뀐 칸 }`, 삭제는 filter입니다. 새 글 번호는 nextIdx state로 하나씩 올립니다. 작성 폼은 비제어(9 실습 28), 수정 폼은 처음 값을 고른 글로 채운 제어 컴포넌트(9 실습 29)입니다. 내용 칸은 `whiteSpace: 'pre-wrap'`이라 줄바꿈(\n)이 그대로 보입니다.
 수업 코드와 다른 점이 하나 있습니다. 수업은 mode를 'delete'로 바꾸면 **그리는 도중에** setBoardData와 setMode를 불렀습니다. 그리기 중에 state를 바꾸면 곧바로 다시 그리기가 일어나 동작은 하지만, React가 권하지 않는 모양이고 잘못하면 무한 반복이 됩니다. 교재는 삭제 링크가 부르는 함수(onDelete) 안에서 바꾸게 했습니다. state는 **이벤트 처리 함수 안에서** 바꾸는 것이 원칙입니다.
@@ -170,7 +170,7 @@ render 도구에 경로를 주면 MemoryRouter(주소창 없이 기억 속의 �
 ## 결과 예상과 실행
 refNum을 두 번, varNum을 한 번 올린 뒤 stateNum을 올리면 첫 줄이 어떻게 될지 예상합니다. 이어서 비밀번호 칸에 abc와 abd를 넣고 확인을 두 번 누릅니다.
 {{console:practice/02_react/r02-state/dist/index.html?ex=35&act=c:refNum 올리기~c:refNum 올리기~c:varNum 올리기~c:stateNum 올리기~t:pwd1=abc~t:pwd2=abd~c:비밀번호 일치확인~c:비밀번호 일치확인}}
-{{page:practice/02_react/r02-state/dist/index.html?ex=35&act=c:refNum 올리기~c:refNum 올리기~c:varNum 올리기~c:stateNum 올리기|560|250}}
+{{page:practice/02_react/r02-state/dist/index.html?ex=35&act=c:refNum 올리기~c:refNum 올리기~c:varNum 올리기~c:stateNum 올리기|560|380}}
 ## 개념과 원리
 `useRef(0)`은 `{ current: 0 }`인 **상자**를 주는데, 다시 그려도 같은 상자가 남습니다(보통 변수는 0으로 돌아감). 그러나 current를 바꿔도 다시 그리지 않으므로, refNum은 두 번 올려도 화면이 0이었다가 stateNum이 바뀌어 다시 그려질 때 비로소 2로 보였습니다. **화면에 보여야 하는 값은 state, 기억만 하면 되는 값(타이머 번호, 이전 값)은 ref**입니다.
 ref의 더 흔한 쓰임은 **태그를 직접 잡는 것**입니다. `<input ref={pwdRef1} />`라고 쓰면 그려진 뒤 pwdRef1.current에 그 input 태그가 들어가서, focus()로 커서를 옮기거나 value를 읽고 비울 수 있습니다. 첫 확인에서 abc와 abd가 달라 두 칸을 비웠고, 두 번째 확인은 빈 칸이라 "입력해주세요"가 나왔습니다. 화면이 뜬 뒤에야 태그가 생기므로 effect 안에서 썼습니다. 린터는 그리는 도중에 ref.current를 읽는 것(첫 줄의 refNum.current)을 경고합니다. 수업 코드 맨 위의 `/* eslint-disable react-hooks/refs */`는 그 경고를 끄는 주석이었습니다.

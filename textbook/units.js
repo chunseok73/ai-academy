@@ -467,7 +467,7 @@ window.COURSE = {
    "dir": "39권_state폼목록과라우팅상태관리",
    "pdf": "39권_state폼목록과라우팅상태관리/39권_state폼목록과라우팅상태관리.pdf",
    "title": "9-4 state 이벤트 폼 목록과 9-5 라우팅과 상태 관리",
-   "pages": 64,
+   "pages": 65,
    "zip": "39권_state폼목록과라우팅상태관리.zip",
    "units": [
     "9-4",
