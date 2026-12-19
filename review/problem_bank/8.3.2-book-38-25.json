@@ -1,0 +1,21 @@
+{
+  "id": "8.3.2-book-38-25",
+  "topic_code": "8.3.2",
+  "title": "컴포넌트 파일 나누기와 export",
+  "description": "MyComps.jsx에서 Title, ItemList, Badge는 이름 붙은 export로, App은 export default로 내보냈어요. 다른 파일에서 네 가지를 모두 가져오는 알맞은 import는 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "import App, { Title, ItemList, Badge } from './MyComps.jsx'",
+    "import { App, Title, ItemList, Badge } from './MyComps.jsx'",
+    "import App from './MyComps.jsx'; import Title from './MyComps.jsx'",
+    "import * as App, Title from './MyComps.jsx'"
+  ],
+  "answer": 1,
+  "explanation": "export default는 파일에 하나만 있고 import할 때 중괄호 없이 원하는 이름으로 받아요. 이름 붙은 export는 중괄호 안에 같은 이름으로 받아요. 둘을 함께 받을 때는 default를 먼저, 이름 붙은 것들을 중괄호로 써요.",
+  "hints": [],
+  "prerequisites": [
+    "JavaScript 모듈",
+    "컴포넌트"
+  ],
+  "next_use": "react-router(8.4.1)의 Routes, Route, Link도 이름 붙은 export라 중괄호로 가져와요."
+}

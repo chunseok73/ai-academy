@@ -1,0 +1,36 @@
+{
+  "topic_code": "7.5.2",
+  "title": "질문을 나눠 보내는 라우터와 외부 도구",
+  "summary": "질문을 보고 문서 검색(RAG), 일반 대화, 날씨 같은 외부 기능 중 어디로 보낼지 고르는 것이 라우터예요. 낱말 규칙으로 고르거나 LLM에게 고르게 해요.",
+  "points": [
+    {
+      "name": "낱말 규칙 Agent",
+      "text": "질문에 '무엇이야', '날씨' 같은 낱말이 있으면 정해진 길로 보내요. 빠르고 돈이 들지 않지만 같은 뜻을 다른 말로 물으면 틀려요."
+    },
+    {
+      "name": "LLM 라우터",
+      "text": "선택지(RAG, GENERAL, WEATHER)와 규칙을 분명히 적고 '하나만 출력하라'고 하면, 다른 언어나 다른 표현도 뜻으로 골라요."
+    },
+    {
+      "name": "정해진 값만 받기",
+      "text": "LLM이 'RAG입니다.'처럼 다른 글을 섞을 수 있어요. 출력에서 정해진 낱말만 받고, 아니면 GENERAL로 처리해요."
+    },
+    {
+      "name": "문서가 무엇에 관한지 알려 주기",
+      "text": "라우터 프롬프트에 내부 문서의 주제를 적어 두어야 RAG로 보낼 질문을 잘 골라요."
+    },
+    {
+      "name": "느려지는 대가",
+      "text": "라우터를 쓰면 질문마다 LLM을 한 번 더 불러서 그만큼 느려져요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "ACTIONS = (\"RAG\", \"GENERAL\", \"WEATHER\")\n\n\ndef decide_action(llm_output):\n    word = llm_output.strip().upper().rstrip(\".\")\n    for a in ACTIONS:\n        if word.startswith(a):\n            return a\n    return \"GENERAL\"\n\n\nfor out in [\"RAG\", \" weather\\n\", \"RAG입니다.\", \"모르겠어요\"]:\n    print(repr(out), \"->\", decide_action(out))",
+    "output": "'RAG' -> RAG\n' weather\\n' -> WEATHER\n'RAG입니다.' -> RAG\n'모르겠어요' -> GENERAL"
+  },
+  "mistakes": [
+    "LLM의 출력을 그대로 if action == \"RAG\"로 비교하면 공백이나 마침표 때문에 어느 길로도 가지 않아요.",
+    "낱말 규칙만 쓰면 '발견된 것은?'처럼 규칙 낱말이 없는 질문이 엉뚱한 길로 가요."
+  ]
+}

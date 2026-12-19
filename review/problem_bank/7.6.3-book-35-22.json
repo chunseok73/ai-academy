@@ -1,0 +1,21 @@
+{
+  "id": "7.6.3-book-35-22",
+  "topic_code": "7.6.3",
+  "title": "ChromaDB에서 한 문서만 찾고 유사도로 바꾸기",
+  "description": "코사인 거리로 만든 컬렉션 col에 TS-2000과 WP-3000 매뉴얼 조각이 metadata {\"source\": ...}와 함께 들어 있어요. WP-3000 조각에서만 찾고 점수를 '유사도'로 보여 주려고 해요. 알맞은 코드는 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "r = col.query(query_embeddings=[q_vec], n_results=2, where={\"source\": \"wp3000\"}, include=[\"documents\", \"distances\"]) 후 점수 = 1 - 거리",
+    "r = col.query(query_embeddings=[q_vec], n_results=2, include=[\"documents\", \"distances\"]) 후 점수 = 거리",
+    "r = col.query(query_embeddings=[q_vec], n_results=2, where_document={\"source\": \"wp3000\"}) 후 점수 = 1 / 거리",
+    "r = col.get(where={\"source\": \"wp3000\"}) 후 점수 = 거리 * 100"
+  ],
+  "answer": 1,
+  "explanation": "where는 메타데이터 조건이고, where_document는 본문 글자 조건이에요. ChromaDB가 돌려주는 distances는 '거리'라서 작을수록 가까워요. 코사인 거리는 1 - 코사인 유사도이므로, 유사도로 보여 주려면 1 - 거리로 바꿔요. get은 검색이 아니라 조건에 맞는 항목을 꺼내기만 해요.",
+  "hints": [],
+  "prerequisites": [
+    "코사인 유사도",
+    "메타데이터"
+  ],
+  "next_use": "where 조건과 1 - 거리 변환은 매뉴얼이 여러 개인 RAG에서 '문서별로 찾고 근거 점수 보여 주기'에 그대로 써요."
+}

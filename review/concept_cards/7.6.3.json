@@ -1,0 +1,40 @@
+{
+  "topic_code": "7.6.3",
+  "title": "ChromaDB에 저장하고 조건으로 검색하기",
+  "summary": "ChromaDB는 조각의 글, 벡터, 메타데이터를 파일로 저장하고 가까운 조각을 찾아 주는 벡터 DB예요. 프로그램이 끝나도 남아서 다음에는 질문만 임베딩하면 돼요.",
+  "points": [
+    {
+      "name": "클라이언트와 컬렉션",
+      "text": "chromadb.PersistentClient(path=폴더)로 열고 get_or_create_collection(이름, metadata={\"hnsw:space\": \"cosine\"})으로 컬렉션을 만들어요. 표 하나와 비슷해요."
+    },
+    {
+      "name": "add와 네 목록",
+      "text": "col.add(ids, embeddings, documents, metadatas)는 네 목록을 같은 순서, 같은 길이로 받아요. i번째가 한 조각이에요."
+    },
+    {
+      "name": "query와 거리",
+      "text": "col.query(query_embeddings=[벡터], n_results=k, include=[...])의 distances는 거리라서 작을수록 가까워요. 코사인 공간에서는 유사도 = 1 - 거리예요."
+    },
+    {
+      "name": "조건 검색",
+      "text": "where={\"source\": \"wp3000\"}는 메타데이터 조건, where_document={\"$contains\": \"낱말\"}는 조각 글 조건이에요. 조건에 맞는 것 중에서 가까운 순으로 골라요."
+    },
+    {
+      "name": "upsert와 delete",
+      "text": "upsert는 같은 id가 있으면 고치고 없으면 넣어서, 다시 넣어도 개수가 늘지 않아요. delete(where=...)로 한 문서의 조각을 지워요."
+    },
+    {
+      "name": "RAG에 연결",
+      "text": "query 결과의 documents와 metadatas로 근거와 출처를 만들고, 점수가 낮으면 '매뉴얼에서 확인되지 않습니다'로 답해요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import chromadb\nfrom chromadb.config import Settings\n\nclient = chromadb.PersistentClient(path=\"store/chroma_db\", settings=Settings(anonymized_telemetry=False))\ncol = client.get_or_create_collection(\"manuals\", metadata={\"hnsw:space\": \"cosine\"}, embedding_function=None)\ncol.upsert(ids=[\"ts2000#000\", \"wp3000#000\"],\n           embeddings=[[0.9, 0.1, 0.0], [0.8, 0.2, 0.1]],\n           documents=[\"TS-2000 소켓 접촉 저항\", \"WP-3000 니들 침압\"],\n           metadatas=[{\"source\": \"ts2000\"}, {\"source\": \"wp3000\"}])\nr = col.query(query_embeddings=[[1.0, 0.1, 0.0]], n_results=1, where={\"source\": \"wp3000\"},\n              include=[\"documents\", \"distances\"])\nprint(round(1 - r[\"distances\"][0][0], 3), r[\"documents\"][0][0])"
+  },
+  "mistakes": [
+    "distances를 유사도로 착각해 큰 값부터 고르면 가장 먼 조각을 고르게 돼요.",
+    "add만 쓰는 코드를 두 번 실행하면 같은 id가 이미 있어 새 내용이 반영되지 않아요. upsert를 쓰거나 먼저 지워요.",
+    "include에 documents를 적지 않으면 결과에 글이 없어요."
+  ]
+}

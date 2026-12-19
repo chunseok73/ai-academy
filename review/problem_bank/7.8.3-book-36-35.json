@@ -1,0 +1,20 @@
+{
+  "id": "7.8.3-book-36-35",
+  "topic_code": "7.8.3",
+  "title": "주소에서 호스트와 포트 꺼내기",
+  "description": "서비스 상태를 확인하려면 주소에서 (호스트, 포트)를 꺼내야 해요. parse_addr(addr)를 완성하세요.\n\n- \"http://localhost:11434/api/version\" → (\"localhost\", 11434)\n- \"127.0.0.1:8000\" → (\"127.0.0.1\", 8000) (http:// 가 없어도 돼요)\n- 포트가 없으면 http는 80, https는 443이에요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "from urllib.parse import urlparse\n\n\ndef parse_addr(addr):\n    # 여기에 작성하세요\n    return None, None\n\n\nfor a in [\"http://localhost:11434/api/version\", \"127.0.0.1:8000\", \"http://example.com\", \"https://example.com\"]:\n    print(a, \"->\", parse_addr(a))\n",
+  "expected_output": "http://localhost:11434/api/version -> ('localhost', 11434)\n127.0.0.1:8000 -> ('127.0.0.1', 8000)\nhttp://example.com -> ('example.com', 80)\nhttps://example.com -> ('example.com', 443)",
+  "hints": [
+    "urlparse는 \"http://\"처럼 방식이 앞에 있어야 호스트를 알아봐요. 없으면 앞에 붙여 줘요.",
+    "u.hostname이 호스트, u.port가 포트예요. 주소에 포트가 없으면 u.port는 None이에요.",
+    "return u.hostname, u.port or (443 if u.scheme == \"https\" else 80)"
+  ],
+  "prerequisites": [
+    "문자열 in 검사",
+    "조건 표현식"
+  ],
+  "next_use": "꺼낸 (호스트, 포트)로 socket.create_connection을 시도하면 서비스가 LISTEN 중인지 확인할 수 있어요(브라우저 실행기에서는 네트워크 연결을 할 수 없어 내 PC에서 해요)."
+}

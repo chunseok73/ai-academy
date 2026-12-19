@@ -1,0 +1,31 @@
+{
+  "topic_code": "8.4.2",
+  "title": "useEffect와 훅으로 생명주기 다루기",
+  "summary": "컴포넌트는 나타나고, 다시 그려지고, 사라져요. useEffect는 그린 뒤에 할 일(자료 받기, 타이머)을, useRef는 다시 그려도 남는 값과 태그를 다뤄요.",
+  "points": [
+    {
+      "name": "useEffect와 의존성 배열",
+      "text": "useEffect(함수, 배열)는 화면에 붙인 뒤 실행돼요. 배열을 빼면 그릴 때마다, []면 처음 한 번만, [값]이면 그 값이 바뀔 때만 실행돼요."
+    },
+    {
+      "name": "정리 함수",
+      "text": "effect가 돌려준 함수는 다음 effect 전이나 컴포넌트가 사라질 때 실행돼요. 타이머와 연결을 여기서 끝내요."
+    },
+    {
+      "name": "JSON 받기",
+      "text": "useEffect 안에서 fetch로 받고 setState로 넣어요. 로딩 중, 오류, 완료 상태를 함께 state로 둬요."
+    },
+    {
+      "name": "useRef",
+      "text": "useRef(0)은 다시 그려도 남는 { current } 상자예요. 바꿔도 다시 그리지 않아요. <input ref={ref} />로 태그를 잡아 focus()할 때도 써요."
+    },
+    {
+      "name": "useCallback과 memo",
+      "text": "memo로 감싼 자식은 props가 같으면 다시 그리지 않아요. 함수 props는 매번 새로 만들어지므로 useCallback으로 같은 함수를 넘겨요. 느린 것이 확인될 때만 써요."
+    }
+  ],
+  "mistakes": [
+    "useEffect 안에서 state를 바꾸면서 의존성 배열을 빼면 그리기 → effect → 다시 그리기가 끝없이 반복돼요.",
+    "화면에 보여야 하는 값을 ref에 두면 바꿔도 화면이 그대로예요. 보여야 하는 값은 state에 둬요."
+  ]
+}

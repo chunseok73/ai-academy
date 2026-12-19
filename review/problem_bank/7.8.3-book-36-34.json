@@ -1,0 +1,20 @@
+{
+  "id": "7.8.3-book-36-34",
+  "topic_code": "7.8.3",
+  "title": "설정을 환경 변수에서 읽기",
+  "description": "서버 주소와 대기 시간을 환경 변수에서 읽어요. OLLAMA_BASE가 있으면 그 값을, 없으면 기본값을 쓰고, 대기 시간은 숫자로 바꿔 계산하세요. None 두 곳을 고치면 돼요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import os\nfrom urllib.parse import urlparse\n\nos.environ[\"OLLAMA_BASE\"] = \"http://192.168.1.250:11434\"   # 보통은 터미널이나 .env에서 정해요\nos.environ[\"OLLAMA_TIMEOUT\"] = \"30\"\n\nBASE = None                                 # 빈칸 1: OLLAMA_BASE, 없으면 \"http://localhost:11434\"\nTIMEOUT = None                              # 빈칸 2: OLLAMA_TIMEOUT을 int로, 없으면 180\nu = urlparse(BASE)\nprint(\"서버:\", u.hostname, \"| 포트:\", u.port)\nprint(\"대기 시간:\", TIMEOUT, \"| 두 배:\", TIMEOUT * 2)\n",
+  "expected_output": "서버: 192.168.1.250 | 포트: 11434\n대기 시간: 30 | 두 배: 60",
+  "hints": [
+    "os.environ.get(이름, 기본값)은 환경 변수가 있으면 그 값, 없으면 기본값을 돌려줘요.",
+    "환경 변수의 값은 언제나 글자(str)예요. \"30\" * 2는 \"3030\"이 되니 int()로 바꿔요.",
+    "TIMEOUT = int(os.environ.get(\"OLLAMA_TIMEOUT\", \"180\"))"
+  ],
+  "prerequisites": [
+    "dict.get",
+    "형변환 int()"
+  ],
+  "next_use": "WSL 서버에서 서비스로 실행할 때는 코드를 고치지 않고 systemd 서비스 파일의 Environment= 줄로 이 값들을 바꿔요."
+}

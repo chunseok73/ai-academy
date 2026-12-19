@@ -1,0 +1,21 @@
+{
+  "id": "7.4.2-book-31-26",
+  "topic_code": "7.4.2",
+  "title": "검색 결과로 RAG 메시지 만들기",
+  "description": "build_messages(question, results)를 완성하세요.\n\n- results는 (점수, {\"text\": 글, \"metadata\": {\"page\": 번호}})의 목록이고, 높은 순으로 정렬되어 있지 않을 수 있어요.\n- results가 비어 있으면 None을 돌려줘요(LLM을 부르지 않아요).\n- 돌려주는 값은 [system 메시지, user 메시지]예요. system은 RULE, user는 \"[문서]\" 다음 줄부터 점수 높은 순으로 \"[p.페이지] 글\"을 한 줄씩, 빈 줄, \"[질문]\", 질문이에요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "RULE = \"아래 [문서]만 근거로 답하세요. 문서에 답이 없으면 '문서에서 찾을 수 없습니다'라고만 답하세요.\"\n\n\ndef build_messages(question, results):\n    # 여기에 작성하세요\n    return None\n\n\nresults = [\n    (0.61, {\"text\": \"점검 주기는 6개월입니다.\", \"metadata\": {\"page\": 12}}),\n    (0.83, {\"text\": \"접촉 저항은 50mΩ 이하로 관리합니다.\", \"metadata\": {\"page\": 7}}),\n]\nmsgs = build_messages(\"접촉 저항 기준은?\", results)\nprint(msgs[0][\"role\"], \"|\", msgs[0][\"content\"][:15])\nprint(msgs[1][\"role\"])\nprint(msgs[1][\"content\"])\nprint(build_messages(\"아무 질문\", []))\n",
+  "expected_output": "system | 아래 [문서]만 근거로 답하\nuser\n[문서]\n[p.7] 접촉 저항은 50mΩ 이하로 관리합니다.\n[p.12] 점검 주기는 6개월입니다.\n\n[질문]\n접촉 저항 기준은?\nNone",
+  "hints": [
+    "맨 먼저 if not results: return None으로 빈 목록을 처리해요.",
+    "sorted(results, key=lambda t: t[0], reverse=True)로 점수 높은 순으로 바꾼 뒤, 조각마다 f\"[p.{c['metadata']['page']}] {c['text']}\"를 만들어 \"\\n\".join으로 이어요.",
+    "user 내용은 f\"[문서]\\n{context}\\n\\n[질문]\\n{question}\"이고, 두 메시지를 리스트로 돌려줘요."
+  ],
+  "prerequisites": [
+    "리스트 정렬",
+    "f-string",
+    "messages와 role"
+  ],
+  "next_use": "출처 페이지를 근거와 함께 넣어 두면 7.4.3에서 답 아래에 출처를 보여 주고, 근거가 없을 때 '찾을 수 없음'으로 처리할 수 있어요."
+}

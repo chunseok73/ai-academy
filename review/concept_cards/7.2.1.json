@@ -1,0 +1,35 @@
+{
+  "topic_code": "7.2.1",
+  "title": "임베딩으로 문장을 벡터로 바꾸기",
+  "summary": "임베딩은 문장을 뜻이 담긴 숫자 목록(벡터)으로 바꾸는 거예요. 뜻이 비슷한 문장은 비슷한 방향의 벡터가 돼요.",
+  "points": [
+    {
+      "name": "임베딩 모델",
+      "text": "client.embeddings.create(model=\"bge-m3\", input=[문장들])로 여러 문장을 한 번에 바꾸고, r.data[i].embedding에서 i번째 벡터를 꺼내요."
+    },
+    {
+      "name": "차원",
+      "text": "bge-m3는 문장 하나를 숫자 1,024개로 바꿔요(차원 1024). 숫자 하나하나의 뜻은 사람이 읽을 수 없지만 방향이 비슷할수록 뜻이 비슷해요."
+    },
+    {
+      "name": "표현이 달라도 뜻으로",
+      "text": "\"접촉 저항 기준\"과 \"콘택트 저항 관리 규격\"은 낱말이 거의 달라도 유사도가 높아요. bge-m3는 여러 언어를 함께 배워서 한국어와 영어 문장도 뜻으로 비교해요."
+    },
+    {
+      "name": "같은 모델끼리만 비교",
+      "text": "모델마다 차원 수와 점수의 크기가 달라요. 문서와 질문은 반드시 같은 임베딩 모델로 만든 벡터끼리 비교해요."
+    },
+    {
+      "name": "임베딩 모델과 LLM은 다른 모델",
+      "text": "임베딩 모델은 글을 만들지 않고 벡터만 만들어요. 검색에는 임베딩 모델, 답 쓰기에는 LLM을 따로 써요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "from openai import OpenAI\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nr = client.embeddings.create(model=\"bge-m3\", input=[\"접촉 저항 기준\", \"콘택트 저항 관리 규격\", \"점심 메뉴\"])\nvecs = [d.embedding for d in r.data]\nprint(len(vecs), \"개 문장, 차원\", len(vecs[0]))"
+  },
+  "mistakes": [
+    "문서는 bge-m3로, 질문은 다른 모델로 임베딩하면 점수가 엉뚱하게 나와요.",
+    "임베딩은 낱말을 맞춰 보는 키워드 검색이 아니에요. 겹치는 글자가 없어도 뜻이 비슷하면 가깝게 나와요."
+  ]
+}

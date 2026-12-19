@@ -1,0 +1,20 @@
+{
+  "id": "7.2.2-book-30-15",
+  "topic_code": "7.2.2",
+  "title": "코사인 유사도로 가까운 문서 고르기",
+  "description": "문서 세 개와 질문을 작은 벡터로 나타냈어요. 코사인 유사도를 구해 점수가 높은 순으로 정렬하고, 가장 가까운 문서를 출력하세요. None 두 곳을 고치면 돼요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "vectors = {\n    \"소켓 저항 기준\": [0.9, 0.1, 0.2],\n    \"소켓 핀 교체\": [0.7, 0.6, 0.1],\n    \"점심 메뉴\": [0.1, 0.2, 0.95],\n}\nquery = [0.8, 0.2, 0.1]                     # \"소켓 저항은 얼마까지?\"의 벡터라고 해요\n\n\ndef cosine(v1, v2):\n    dot = sum(x * y for x, y in zip(v1, v2))\n    len_1 = None                            # 빈칸 1: v1의 길이 (제곱합의 제곱근)\n    len_2 = sum(y * y for y in v2) ** 0.5\n    return dot / (len_1 * len_2)\n\n\nscores = {name: round(cosine(query, v), 3) for name, v in vectors.items()}\nranked = sorted(scores.items(), key=lambda t: t[1], reverse=None)  # 빈칸 2: 높은 순\nprint(ranked)\nprint(\"가장 가까운 문서:\", ranked[0][0])\n",
+  "expected_output": "[('소켓 저항 기준', 0.987), ('소켓 핀 교체', 0.896), ('점심 메뉴', 0.265)]\n가장 가까운 문서: 소켓 저항 기준",
+  "hints": [
+    "벡터의 길이는 len_2 줄과 같은 모양이에요. 변수 이름만 v1과 x로 바꿔요.",
+    "sorted는 기본이 작은 순이에요. 큰 순으로 하려면 reverse에 True를 줘요.",
+    "len_1 = sum(x * x for x in v1) ** 0.5, reverse=True"
+  ],
+  "prerequisites": [
+    "zip과 sum",
+    "sorted와 key"
+  ],
+  "next_use": "같은 계산을 NumPy로 한 번에 하면 vecs @ q 가 되고, 7.2.3의 벡터 검색이 이 순위를 그대로 써요."
+}

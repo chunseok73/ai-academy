@@ -1,0 +1,31 @@
+{
+  "topic_code": "8.3.3",
+  "title": "state와 이벤트·폼·목록",
+  "summary": "useState로 만든 state가 바뀌면 React가 컴포넌트를 다시 그려요. 입력칸, 버튼, 목록을 모두 state로 다뤄요.",
+  "points": [
+    {
+      "name": "useState",
+      "text": "const [count, setCount] = useState(0)는 지금 값과 바꾸는 함수를 줘요. setCount를 부르면 컴포넌트 함수가 다시 불리고 새 값으로 그려져요."
+    },
+    {
+      "name": "보통 변수와 차이",
+      "text": "보통 변수는 다시 그릴 때마다 처음 값으로 돌아가고, 바꿔도 React가 몰라서 화면이 그대로예요."
+    },
+    {
+      "name": "폼 제출",
+      "text": "<form onSubmit={(event) => { event.preventDefault(); ... }}>로 받고, preventDefault로 페이지가 새로 고쳐지는 것을 막아요."
+    },
+    {
+      "name": "제어 컴포넌트",
+      "text": "<input value={name} onChange={(e) => setName(e.target.value)} />처럼 입력칸의 글자를 언제나 state로 두면 미리 보기, 글자 수, 비우기가 쉬워요."
+    },
+    {
+      "name": "목록 state는 새 배열로",
+      "text": "추가는 [...todos, 새것], 고치기는 map과 {...t, done: !t.done}, 삭제는 filter로 새 배열을 만들어 set에 넣어요."
+    }
+  ],
+  "mistakes": [
+    "todos.push(...)나 t.done = true처럼 원래 배열·객체를 고치고 같은 배열을 넣으면 화면이 다시 그려지지 않아요.",
+    "value만 주고 onChange를 빼면 입력칸이 읽기 전용처럼 굳어요."
+  ]
+}

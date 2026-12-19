@@ -1,0 +1,21 @@
+{
+  "id": "8.2.1-book-38-12",
+  "topic_code": "8.2.1",
+  "title": "Promise와 setTimeout의 실행 순서",
+  "description": "아래 코드가 출력하는 순서대로 놓으세요.\n\nconsole.log('A 시작')\nsetTimeout(() => console.log('B setTimeout 0ms'), 0)\nconst pm = new Promise((resolve) => { console.log('C Promise 안'); resolve('ok') })\npm.then((v) => console.log('D then', v))\nconsole.log('E 끝')",
+  "kind": "order",
+  "items": [
+    "A 시작",
+    "C Promise 안",
+    "E 끝",
+    "D then ok",
+    "B setTimeout 0ms"
+  ],
+  "explanation": "Promise 안의 함수는 만들 때 바로 실행돼요(C). then은 '성공하면 불러 달라'는 예약이라, 이미 성공한 Promise라도 지금 줄들(동기 코드)이 모두 끝난 뒤에 불려요(D). setTimeout은 0ms여도 then보다 뒤예요(B). 코드에 쓴 순서와 실행 순서가 다르다는 것이 비동기의 핵심이에요.",
+  "hints": [],
+  "prerequisites": [
+    "화살표 함수",
+    "console.log"
+  ],
+  "next_use": "fetch(8.2.2)도 Promise를 돌려주므로, 응답을 쓰는 코드는 then이나 await 뒤에 둬야 해요."
+}

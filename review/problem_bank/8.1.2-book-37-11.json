@@ -1,0 +1,21 @@
+{
+  "id": "8.1.2-book-37-11",
+  "topic_code": "8.1.2",
+  "title": "숫자 배열을 크기 순으로 정렬하기",
+  "description": "const scores = [46, 81, 91, 67, 89, 100]을 작은 순으로 정렬했더니 '100,46,67,81,89,91'이 나왔어요.\n\nconst sorted = scores.sort().join()\n\n원래 배열은 그대로 두고 숫자 크기 순으로 정렬하려면 어떻게 써야 할까요?",
+  "kind": "choice",
+  "choices": [
+    "[...scores].sort((a, b) => a - b).join()",
+    "scores.sort().reverse().join()",
+    "scores.sort((a, b) => a > b).join()",
+    "Math.sort(scores).join()"
+  ],
+  "answer": 1,
+  "explanation": "기본 sort()는 원소를 글자로 바꿔 비교해서 '100'이 '46'보다 앞에 와요. 비교 함수 (a, b) => a - b를 주면 숫자 크기로 정렬해요. 또 sort는 원래 배열을 바꾸므로, [...scores]로 복사한 뒤 정렬하면 원래 배열이 그대로 남아요. 비교 함수는 true/false가 아니라 음수·0·양수를 돌려줘야 해요.",
+  "hints": [],
+  "prerequisites": [
+    "배열 펼치기",
+    "화살표 함수"
+  ],
+  "next_use": "React의 state 배열은 직접 바꾸면 화면이 다시 그려지지 않아서, 이렇게 복사한 뒤 정렬하는 습관이 8.3.3에서 꼭 필요해요."
+}

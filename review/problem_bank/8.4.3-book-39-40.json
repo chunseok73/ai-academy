@@ -1,0 +1,21 @@
+{
+  "id": "8.4.3-book-39-40",
+  "topic_code": "8.4.3",
+  "title": "zustand 저장소에 항목 추가하기",
+  "description": "zustand의 create로 만든 useStudyStore에 items: ['Python', 'React']가 있어요. addItem(name)은 이미 있는 이름이면 그대로 두고, 없으면 끝에 더해야 해요. 알맞은 addItem은 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "addItem: (name) => set((state) => (state.items.includes(name) ? state : { items: [...state.items, name] }))",
+    "addItem: (name) => set((state) => { state.items.push(name) })",
+    "addItem: (name) => { items.push(name) }",
+    "addItem: (name) => set({ items: name })"
+  ],
+  "answer": 1,
+  "explanation": "zustand의 set에 함수를 주면 지금 state를 받아 바꿀 부분만 담은 새 객체를 돌려줘요. 이미 있으면 state를 그대로 돌려주고, 없으면 펼치기로 새 배열을 만들어요. push로 원래 배열을 고치면 화면이 다시 그려지지 않고, { items: name }은 배열을 글자 하나로 바꿔 버려요.",
+  "hints": [],
+  "prerequisites": [
+    "useState와 새 배열",
+    "화살표 함수"
+  ],
+  "next_use": "같은 저장소를 여러 페이지(8.4.1의 Route)에서 useStudyStore((s) => s.items)로 꺼내 쓰면, props를 여러 단계로 넘기지 않아도 돼요."
+}

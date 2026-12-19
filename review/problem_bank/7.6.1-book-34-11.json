@@ -1,0 +1,20 @@
+{
+  "id": "7.6.1-book-34-11",
+  "topic_code": "7.6.1",
+  "title": "Ollama 응답에서 시간과 속도 계산하기",
+  "description": "Ollama의 /api/chat 응답에 들어 있는 시간은 나노초 단위예요. 각 시간을 초로, 답을 만든 속도를 초당 토큰으로 바르게 출력하도록 None 두 곳을 고치세요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "resp = {\n    \"model\": \"llama3.2\", \"done_reason\": \"stop\",\n    \"load_duration\": 3996158700, \"prompt_eval_count\": 44, \"prompt_eval_duration\": 510435000,\n    \"eval_count\": 59, \"eval_duration\": 3444918000, \"total_duration\": 7962965000,\n}\nNS = None                                  # 빈칸 1: 1초는 몇 나노초?\nspeed = None                               # 빈칸 2: eval_count를 답 만든 시간(초)으로 나눈 값\n\nfor key in (\"load_duration\", \"prompt_eval_duration\", \"eval_duration\", \"total_duration\"):\n    print(f\"{key:22} {resp[key] / NS:8.2f}초\")\nprint(f\"속도: 초당 {speed:.1f}토큰\")\nprint(\"첫 호출에서 불러오기가 차지한 비율:\", f\"{resp['load_duration'] / resp['total_duration']:.0%}\")\n",
+  "expected_output": "load_duration              4.00초\nprompt_eval_duration       0.51초\neval_duration              3.44초\ntotal_duration             7.96초\n속도: 초당 17.1토큰\n첫 호출에서 불러오기가 차지한 비율: 50%",
+  "hints": [
+    "나노초는 10억분의 1초예요. 파이썬에서는 1_000_000_000처럼 밑줄을 넣어 읽기 쉽게 쓸 수 있어요.",
+    "eval_duration은 답을 만드는 데 걸린 시간이에요. 먼저 NS로 나눠 초로 바꾼 다음, 토큰 수(eval_count)를 그 초로 나눠요.",
+    "speed = resp[\"eval_count\"] / (resp[\"eval_duration\"] / NS)"
+  ],
+  "prerequisites": [
+    "딕셔너리",
+    "f-string 서식"
+  ],
+  "next_use": "같은 계산으로 모델마다 초당 토큰을 재면 7.7.1에서 속도를 비교할 수 있어요. 첫 호출은 모델을 메모리에 올리느라(load_duration) 느려요."
+}

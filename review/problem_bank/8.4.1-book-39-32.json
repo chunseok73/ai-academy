@@ -1,0 +1,21 @@
+{
+  "id": "8.4.1-book-39-32",
+  "topic_code": "8.4.1",
+  "title": "주소의 이름을 받는 상세 페이지",
+  "description": "목록에서 이름을 누르면 /item/Python 같은 주소로 가서, 그 이름을 h2로 보여 주는 상세 페이지를 만들려고 해요. 알맞은 Route와 컴포넌트는 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "<Route path=\"/item/:name\" element={<ItemPage />} /> 와 ItemPage 안에서 const { name } = useParams()",
+    "<Route path=\"/item/name\" element={<ItemPage />} /> 와 ItemPage 안에서 const name = props.name",
+    "<Route path=\"/item?name\" element={<ItemPage />} /> 와 ItemPage 안에서 const name = useState()",
+    "<a href=\"/item/Python\"> 만 쓰고 Route는 만들지 않는다"
+  ],
+  "answer": 1,
+  "explanation": "path의 :name은 주소의 그 자리 값을 이름 name으로 받겠다는 뜻이고, 컴포넌트 안에서 useParams()로 꺼내요. 목록에서는 <Link to={`/item/${x}`}>로 이동해요. a 태그는 페이지 전체를 새로 불러와 state가 사라지므로 Link를 써요. ?로 붙는 값은 useSearchParams로 읽어요.",
+  "hints": [],
+  "prerequisites": [
+    "컴포넌트와 props",
+    "템플릿 문자열"
+  ],
+  "next_use": "상세 페이지에서 useEffect(8.4.2)로 그 이름의 자료를 fetch해서 보여 주는 방식으로 넓혀요."
+}

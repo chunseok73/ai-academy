@@ -1,0 +1,36 @@
+{
+  "topic_code": "7.3.2",
+  "title": "청킹: 크기와 겹침으로 나누기",
+  "summary": "긴 문서는 검색하기 좋게 조각(chunk)으로 나눠 임베딩해요. 조각 크기와 앞 조각과 겹치는 길이(overlap)를 정해요.",
+  "points": [
+    {
+      "name": "왜 자르나",
+      "text": "문서 전체를 벡터 하나로 만들면 여러 내용이 섞여 질문과 맞는 부분을 찾기 어려워요. 300자 안팎의 조각으로 나누면 질문과 가까운 부분만 골라 LLM에 보낼 수 있어요."
+    },
+    {
+      "name": "크기와 겹침",
+      "text": "size글자씩 자르되 다음 조각은 size - overlap만큼만 앞으로 가요. 경계에 걸친 문장이 두 조각 모두에 남아 내용이 잘려 사라지지 않아요."
+    },
+    {
+      "name": "크기를 바꾸면",
+      "text": "조각이 작으면 정확하지만 앞뒤 맥락이 빠지고, 크면 맥락은 많지만 여러 내용이 섞여 점수가 흐려져요. 같은 질문으로 결과를 비교해 정해요."
+    },
+    {
+      "name": "자를 만한 곳에서 자르기",
+      "text": "글자 수로만 자르면 문장 중간에서 끊겨요. 줄이나 문장 끝(마침표)에서 자르면 사람이 읽기 좋은 조각이 돼요."
+    },
+    {
+      "name": "조각에 꼬리표",
+      "text": "조각마다 출처 파일, 페이지, 조각 번호를 메타데이터로 붙여 두면 답의 근거를 보여 줄 수 있어요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "def chunk_lines(text, size):\n    chunks, cur = [], \"\"\n    for line in text.splitlines():\n        if cur and len(cur) + len(line) > size:\n            chunks.append(cur)\n            cur = \"\"\n        cur += line + \"\\n\"\n    if cur:\n        chunks.append(cur)\n    return chunks\n\n\ntext = \"1. 전원을 끈다.\\n2. 잠금 장치를 건다.\\n3. 표지를 붙인다.\\n4. 소켓을 교체한다.\\n5. 접촉 저항을 측정한다.\"\nfor i, c in enumerate(chunk_lines(text, 25)):\n    print(i, repr(c))",
+    "output": "0 '1. 전원을 끈다.\\n2. 잠금 장치를 건다.\\n'\n1 '3. 표지를 붙인다.\\n4. 소켓을 교체한다.\\n'\n2 '5. 접촉 저항을 측정한다.\\n'"
+  },
+  "mistakes": [
+    "overlap을 size보다 크거나 같게 주면 다음 조각이 앞으로 가지 않아 끝나지 않아요.",
+    "자르는 방법을 바꾸면 검색이 꼭 좋아진다고 생각하기 쉬워요. 바꾼 뒤에는 같은 질문으로 순위와 점수를 비교해요."
+  ]
+}

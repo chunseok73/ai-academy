@@ -1,0 +1,21 @@
+{
+  "id": "8.3.3-book-39-39",
+  "topic_code": "8.3.3",
+  "title": "할 일 목록 state를 새 배열로 바꾸기",
+  "description": "todos state의 할 일 하나를 눌러 done을 뒤집으려고 해요. toggleTodo(todos, id)는 setTodos(toggleTodo(todos, t.id))로 써요. 화면이 바르게 다시 그려지는 toggleTodo는 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "return todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t))",
+    "const t = todos.find((t) => t.id === id); t.done = !t.done; return todos",
+    "todos.forEach((t) => { if (t.id === id) t.done = !t.done }); return todos",
+    "return todos.filter((t) => t.id === id)"
+  ],
+  "answer": 1,
+  "explanation": "React는 state가 '다른 값'이 되었을 때 다시 그려요. 원래 배열과 객체를 직접 고치고 같은 배열을 돌려주면 바뀐 것을 알아채지 못해요. map으로 새 배열을 만들고, 바꿀 할 일만 {...t, done: !t.done}으로 새 객체를 만들어요. 추가는 [...todos, 새것], 삭제는 filter로 새 배열을 돌려줘요.",
+  "hints": [],
+  "prerequisites": [
+    "배열 map과 펼치기",
+    "useState"
+  ],
+  "next_use": "zustand·Redux Toolkit(8.4.3)의 저장소도 같은 규칙으로 새 배열을 돌려주는 함수로 state를 바꿔요."
+}

@@ -1,0 +1,21 @@
+{
+  "id": "7.6.1-book-34-12",
+  "topic_code": "7.6.1",
+  "title": "Ollama 호출 함수의 오류 안내",
+  "description": "ask(question)는 requests.post로 Ollama의 /api/chat을 불러요. Ollama가 꺼져 있을 때와 없는 모델 이름을 줬을 때, 사용자에게 알아보기 쉬운 OllamaError를 내려고 해요. 알맞은 처리는 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "requests.exceptions.ConnectionError를 잡아 '모델 서버에 연결할 수 없습니다'로, 응답 코드가 404이면 'ollama pull 모델이름으로 받으세요'로 OllamaError를 낸다",
+    "except Exception: pass 로 모든 오류를 숨기고 빈 글자를 돌려준다",
+    "응답 코드가 200이 아니면 같은 요청을 성공할 때까지 계속 다시 보낸다",
+    "연결이 안 되면 404, 모델이 없으면 ConnectionError가 나므로 두 경우를 반대로 잡는다"
+  ],
+  "answer": 1,
+  "explanation": "서버가 꺼져 있으면 요청이 도착하지 못해 ConnectionError가 나요. 서버는 살아 있는데 모델이 없으면 서버가 404로 답해요. 원인마다 해결 방법(ollama serve로 켜기, ollama pull로 받기)이 다르므로 나눠서 안내하고, from None을 붙이면 긴 원래 오류 기록을 숨길 수 있어요. 오류를 그냥 숨기거나 끝없이 다시 시도하면 원인을 알 수 없어요.",
+  "hints": [],
+  "prerequisites": [
+    "try/except",
+    "requests.post와 상태 코드"
+  ],
+  "next_use": "같은 함수를 FastAPI 서버(7.8.2) 안에서 쓰면, OllamaError를 잡아 503 같은 응답으로 바꿔 화면에 알려 줘요."
+}

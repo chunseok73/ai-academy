@@ -1,0 +1,36 @@
+{
+  "topic_code": "7.7.3",
+  "title": "대화 이력과 출처·도면 함께 보여 주기",
+  "summary": "LLM은 지난 대화를 기억하지 못해서, 기억하게 하려면 지난 질문과 답을 messages에 다시 넣어 보내요. 화면에는 답과 함께 출처와 도면을 보여 줘요.",
+  "points": [
+    {
+      "name": "최근 몇 쌍만",
+      "text": "대화를 전부 보내면 점점 길어져 느려지고 토큰도 많이 써요. messages[-(TURNS * 2 + 1):-1]처럼 이번 질문을 뺀 최근 TURNS쌍만 보내요."
+    },
+    {
+      "name": "보낼 것과 저장할 것",
+      "text": "저장할 때는 화면에 다시 그릴 sources, drawings도 넣지만, LLM에 보낼 때는 role과 content만 꺼내요."
+    },
+    {
+      "name": "앞 말을 가리키는 질문",
+      "text": "'그거 넘으면 어떻게 하죠?'처럼 앞 대화를 가리키는 질문은 이력이 있어야 답할 수 있어요."
+    },
+    {
+      "name": "매뉴얼 여러 개",
+      "text": "한 창고에 여러 문서를 넣고 출처를 '파일 이름 N페이지'로 보여 주면 답이 어디서 왔는지 추적할 수 있어요."
+    },
+    {
+      "name": "도면 고르기",
+      "text": "질문에 '보여', '도면' 같은 말이 있을 때만 띄우고, 근거에 가장 많이 나온 문서의 도면 중 질문 낱말이나 근거 페이지에 맞는 것을 골라요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "TURNS = 2\nsaved = [\n    {\"role\": \"user\", \"content\": \"접촉 저항 기준은?\"},\n    {\"role\": \"assistant\", \"content\": \"100 mΩ 이내입니다.\", \"sources\": [\"p.4\"]},\n    {\"role\": \"user\", \"content\": \"그거 넘으면 어떻게 하죠?\"},\n]\nhistory = [{\"role\": m[\"role\"], \"content\": m[\"content\"]} for m in saved[-(TURNS * 2 + 1):-1]]\nmessages = ([{\"role\": \"system\", \"content\": \"매뉴얼 근거로만 답하세요.\"}]\n            + history + [{\"role\": \"user\", \"content\": saved[-1][\"content\"]}])\nfor m in messages:\n    print(m[\"role\"], \":\", m[\"content\"])",
+    "output": "system : 매뉴얼 근거로만 답하세요.\nuser : 접촉 저항 기준은?\nassistant : 100 mΩ 이내입니다.\nuser : 그거 넘으면 어떻게 하죠?"
+  },
+  "mistakes": [
+    "sources 같은 화면용 키까지 LLM에 보내면 API가 모르는 키라며 오류를 내거나 토큰을 낭비해요.",
+    "이력 슬라이싱에서 마지막 -1을 빼면 이번 질문이 두 번 들어가요."
+  ]
+}

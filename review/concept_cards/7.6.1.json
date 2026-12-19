@@ -1,0 +1,40 @@
+{
+  "topic_code": "7.6.1",
+  "title": "Ollama로 내려받은 LLM 부르기",
+  "summary": "Ollama는 내 PC에서 도는 모델 서버예요. 받아 둔 모델 파일을 메모리에 올려 계산하고, localhost:11434로 요청을 받아요.",
+  "points": [
+    {
+      "name": "ollama 명령",
+      "text": "ollama list(받은 모델), show(정보), run(바로 묻기), ps(메모리에 올라간 모델과 CPU/GPU 비율), pull(받기)을 써요."
+    },
+    {
+      "name": "모델 크기 어림",
+      "text": "파일 크기는 파라미터 수 × 숫자 하나의 비트 ÷ 8이에요. 7.6B 모델을 Q4_K_M(평균 5비트 남짓)으로 줄이면 약 4.7GB라 보통 PC 메모리에 들어가요."
+    },
+    {
+      "name": "고유 API /api/chat",
+      "text": "\"stream\": False를 넣어야 답을 한 번에 받아요. 옵션은 options 안에 temperature, num_predict(최대 토큰), num_ctx(문맥 길이)로 넣어요."
+    },
+    {
+      "name": "시간은 나노초",
+      "text": "load_duration, eval_duration 같은 시간은 나노초라 10억으로 나눠 초로 바꿔요. 속도는 eval_count ÷ 답 만든 초예요."
+    },
+    {
+      "name": "올리고 내리기",
+      "text": "첫 호출은 모델을 메모리에 올리느라 느려요. 기본으로 마지막 호출 5분 뒤 내려가고, keep_alive로 시간을 바꿔요."
+    },
+    {
+      "name": "로컬과 클라우드",
+      "text": "로컬은 호출 요금이 없고 질문이 PC 밖으로 나가지 않는 대신 컴퓨터 성능이 비용이에요. 클라우드는 빠르고 큰 모델을 쓰는 대신 토큰마다 요금을 내요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import requests\n\nbody = {\n    \"model\": \"qwen2.5:7b-instruct-q4_K_M\",\n    \"messages\": [{\"role\": \"user\", \"content\": \"LOTO를 한 문장으로 설명해 줘\"}],\n    \"stream\": False,\n    \"options\": {\"temperature\": 0, \"num_predict\": 100},\n}\ndata = requests.post(\"http://localhost:11434/api/chat\", json=body, timeout=120).json()\nNS = 1_000_000_000\nprint(data[\"message\"][\"content\"])\nprint(\"불러오기\", round(data[\"load_duration\"] / NS, 2), \"초\")\nprint(\"속도: 초당\", round(data[\"eval_count\"] / (data[\"eval_duration\"] / NS), 1), \"토큰\")"
+  },
+  "mistakes": [
+    "/api/chat에 \"stream\": False를 빼면 답이 조각으로 여러 줄 와서 r.json()에서 오류가 나요.",
+    "속도만 보고 작은 모델을 고르면 현장 용어를 엉뚱하게 설명하는 답을 쓰게 돼요. 답의 내용도 확인해요.",
+    "Ollama가 꺼져 있으면 연결 오류, 없는 모델이면 404예요. 원인마다 다른 안내를 보여 줘요."
+  ]
+}

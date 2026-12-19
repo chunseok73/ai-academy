@@ -1,0 +1,31 @@
+{
+  "topic_code": "8.2.1",
+  "title": "Promise와 async/await",
+  "summary": "Promise는 나중에 끝나는 일을 담는 객체예요. then으로 결과를 예약하거나, async 함수 안에서 await로 끝날 때까지 기다려요.",
+  "points": [
+    {
+      "name": "Promise 만들기",
+      "text": "new Promise((resolve, reject) => {...}) 안의 함수는 만들 때 바로 실행되고, 성공하면 resolve(값), 실패하면 reject(오류)를 불러요."
+    },
+    {
+      "name": "then, catch, finally",
+      "text": "then은 성공했을 때, catch는 실패했을 때, finally는 어느 쪽이든 마지막에 불려요. then이 돌려준 값은 다음 then으로 넘어가요."
+    },
+    {
+      "name": "실행 순서",
+      "text": "동기 코드가 모두 끝난 뒤에 이미 끝난 Promise의 then이 불리고, setTimeout은 0ms여도 그보다 뒤예요. 코드 순서와 실행 순서가 달라요."
+    },
+    {
+      "name": "async와 await",
+      "text": "async 함수 안에서 await Promise로 값을 받아 보통 코드처럼 써요. 실패는 try/catch로 잡아요. async 함수는 항상 Promise를 돌려줘요."
+    },
+    {
+      "name": "Promise.all",
+      "text": "await를 두 번 쓰면 차례로 기다려 시간이 더해져요. 서로 관계없는 일은 Promise.all([...])로 동시에 보내 한 번에 기다려요."
+    }
+  ],
+  "mistakes": [
+    "await는 그 함수 안에서만 기다려요. 함수 밖의 다음 줄은 먼저 실행돼요.",
+    "async 함수의 결과를 바로 console.log하면 Promise가 찍혀요. await하거나 then을 붙여요."
+  ]
+}

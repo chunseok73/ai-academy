@@ -1,0 +1,40 @@
+{
+  "topic_code": "7.8.2",
+  "title": "FastAPI로 AI 기능을 API로 연결하기",
+  "summary": "FastAPI로 RAG나 LLM 기능을 HTTP API로 열어 두면 화면, 다른 언어의 프로그램이 같은 기능을 불러 쓸 수 있어요. 요청과 응답의 모양을 계약으로 정해요.",
+  "points": [
+    {
+      "name": "앱과 uvicorn",
+      "text": "app = FastAPI()와 @app.post(\"/chat\")로 주소마다 함수를 연결하고, python -m uvicorn api:app --port 8000으로 서버를 켜요."
+    },
+    {
+      "name": "요청 모양과 422",
+      "text": "본문은 Pydantic 모델(class ChatIn(BaseModel))로 받아요. 필수 칸이 없거나 자료형이 다르면 함수를 부르기 전에 422로 어느 칸이 문제인지 알려 줘요."
+    },
+    {
+      "name": "응답 계약",
+      "text": "answer, sources, drawings, safety 같은 키를 값이 없어도 항상 담아 보내요. 출처는 글이 아니라 {source, page} 객체로 주면 화면이 쓰기 쉬워요."
+    },
+    {
+      "name": "상태 확인 /health",
+      "text": "서버와 모델 서버가 살아 있는지 알려 주는 주소를 만들어 두면 연결 문제를 빨리 찾아요."
+    },
+    {
+      "name": "SSE 스트리밍",
+      "text": "/chat/stream은 event 줄, data 줄, 빈 줄로 한 건씩 보내요. 근거를 먼저, 답 조각을 이어서, 마지막에 done을 보내요."
+    },
+    {
+      "name": "연동 시험",
+      "text": "계약의 키, 타입, 상태 코드, 이벤트 순서, 한글을 하나씩 확인하는 시험을 화면 팀과 서버 팀이 같이 돌려요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "from fastapi import FastAPI\nfrom pydantic import BaseModel\n\napp = FastAPI()\n\n\nclass ChatIn(BaseModel):\n    question: str\n    top_k: int = 3\n\n\n@app.get(\"/health\")\ndef health():\n    return {\"status\": \"ok\"}\n\n\n@app.post(\"/chat\")\ndef chat(body: ChatIn):\n    answer, sources = ask_rag(body.question, k=body.top_k)   # 앞에서 만든 RAG 함수\n    return {\"answer\": answer, \"sources\": [{\"source\": s, \"page\": p} for s, p in sources],\n            \"drawings\": [], \"safety\": None}"
+  },
+  "mistakes": [
+    "서버 파일 경로(C:\\...)를 응답에 넣으면 브라우저가 열 수 없어요. /drawings/이름 같은 URL로 주고, 등록한 이름만 내보내요.",
+    "SSE에서 한 건 끝의 빈 줄을 빠뜨리면 받는 쪽에 아무것도 오지 않아요.",
+    "응답마다 키가 있다 없다 하면 화면 코드가 매번 키 검사를 해야 해요. 없는 값은 빈 목록이나 null로 둬요."
+  ]
+}

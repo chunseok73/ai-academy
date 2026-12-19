@@ -1,0 +1,31 @@
+{
+  "topic_code": "7.7.2",
+  "title": "질문 재작성으로 검색 품질 높이기",
+  "summary": "현장 말투의 질문은 매뉴얼의 기술 용어와 달라 검색이 빗나갈 수 있어요. LLM으로 질문을 매뉴얼에 쓰일 법한 말로 고쳐 쓴 뒤 검색해요.",
+  "points": [
+    {
+      "name": "재작성 프롬프트",
+      "text": "system에 '기술 용어를 쓴 한국어 질문 한 문장으로, 설명 없이 질문만'을 적고 user에 원래 질문을 넣어요."
+    },
+    {
+      "name": "정답 순위로 확인",
+      "text": "정답이 든 조각이 재작성 전과 후에 몇 위인지 세어 보면 효과를 숫자로 볼 수 있어요."
+    },
+    {
+      "name": "검색 결과 찍어 보기",
+      "text": "질문마다 1위 점수와 조각을 찍어 보면 관계없는 질문은 1위 점수부터 확실히 낮아요. 점수 기준의 근거가 돼요."
+    },
+    {
+      "name": "언제나 좋아지지는 않아요",
+      "text": "재작성이 오히려 뜻을 바꾸기도 하고, LLM을 한 번 더 불러 느려져요. 같은 질문 묶음으로 전후를 비교해 쓸지 정해요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "from openai import OpenAI\n\nclient = OpenAI(base_url=\"http://localhost:11434/v1\", api_key=\"ollama\")\nsystem = (\"당신은 설비 매뉴얼 검색 도우미입니다. 현장 질문을 매뉴얼에 쓰일 법한 기술 용어를 사용한 \"\n          \"한국어 질문 한 문장으로 재작성하세요. 설명을 붙이지 말고 재작성된 질문 한 문장만 출력하세요.\")\nq = \"핀이 자꾸 타는데 왜 그래?\"\nr = client.chat.completions.create(model=\"qwen2.5:7b-instruct-q4_K_M\", temperature=0,\n                                   messages=[{\"role\": \"system\", \"content\": system}, {\"role\": \"user\", \"content\": q}])\nprint(\"원래:\", q)\nprint(\"재작성:\", r.choices[0].message.content.strip())"
+  },
+  "mistakes": [
+    "재작성한 질문만 화면에 보여 주면 사용자가 자기 질문이 바뀐 걸 몰라요. 원래 질문과 함께 보여 줘요.",
+    "LLM이 설명을 붙인 재작성 결과를 그대로 검색에 넣으면 점수가 흐려져요. '한 문장만 출력'을 꼭 적어요."
+  ]
+}

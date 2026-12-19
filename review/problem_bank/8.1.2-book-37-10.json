@@ -1,0 +1,21 @@
+{
+  "id": "8.1.2-book-37-10",
+  "topic_code": "8.1.2",
+  "title": "reduce로 점수 평균 구하기",
+  "description": "학생 배열 students의 각 원소는 { name, score } 객체예요. 아래 코드는 평균 대신 '[object Object]8191...' 같은 글자를 만들어요.\n\nconst total = students.reduce((p, c) => p + c.score)\nconsole.log('평균:', total / students.length)\n\n어떻게 고쳐야 할까요?",
+  "kind": "choice",
+  "choices": [
+    "students.reduce((p, c) => p + c.score, 0) 처럼 처음 값 0을 준다",
+    "students.reduce((p, c) => p.score + c.score) 로 바꾼다",
+    "students.map((s) => s.score).sort() 로 바꾼다",
+    "const 대신 let total로 바꾼다"
+  ],
+  "answer": 1,
+  "explanation": "reduce에 처음 값을 주지 않으면 첫 원소(첫 학생 객체)가 p가 돼요. 객체 + 숫자는 글자 이어 붙이기가 되어 '[object Object]81'처럼 나와요. 처음 값 0을 주면 p가 0에서 시작해 점수만 더해져요. p.score + c.score는 두 번째부터 p가 숫자라 undefined가 돼요.",
+  "hints": [],
+  "prerequisites": [
+    "화살표 함수",
+    "배열 map"
+  ],
+  "next_use": "같은 reduce를 React에서 장바구니 합계나 목록 통계를 계산할 때 그대로 써요."
+}

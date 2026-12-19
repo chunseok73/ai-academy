@@ -1,0 +1,20 @@
+{
+  "id": "7.3.2-book-31-25",
+  "topic_code": "7.3.2",
+  "title": "겹치게 자르는 청킹 함수",
+  "description": "chunking(text, size, overlap)은 글을 size글자씩 자르되, 다음 조각이 앞 조각의 끝 overlap글자를 다시 포함하게 해요. None 두 곳을 고쳐 완성하세요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "def chunking(text, size, overlap):\n    chunks, start = [], 0\n    while start < len(text):\n        chunks.append(None)                 # 빈칸 1: start부터 size글자\n        start += None                       # 빈칸 2: overlap만큼 겹치게 앞으로\n    return chunks\n\n\ntext = \"가나다라마바사아자차카타파하\"           # 14글자\nprint(chunking(text, 5, 2))\nprint(chunking(text, 5, 0))\n",
+  "expected_output": "['가나다라마', '라마바사아', '사아자차카', '차카타파하', '파하']\n['가나다라마', '바사아자차', '카타파하']",
+  "hints": [
+    "조각 하나는 슬라이싱 text[start : start + size]예요. 끝이 글 길이를 넘어도 오류 없이 남은 글자만 나와요.",
+    "다음 조각은 size만큼이 아니라 겹칠 overlap만큼 덜 움직여요.",
+    "start += size - overlap. overlap이 size보다 크거나 같으면 앞으로 가지 않아 끝나지 않으니 주의해요."
+  ],
+  "prerequisites": [
+    "문자열 슬라이싱",
+    "while 반복"
+  ],
+  "next_use": "같은 원리로 7.3.3에서 줄 단위·문단 단위로 자르고, 각 조각에 페이지 번호 같은 메타데이터를 붙여 저장해요."
+}

@@ -1,0 +1,40 @@
+{
+  "topic_code": "7.2.3",
+  "title": "벡터 저장소에 저장하고 검색하기",
+  "summary": "문서마다 글, 벡터, 메타데이터를 함께 저장해 두고, 질문 벡터와 가까운 문서를 점수 순으로 꺼내요. 조건과 점수 기준으로 결과를 걸러요.",
+  "points": [
+    {
+      "name": "저장하는 세 가지",
+      "text": "글(text), 임베딩 벡터, 메타데이터(작성자, 종류, 출처 같은 꼬리표)를 한 묶음으로 저장해요. 처음 한 번만 임베딩하고 검색할 때는 질문 하나만 임베딩해요."
+    },
+    {
+      "name": "k개 꺼내기",
+      "text": "모든 문서와 점수를 구해 높은 순으로 정렬한 뒤 앞에서 k개를 돌려줘요."
+    },
+    {
+      "name": "메타데이터 필터",
+      "text": "author=john, article_type=blog처럼 조건을 주면 그 꼬리표를 가진 문서 안에서만 찾아요. 점수가 낮아도 조건에 맞는 문서만 나와요."
+    },
+    {
+      "name": "점수 기준 threshold",
+      "text": "검색은 관계없는 질문에도 항상 가장 가까운 것을 돌려줘요. 기준보다 낮으면 '관련 문서 없음'으로 처리해요."
+    },
+    {
+      "name": "기준값 정하기",
+      "text": "알맞은 기준은 임베딩 모델과 문서에 따라 달라요. 관계있는 질문과 없는 질문의 점수를 직접 찍어 보고 정해요."
+    },
+    {
+      "name": "DB에 저장",
+      "text": "MariaDB 표에 글, 벡터(JSON 글), 메타데이터를 넣어 두면 프로그램이 끝나도 남아요. 검색할 때는 벡터를 꺼내 점수를 계산해요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import numpy as np\n\nstore = [\n    {\"text\": \"소켓 접촉 저항은 100 mΩ 이내\", \"vec\": [0.9, 0.1, 0.1], \"meta\": {\"source\": \"ts2000\"}},\n    {\"text\": \"니들 침압은 3 g 이하\", \"vec\": [0.7, 0.3, 0.2], \"meta\": {\"source\": \"wp3000\"}},\n    {\"text\": \"오늘의 점심 메뉴\", \"vec\": [0.1, 0.1, 0.95], \"meta\": {\"source\": \"memo\"}},\n]\n\n\ndef search(q, k=2, where=None, threshold=0.5):\n    q = np.array(q) / np.linalg.norm(q)\n    out = []\n    for d in store:\n        if where and any(d[\"meta\"].get(key) != v for key, v in where.items()):\n            continue\n        v = np.array(d[\"vec\"]) / np.linalg.norm(d[\"vec\"])\n        score = float(v @ q)\n        if score >= threshold:\n            out.append((round(score, 3), d[\"text\"]))\n    return sorted(out, reverse=True)[:k]\n\n\nprint(search([1.0, 0.2, 0.0]))\nprint(search([1.0, 0.2, 0.0], where={\"source\": \"wp3000\"}))\nprint(search([0.0, 0.0, -1.0]) or \"관련 문서 없음\")",
+    "output": "[(0.99, '소켓 접촉 저항은 100 mΩ 이내'), (0.946, '니들 침압은 3 g 이하')]\n[(0.946, '니들 침압은 3 g 이하')]\n관련 문서 없음"
+  },
+  "mistakes": [
+    "k=1이면 김치찌개 질문에도 우주 소설 문서가 하나 나와요. 점수를 함께 보고 기준을 둬요.",
+    "필터를 meta[key]로 확인하면 그 키가 없는 문서에서 KeyError가 나요. meta.get(key)를 써요."
+  ]
+}

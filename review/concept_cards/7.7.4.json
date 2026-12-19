@@ -1,0 +1,36 @@
+{
+  "topic_code": "7.7.4",
+  "title": "바뀐 문서만 다시 넣기와 스트리밍",
+  "summary": "문서 내용으로 지문(해시)을 만들어 바뀐 문서만 다시 임베딩해요. 답은 조각으로 흘려받아 첫 글자부터 바로 보여 줘요.",
+  "points": [
+    {
+      "name": "지문",
+      "text": "파일 내용 전체를 sha256으로 계산한 값의 앞 16글자를 지문으로 써요. 한 글자라도 바뀌면 지문이 달라지고, 같으면 언제 계산해도 같아요."
+    },
+    {
+      "name": "명세서와 비교",
+      "text": "지난번 지문을 명세서(JSON)에 저장해 두고, 같으면 건너뛰고, 다르거나 새 파일이면 그 문서의 조각을 지우고 다시 넣어요."
+    },
+    {
+      "name": "빠진 문서는 지우기",
+      "text": "목록에서 빠진 문서는 창고에서도 지워야 옛 내용으로 답하지 않아요."
+    },
+    {
+      "name": "스트리밍",
+      "text": "\"stream\": True로 받으면 data: {...} 줄이 조각으로 오고 마지막에 data: [DONE]이 와요(SSE). 전체 시간은 같지만 첫 조각이 빨리 와서 기다림이 짧게 느껴져요."
+    },
+    {
+      "name": "오류를 잡아 계속 돌기",
+      "text": "임베딩이나 호출이 한 문서에서 실패해도 전체가 멈추지 않게 문서마다 try/except로 잡고 로그를 남겨요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import hashlib\n\n\ndef fingerprint(text):\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()[:16]\n\n\nsaved = {\"ts2000.pdf\": fingerprint(\"접촉 저항 100 mΩ\"), \"old.pdf\": fingerprint(\"옛 매뉴얼\")}\nnow = {\"ts2000.pdf\": \"접촉 저항 100 mΩ\", \"wp3000.pdf\": \"니들 침압 3 g\"}\n\nfor name, text in now.items():\n    print(name, \"그대로\" if saved.get(name) == fingerprint(text) else \"다시 임베딩\")\nfor name in saved.keys() - now.keys():\n    print(name, \"창고에서 지움\")",
+    "output": "ts2000.pdf 그대로\nwp3000.pdf 다시 임베딩\nold.pdf 창고에서 지움"
+  },
+  "mistakes": [
+    "파일 이름과 수정 시각만 보면 내용이 같아도 다시 임베딩하거나, 내용이 바뀌어도 놓칠 수 있어요. 내용으로 지문을 만들어요.",
+    "스트리밍 조각을 print할 때 end=\"\"와 flush=True를 빼면 글자가 한 줄씩 끊기거나 늦게 보여요."
+  ]
+}

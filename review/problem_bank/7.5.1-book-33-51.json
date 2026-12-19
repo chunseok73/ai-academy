@@ -1,0 +1,20 @@
+{
+  "id": "7.5.1-book-33-51",
+  "topic_code": "7.5.1",
+  "title": "도구 호출 결과를 처리하는 함수",
+  "description": "LLM이 돌려준 tool_calls를 실제 파이썬 함수로 실행하는 run_tool_calls(tool_calls, functions)를 완성하세요.\n\n- arguments(JSON 글)를 json.loads로 풀어 이름 붙은 인자로 넣어 실행해요.\n- 돌려주는 값은 {\"role\": \"tool\", \"tool_call_id\": id, \"content\": 결과의 JSON 글} 목록이고 순서는 tool_calls와 같아요.\n- content는 json.dumps(결과, ensure_ascii=False)로 만들어요.\n- functions에 없는 이름은 실행하지 않고 {\"error\": \"unknown tool: 이름\"}을 content로 넣어요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import json\n\n\ndef run_tool_calls(tool_calls, functions):\n    # 여기에 작성하세요\n    return []\n\n\ndef tool_weather(city):\n    return {\"city\": city, \"temp\": 21, \"sky\": \"맑음\"}\n\n\ndef tool_add(a, b):\n    return a + b\n\n\ncalls = [\n    {\"id\": \"call_1\", \"function\": {\"name\": \"tool_weather\", \"arguments\": \"{\\\"city\\\": \\\"부산\\\"}\"}},\n    {\"id\": \"call_2\", \"function\": {\"name\": \"tool_add\", \"arguments\": \"{\\\"a\\\": 2, \\\"b\\\": 3}\"}},\n    {\"id\": \"call_3\", \"function\": {\"name\": \"tool_delete_all\", \"arguments\": \"{}\"}},\n]\nfor m in run_tool_calls(calls, {\"tool_weather\": tool_weather, \"tool_add\": tool_add}):\n    print(m)\n",
+  "expected_output": "{'role': 'tool', 'tool_call_id': 'call_1', 'content': '{\"city\": \"부산\", \"temp\": 21, \"sky\": \"맑음\"}'}\n{'role': 'tool', 'tool_call_id': 'call_2', 'content': '5'}\n{'role': 'tool', 'tool_call_id': 'call_3', 'content': '{\"error\": \"unknown tool: tool_delete_all\"}'}",
+  "hints": [
+    "tool_calls를 하나씩 돌면서 이름은 tc[\"function\"][\"name\"], 인자 글은 tc[\"function\"][\"arguments\"]에서 꺼내요.",
+    "json.loads로 사전이 된 인자는 functions[name](**args)처럼 ** 를 붙여 이름 붙은 인자로 넘겨요.",
+    "모르는 이름이면 result = {\"error\": f\"unknown tool: {name}\"}로 두고, 어느 쪽이든 json.dumps(result, ensure_ascii=False)를 content에 넣어요."
+  ],
+  "prerequisites": [
+    "json.loads / json.dumps",
+    "**kwargs로 인자 넘기기"
+  ],
+  "next_use": "이 tool 메시지들을 messages에 덧붙여 LLM을 한 번 더 부르면, 도구 결과를 바탕으로 한 최종 답을 받아요(7.5.2)."
+}

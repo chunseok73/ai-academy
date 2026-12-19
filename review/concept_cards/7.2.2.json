@@ -1,0 +1,32 @@
+{
+  "topic_code": "7.2.2",
+  "title": "코사인 유사도로 뜻이 가까운 정도 재기",
+  "summary": "코사인 유사도는 두 벡터가 가리키는 방향이 얼마나 같은지를 1(같은 방향)부터 0(직각)까지로 나타내요. 내적을 두 길이의 곱으로 나눠 구해요.",
+  "points": [
+    {
+      "name": "계산 방법",
+      "text": "내적 sum(x * y for x, y in zip(v1, v2))을 두 벡터 길이(제곱합의 제곱근)의 곱으로 나눠요."
+    },
+    {
+      "name": "길이를 1로 맞추면",
+      "text": "벡터를 길이 1로 맞춰 두면 내적만으로 코사인 유사도가 돼요. bge-m3 벡터는 이미 길이가 1이에요."
+    },
+    {
+      "name": "NumPy로 한 번에",
+      "text": "문서 벡터를 행렬 vecs로 쌓고 vecs @ q를 하면 모든 문서와의 점수가 한 번에 나와요. vecs @ vecs.T는 문서끼리의 유사도 표예요."
+    },
+    {
+      "name": "유사도 표 읽기",
+      "text": "표의 대각선은 자기 자신이라 1이에요. 숫자 크기보다 같은 질문에서 어느 문서가 더 높은지, 순위를 보는 데 써요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import numpy as np\n\ndocs = [\"접촉 저항 기준\", \"소켓 핀 교체\", \"점심 메뉴\"]\nvecs = np.array([[0.9, 0.1, 0.2], [0.7, 0.6, 0.1], [0.1, 0.2, 0.95]])\nq = np.array([0.8, 0.2, 0.1])\n\nvecs = vecs / np.linalg.norm(vecs, axis=1, keepdims=True)   # 길이를 1로\nq = q / np.linalg.norm(q)\nscores = vecs @ q\nprint(\"유사도 표:\")\nprint((vecs @ vecs.T).round(2))\nfor i in np.argsort(scores)[::-1]:\n    print(f\"{scores[i]:.3f}  {docs[i]}\")",
+    "output": "유사도 표:\n[[1.   0.83 0.33]\n [0.83 1.   0.31]\n [0.33 0.31 1.  ]]\n0.987  접촉 저항 기준\n0.896  소켓 핀 교체\n0.265  점심 메뉴"
+  },
+  "mistakes": [
+    "길이로 나누지 않고 내적만 쓰면 길이가 긴 벡터가 무조건 높게 나와요. 길이를 맞추지 않았다면 꼭 나눠요.",
+    "sorted는 기본이 작은 순이에요. 가까운 문서부터 보려면 reverse=True를 줘요."
+  ]
+}

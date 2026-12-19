@@ -1,0 +1,39 @@
+{
+  "topic_code": "7.8.1",
+  "title": "Streamlit으로 질문 답변 화면 만들기",
+  "summary": "Streamlit은 파이썬 파일 하나로 웹 화면을 만들어요. 입력이 바뀌거나 버튼을 누를 때마다 파일 전체를 위에서부터 다시 실행해요.",
+  "points": [
+    {
+      "name": "실행과 위젯",
+      "text": "streamlit run app.py로 켜고 http://localhost:8501을 열어요. st.text_input, st.slider는 넣은 값을 돌려주고, st.button은 방금 눌렸으면 True예요."
+    },
+    {
+      "name": "다시 실행(rerun)",
+      "text": "누를 때마다 파일 전체가 다시 실행돼서 보통 변수는 매번 처음 값으로 돌아가요."
+    },
+    {
+      "name": "st.session_state",
+      "text": "브라우저 탭마다 값을 기억하는 사전이에요. 누른 횟수, 대화 기록처럼 다시 실행해도 남아야 하는 값을 둬요."
+    },
+    {
+      "name": "st.cache_resource",
+      "text": "임베딩 결과나 모델처럼 오래 걸리고 모두가 같이 쓰는 것은 함수 위에 @st.cache_resource를 붙여 한 번만 만들어요."
+    },
+    {
+      "name": "화면 배치",
+      "text": "with st.sidebar:로 사이드바, st.columns(2)로 두 열, st.spinner로 기다리는 표시, st.file_uploader로 PDF 올리기를 만들어요."
+    },
+    {
+      "name": "화면 없이 확인",
+      "text": "AppTest로 브라우저 없이 앱을 실행하고 입력과 버튼을 넣어 화면 글을 확인할 수 있어요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import streamlit as st\n\nst.title(\"사내 규정 Q&A\")\nif \"history\" not in st.session_state:\n    st.session_state.history = []\n\nquestion = st.text_input(\"질문\")\nif st.button(\"질문하기\") and question:\n    with st.spinner(\"찾는 중...\"):\n        answer = ask_rag(question)          # 검색 + LLM (앞에서 만든 함수)\n    st.session_state.history.append((question, answer))\n\nfor q, a in reversed(st.session_state.history):\n    st.write(f\"**Q.** {q}\")\n    st.success(a)"
+  },
+  "mistakes": [
+    "처음 값을 넣는 줄을 if \"키\" not in st.session_state로 감싸지 않으면 누를 때마다 0으로 돌아가요.",
+    "무거운 임베딩을 캐시 없이 화면 코드에 두면 버튼을 누를 때마다 다시 계산해서 아주 느려요."
+  ]
+}

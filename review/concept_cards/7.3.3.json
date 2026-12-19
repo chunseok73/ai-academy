@@ -1,0 +1,32 @@
+{
+  "topic_code": "7.3.3",
+  "title": "CSV와 표를 검색할 조각으로 만들기",
+  "summary": "표의 한 행은 숫자와 코드뿐이라 그대로 임베딩하기 어려워요. 열 이름을 붙여 '이름=값' 문장으로 바꾸고 여러 행을 한 조각으로 묶어요.",
+  "points": [
+    {
+      "name": "이름과 값을 함께",
+      "text": "\"completion_rate=53.4 | dropout_day=12\"처럼 열 이름을 붙이면 숫자의 뜻이 글에 남아 검색에 걸려요."
+    },
+    {
+      "name": "빈 값은 빼기",
+      "text": "NaN(값 없음)은 \"=nan\"으로 넣지 않고 그 칸을 빼요."
+    },
+    {
+      "name": "여러 행을 한 조각으로",
+      "text": "수업처럼 25행씩 묶어 조각 하나로 만들고, 메타데이터에 출처 파일과 조각 번호를 붙여요."
+    },
+    {
+      "name": "계산 질문은 pandas로",
+      "text": "RAG는 관련 있는 몇 조각만 읽는 방법이라 평균, 합계, 건수처럼 전체를 세는 질문에는 틀린 답을 내요. 그런 질문은 pandas나 SQL로 계산해요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    \"course\": [\"C1\", \"C2\", \"C2\"],\n    \"completion_rate\": [80.5, 53.4, 61.0],\n    \"dropout_day\": [None, 12, None],\n})\n\n\ndef row_text(row):\n    return \" | \".join(f\"{k}={v}\" for k, v in row.items() if pd.notna(v))\n\n\nrows = [row_text(r) for _, r in df.iterrows()]\nchunks = [{\"text\": \"\\n\".join(rows[i:i + 2]), \"metadata\": {\"source\": \"courses.csv\", \"chunk\": i // 2}}\n          for i in range(0, len(rows), 2)]\nfor c in chunks:\n    print(c[\"metadata\"], c[\"text\"].replace(\"\\n\", \" / \"))\nprint(\"C2 평균(pandas):\", df[df[\"course\"] == \"C2\"][\"completion_rate\"].mean())",
+    "output": "{'source': 'courses.csv', 'chunk': 0} course=C1 | completion_rate=80.5 / course=C2 | completion_rate=53.4 | dropout_day=12.0\n{'source': 'courses.csv', 'chunk': 1} course=C2 | completion_rate=61.0\nC2 평균(pandas): 57.2"
+  },
+  "mistakes": [
+    "표를 조각으로 만들어 두고 '평균은?'을 RAG로 물으면 일부 행만 보고 계산해서 실제 값과 달라요.",
+    "열 이름 없이 값만 이어 붙이면 '53.4'가 무엇인지 검색할 수 없어요."
+  ]
+}

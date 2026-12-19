@@ -1,0 +1,31 @@
+{
+  "topic_code": "8.4.3",
+  "title": "zustand·Redux Toolkit으로 상태 함께 쓰기",
+  "summary": "여러 페이지가 같은 state를 쓸 때 props를 여러 단계로 넘기지 않고 저장소 하나에 두고 꺼내 써요.",
+  "points": [
+    {
+      "name": "zustand 저장소",
+      "text": "export const useStore = create((set) => ({ items: [], addItem: (x) => set((s) => ({ items: [...s.items, x] })) }))처럼 값과 바꾸는 함수를 함께 만들어요."
+    },
+    {
+      "name": "꺼내 쓰기",
+      "text": "컴포넌트에서 useStore((s) => s.items)처럼 필요한 것만 골라 꺼내요. 그 값이 바뀔 때만 다시 그려요."
+    },
+    {
+      "name": "Redux의 규칙",
+      "text": "state는 저장소 하나에만 두고, 바꾸려면 action 객체를 dispatch하고 reducer가 새 state를 계산해요."
+    },
+    {
+      "name": "Redux Toolkit",
+      "text": "createSlice에 이름, 처음 값, reducer를 적으면 action 함수까지 만들어 줘요. store를 만들어 <Provider store={store}>로 감싸고 useSelector, useDispatch로 써요."
+    },
+    {
+      "name": "Immer",
+      "text": "createSlice의 reducer 안에서는 state.value += 1처럼 고쳐 써도 Immer가 새 객체를 만들어 줘요. 이 예외는 slice 안에서만이에요."
+    }
+  ],
+  "mistakes": [
+    "zustand의 set 안에서 state.items.push(x)로 고치면 화면이 다시 그려지지 않아요. 새 배열을 돌려줘요.",
+    "createSlice 밖의 useState에서도 state를 고쳐 써도 된다고 생각하면 안 돼요. Immer는 slice reducer 안에서만 도와줘요."
+  ]
+}

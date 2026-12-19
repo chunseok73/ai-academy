@@ -1,0 +1,41 @@
+{
+  "topic_code": "7.1.1",
+  "title": "openai SDK와 .env로 키 관리하기",
+  "summary": "openai 라이브러리의 클라이언트에 주소와 키를 한 번 넣어 두고 호출해요. 키는 코드에 적지 않고 .env 파일과 환경 변수로 넘겨요.",
+  "points": [
+    {
+      "name": "OpenAI 클라이언트",
+      "text": "OpenAI(api_key=..., base_url=...)로 클라이언트를 만들고 client.chat.completions.create(model=..., messages=...)로 물어요. base_url만 Ollama 주소로 바꾸면 같은 코드로 내 PC의 모델을 불러요."
+    },
+    {
+      "name": "로컬과 클라우드의 차이",
+      "text": "바꿀 값은 base_url(주소), api_key(키), model(모델 이름) 세 가지뿐이에요. Ollama는 키를 검사하지 않아 \"ollama\"처럼 아무 글이나 넣어요."
+    },
+    {
+      "name": ".env와 load_dotenv",
+      "text": "python-dotenv의 load_dotenv()가 .env 파일의 줄을 환경 변수로 넣고, os.getenv(\"이름\", 기본값)으로 꺼내요. 값은 항상 글자라서 숫자는 int로 바꿔요."
+    },
+    {
+      "name": "이미 있는 환경 변수가 이김",
+      "text": "load_dotenv는 이미 있는 환경 변수를 덮어쓰지 않아요. 서버에서는 운영체제 환경 변수로 진짜 키를, 내 PC에서는 .env로 연습용 값을 넣어 같은 코드를 써요."
+    },
+    {
+      "name": "config.py로 설정 모으기",
+      "text": "설정 읽기를 config.py의 Settings 한곳에 모으고 다른 파일은 from config import settings로만 써요. 모델이나 주소를 바꿀 때 코드는 그대로 두고 .env만 고쳐요."
+    },
+    {
+      "name": ".env와 .gitignore",
+      "text": ".env는 .gitignore에 적어 깃에 올리지 않고, 이름과 연습용 값만 적은 .env.example을 올려 어떤 설정이 필요한지 알려요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import os\n\nos.environ.setdefault(\"LLM_BASE_URL\", \"http://localhost:11434/v1\")   # 보통은 .env에서 읽어요\nos.environ.setdefault(\"OPENAI_API_KEY\", \"ollama-practice-key\")\n\n\nclass Settings:\n    base_url = os.getenv(\"LLM_BASE_URL\")\n    api_key = os.getenv(\"OPENAI_API_KEY\")\n    model = os.getenv(\"LLM_MODEL\", \"qwen2.5:7b-instruct-q4_K_M\")\n    timeout = int(os.getenv(\"LLM_TIMEOUT\", \"60\"))\n\n\nsettings = Settings()\nprint(\"주소:\", settings.base_url)\nprint(\"모델:\", settings.model, \"| 대기 시간:\", settings.timeout)\nprint(\"키:\", settings.api_key[:6] + \"...\")   # 키는 앞 몇 글자만",
+    "output": "주소: http://localhost:11434/v1\n모델: qwen2.5:7b-instruct-q4_K_M | 대기 시간: 60\n키: ollama..."
+  },
+  "mistakes": [
+    "키를 코드에 key = \"sk-...\"처럼 적고 깃에 올리면 지워도 이미 복사됐을 수 있어요. 그때는 그 키를 삭제하고 새로 만들어야 해요.",
+    "키를 확인한다고 print(key)로 전부 출력하지 않아요. 앞 몇 글자만 보여 줘요.",
+    "int(os.getenv(\"DB_PORT\"))처럼 기본값 없이 바꾸면 이름을 잘못 썼을 때 None이 되어 TypeError가 나요."
+  ]
+}

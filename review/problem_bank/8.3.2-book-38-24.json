@@ -1,0 +1,21 @@
+{
+  "id": "8.3.2-book-38-24",
+  "topic_code": "8.3.2",
+  "title": "props로 숫자와 배열 넘기기",
+  "description": "function ProfileCard({ name, age, skills })는 <h3>{name} ({age + 1}살이 될 예정)</h3>와 skills 목록을 그려요. 홍길동, 20, ['Python', 'React']를 넘겨 '21살이 될 예정'이 보이게 하려면 어떻게 써야 할까요?",
+  "kind": "choice",
+  "choices": [
+    "<ProfileCard name=\"홍길동\" age={20} skills={['Python', 'React']} />",
+    "<ProfileCard name=\"홍길동\" age=\"20\" skills=\"Python, React\" />",
+    "<ProfileCard name={홍길동} age={20} skills={'Python', 'React'} />",
+    "<ProfileCard props={{ 홍길동, 20, ['Python', 'React'] }} />"
+  ],
+  "answer": 1,
+  "explanation": "JSX 속성에서 따옴표는 글자, 중괄호는 JavaScript 값이에요. age=\"20\"이면 '20' + 1 = '201'이 되고, skills가 글자이면 map을 쓸 수 없어요. 글자는 따옴표로, 숫자·배열·객체는 중괄호로 넘겨요. 목록을 그릴 때는 skills.map((s) => <li key={s}>{s}</li>)처럼 key를 줘요.",
+  "hints": [],
+  "prerequisites": [
+    "JSX 규칙",
+    "배열 map"
+  ],
+  "next_use": "props로 받은 값을 바꾸고 싶을 때는 props가 아니라 state(8.3.3)를 써요."
+}
