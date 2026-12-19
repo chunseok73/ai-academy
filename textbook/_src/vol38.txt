@@ -1,0 +1,254 @@
+@vol 38
+@dir 38권_비동기fetch와React컴포넌트
+@title Python 학습 38권
+@subtitle 9-2 비동기 처리 fetch JSON과 9-3 React 컴포넌트 JSX props
+@python _pyenv
+@clean practice/02_react/r01-base/dist
+@exclude node_modules dist
+@unit 9-2 = 9 비동기 처리와 fetch와 JSON | Promise(resolve, reject, then, catch, finally)와 실행 순서(수업 10/16 promise1)·async와 await, try/catch, Promise.all(promise2)·fetch GET과 response.ok, json(), JSON.stringify(fetch1)·fetch POST와 headers, 201(fetch2와 미션)·브라우저의 fetch와 같은 출처, CORS
+@unit 9-3 = 9 React 컴포넌트와 JSX와 props | npm create vite로 프로젝트 만들기, npm run dev, npm run build(수업 10/19·10/20)·JSX 규칙과 JSX가 바뀌는 JavaScript·컴포넌트 나누기·props로 값과 배열 넘기기, map과 key·props 값의 모양, 구조 분해, 기본값, children·컴포넌트 파일과 import, export, 함수 props·className, style 객체, 이미지
+
+37권의 9-1에서 JavaScript의 함수, 배열, 객체를 익혔습니다. 이번 권의 9-2는 **비동기 처리**입니다. 서버에 요청하고 답을 기다리는 동안 화면이 멈추지 않게 하는 방법(Promise, async/await)과, 그것으로 서버의 JSON을 받아 오는 **fetch**를 배웁니다. 37권에서 만든 FastAPI 서버를 JavaScript가 부르는 쪽에서 보는 것입니다. 9-3은 **React**의 시작입니다. 수업 10/19처럼 Vite로 프로젝트를 만들고, 화면을 **컴포넌트**로 나누고, **props**로 값을 넘깁니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+9-2: Promise의 세 상태(pending, fulfilled, rejected), then·catch·finally, 실행 순서(동기 코드 → then → setTimeout), async 함수와 await, try/catch, 차례로 기다리기와 Promise.all, fetch(주소, 옵션), response.status·ok·json(), JSON.stringify와 JSON.parse, POST의 method·body·headers, 201과 404와 422, 같은 출처와 CORS. 9-3: Node.js 프로젝트(package.json, node_modules), npm create vite, npm install, npm run dev·build·lint, index.html과 main.jsx와 App.jsx, JSX 규칙(하나의 부모, Fragment, className, 닫는 태그, 중괄호 식, 주석), 컴포넌트(대문자 이름), props, map과 key, 구조 분해와 기본값, children, export default와 import, 이름 붙은 export, 함수를 props로 넘기기, style 객체, 이미지 import, public 폴더.
+## 준비 확인
+**새로 내려받은 것** 9-3의 React 프로젝트를 수업처럼 `npm create vite`로 만들면서 npm 저장소에서 내려받았습니다. 프로젝트 만들기 도구 create-vite 9.4.1과, `npm install`로 react 19.3.1, react-dom 19.3.1, vite 8.4.4, @vitejs/plugin-react 6.3.1, oxlint 1.98.0과 그 부속을 합쳐 25개(node_modules 68MB)입니다. 이 패키지들은 practice/02_react/r01-base/node_modules에만 있고, ZIP에는 넣지 않았습니다(여러분은 `npm install`로 받습니다). 사용 기록이나 의존성 목록을 보내는 npm audit은 끄고 받았습니다. 파이썬 쪽은 새로 설치한 것이 없습니다(37권의 FastAPI를 씀).
+**외부 사이트 대신** 수업 10/16은 연습용 공개 API(jsonplaceholder.typicode.com)를 불렀습니다. 이 교재는 이 PC 밖으로 요청을 보내지 않으려고, 같은 모양의 연습용 API(practice/01_async/todo_api.py, FastAPI)를 127.0.0.1에 잠깐 켜서 부릅니다. 주소만 다르고 코드는 같습니다.
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자는 이 PC의 Node.js 24.22.0, Python 3.14.5(FastAPI 0.168.3), Microsoft Edge로 실제 실행해 붙인 결과입니다. React 화면은 `npm run build`로 만든 결과를 Edge(화면 없이)로 열어 캡처했습니다. △ 표시는 이 PC에서 확인하지 못한 내용입니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 9 실습 12~16 | practice/01_async (todo_api.py는 연습용 API, server_lib.py는 그 서버를 켜고 끄는 도우미) |
+| 9 실습 17~23 | practice/02_react/r01-base (React 프로젝트, 예제는 src/examples) |
+| 9 실습 24 | practice/02_react/r01-base/src/practice/Fill24.jsx |
+| 9 실습 25 | r01-base/src/practice/MyComps.jsx를 만들고, 확인은 r01-base/tools/25_make_it_check.mjs (설명은 practice/03_make/README.md) |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+> 관련 수업 기록: Slack 10/15(서비스 구성 패턴 4: React ↔ FastAPI), 10/16(Promise, async/await, fetch GET과 POST), 10/19(npm create vite, r01-base: JSX, 컴포넌트, props, 이벤트, 스타일), 10/20(r02~r07 프로젝트 만들기 순서, ReactFast). 실습 번호는 37권에 이어 9 실습 12부터입니다.
+?? 다음은 실행하지 않았습니다: jsonplaceholder.typicode.com 같은 외부 API 호출, 외부 주소의 이미지(수업의 nakja.co.kr 그림), 크롬 확장 React Developer Tools, npm install react-router(9-5), VS Code 확장, `npm run dev`로 켠 개발 서버를 브라우저로 직접 보기(교재는 같은 코드를 빌드해 캡처), 파일을 고치면 바로 바뀌는 화면(HMR).
+
+# 9 비동기 처리와 fetch와 JSON
+서버에 요청을 보내면 답이 오기까지 시간이 걸립니다(37권의 챗봇은 수십 초). 그동안 프로그램 전체가 멈추면 화면의 버튼도 눌리지 않습니다. JavaScript는 기다려야 하는 일을 **맡겨 두고** 다음 줄로 넘어간 뒤, 일이 끝나면 정해 둔 함수를 부릅니다. 이것이 **비동기** 처리이고, "나중에 끝날 일"을 담는 객체가 **Promise**입니다.
+## 9 실습 12 Promise와 실행 순서
+{{file:practice/01_async/12_promise.js}}
+## 결과 예상과 실행
+번호를 붙인 줄들이 찍히는 순서를 예상합니다. 코드에 쓴 순서와 같을까요?
+{{node:practice/01_async|node 12_promise.js}}
+## 개념과 원리
+`new Promise((resolve, reject) => {...})`는 일을 시작하면서 Promise를 만듭니다. 안의 함수는 **만들 때 바로** 실행되고(2번), 성공하면 `resolve(값)`, 실패하면 `reject(오류)`를 부릅니다. Promise는 처음에 `<pending>`(기다리는 중)이었다가 resolve되면 값을 가진 상태가 됩니다(later의 두 번 출력). `.then(함수)`은 "성공하면 이 함수를 불러 달라"는 **예약**이고, `.catch`는 실패했을 때, `.finally`는 어느 쪽이든 마지막에 불립니다. then이 돌려준 값은 다음 then으로 넘어갑니다(10번의 9는 글자 수).
+실행 순서는 **동기 코드 전부(1~4) → 끝난 Promise의 then·catch(5~7) → setTimeout(8) → 시간이 지나 끝난 Promise(9, 10)**입니다. 이미 성공한 Promise라도 then은 지금 줄들이 다 끝난 뒤에 불리고, setTimeout은 0ms여도 그보다 뒤입니다. "코드 순서 = 실행 순서"가 아니라는 것이 비동기의 핵심입니다.
+
+## 9 실습 13 async와 await
+{{file:practice/01_async/13_async_await.js}}
+## 결과 예상과 실행
+(4) 차례로 기다리기와 (5) Promise.all이 각각 얼마나 걸릴지 예상합니다.
+{{node:practice/01_async|node 13_async_await.js}}
+## 개념과 원리
+`async`를 붙인 함수 안에서는 `await Promise`로 "끝날 때까지 기다렸다가 값을 받기"를 **보통 코드처럼** 쓸 수 있습니다. then을 이어 붙이는 방식1과 결과는 같지만 읽기 쉬워서 수업도 방식2를 추천했습니다. 실패는 try/catch로 잡습니다(파이썬과 같은 모양). await는 그 **함수 안에서만** 기다리고, 함수 밖의 코드는 계속 갑니다. 그래서 "main()을 부른 다음 줄"이 맨 먼저 찍혔습니다. async 함수는 항상 Promise를 돌려주므로(6) 값을 쓰려면 await하거나 then을 붙입니다.
+await를 두 번 쓰면 첫 일이 끝난 뒤에 둘째 일을 시작해서 0.5초 + 0.5초입니다. 서로 관계없는 요청이면 `Promise.all([...])`로 **동시에** 보내고 모두 끝날 때까지 한 번 기다립니다(0.5초). 화면 하나에 필요한 자료 여러 개를 받을 때 씁니다.
+
+## 9 실습 14 fetch로 JSON 받기 (GET)
+연습용 API(todo_api.py)를 켜고 Node.js의 fetch로 부릅니다. 37권 8 실습 41의 call_api.js와 같은 fetch입니다.
+{{file:practice/01_async/todo_api.py}}
+{{file:practice/01_async/14_fetch_get.js}}
+{{file:practice/01_async/14_fetch_get.py}}
+## 결과 예상과 실행
+없는 번호(999)를 요청하면 catch로 갈지 예상합니다.
+{{run:practice/01_async/14_fetch_get.py}}
+## 개념과 원리
+`fetch(주소)`는 Promise를 돌려주고, await하면 **응답 객체**가 옵니다. 응답에는 상태 코드(status), 성공 여부(ok: 200~299이면 true), 헤더가 있고, 본문은 `await response.json()`으로 한 번 더 기다려 **JS 객체**로 바꿉니다(본문이 다 도착해야 하므로 또 Promise). 반대로 JS 객체를 JSON 글자로 바꾸는 것이 `JSON.stringify`입니다. 수업에서 `innerText = jsObj`로 넣으면 "[object Object]"가 나와서 stringify로 바꾼 이유입니다.
+중요한 점은 **404나 500이어도 fetch는 예외를 던지지 않는다**는 것입니다. 서버가 답을 했으니 통신은 성공이라는 뜻입니다. 그래서 `response.ok`를 꼭 확인해야 합니다. fetch가 예외(TypeError: fetch failed)를 던지는 것은 서버에 닿지도 못했을 때뿐입니다(꺼진 서버, ECONNREFUSED = 연결 거부). 주소 뒤의 `?completed=false`는 37권 8 실습 36의 쿼리와 같습니다.
+|@ 3 | 7 |
+| 상황 | fetch의 결과 |
+| 200 OK | response.ok가 true, json()으로 자료 |
+| 404, 422, 500 | 예외 없음. response.ok가 false, status로 구분 |
+| 서버 꺼짐, 주소 틀림 | 예외 (TypeError: fetch failed) -> catch |
+| 브라우저에서 CORS로 막힘 | 예외 (TypeError: Failed to fetch) -> catch |
+
+## 9 실습 15 fetch로 보내기 (POST)
+{{file:practice/01_async/15_fetch_post.js}}
+{{file:practice/01_async/15_fetch_post.py}}
+## 결과 예상과 실행
+{{run:practice/01_async/15_fetch_post.py}}
+## 개념과 원리
+POST는 두 번째 인자의 옵션으로 `method: 'POST'`, 보낼 본문 `body`, 본문의 종류를 알리는 `headers`의 Content-type을 줍니다. body는 **글자**여야 해서 객체를 `JSON.stringify`로 바꿉니다. 서버는 새로 만든 글에 번호(id 101, 102)를 붙여 **201 Created**로 돌려줍니다(jsonplaceholder도 같음). 흔한 실수 두 가지를 보면, stringify를 빠뜨리면 객체가 "[object Object]"라는 글자로 바뀌어 가서 JSON 해석 오류(422)이고, Content-type을 빠뜨리면 fetch가 text/plain으로 보내서 FastAPI가 본문을 JSON 객체로 읽지 않아 422입니다. 37권 8 실습 37처럼 422의 detail을 읽으면 원인이 보입니다.
+
+## 9 실습 16 브라우저의 fetch와 CORS
+브라우저 안의 fetch도 같은 코드입니다. 페이지와 **같은 출처**(같은 주소와 포트)에 있는 JSON 파일을 받아 화면에 넣습니다.
+{{file:practice/01_async/16_fetch_page.html}}
+{{console:practice/01_async/16_fetch_page.html}}
+{{page:practice/01_async/16_fetch_page.html|560|170}}
+**다른 출처**의 서버를 부를 때는 **CORS**(Cross-Origin Resource Sharing) 규칙이 있습니다. React 개발 서버(http://localhost:5173)의 페이지가 API(http://127.0.0.1:8000)를 부르면 출처가 다릅니다. 브라우저는 요청을 보낸 뒤 응답에 `Access-Control-Allow-Origin` 헤더로 "이 출처의 페이지는 읽어도 된다"는 허락이 있을 때만 페이지에 응답을 넘겨줍니다. JSON을 보내는 POST는 먼저 OPTIONS로 **사전 확인**(preflight)을 합니다. 브라우저가 보내는 Origin 헤더를 붙여 직접 확인해 봅니다.
+{{file:practice/01_async/16_cors_check.py}}
+{{run:practice/01_async/16_cors_check.py}}
+CORS 설정이 없으면 서버는 GET에 200으로 답하지만 허락 헤더가 없어서, 브라우저가 응답을 버리고 fetch는 예외가 됩니다(서버 기록에는 200이 남아 헷갈리기 쉽습니다). 사전 확인 OPTIONS는 405라서 POST는 아예 보내지지 않습니다. `API_CORS=1`로 켜면 등록한 출처(localhost:5173)에만 허락 헤더가 붙습니다. CORS는 **브라우저**가 지키는 규칙이라서 Node.js, Python, curl은 상관없이 받습니다(9 실습 14, 37권 8 실습 41). 수업 10/20의 ReactFast(React ↔ FastAPI)에서 다시 나옵니다.
+
+# 9 React 컴포넌트와 JSX와 props
+**React**는 화면을 **컴포넌트**(부품)로 나눠 만드는 JavaScript 라이브러리입니다. 컴포넌트는 "JSX를 돌려주는 함수"이고, 같은 부품을 값만 바꿔(props) 여러 번 씁니다. 수업 10/19부터 **Vite**(빠른 개발 서버와 빌드 도구)로 프로젝트를 만들었습니다.
+## 9 실습 17 Vite로 React 프로젝트 만들기
+수업처럼 프로젝트를 만들 폴더에서 다음을 실행합니다. 질문에는 프로젝트 이름, React, JavaScript를 고릅니다. 교재는 질문 없이 같은 선택을 하는 옵션으로 실행했습니다.
+```
+PS practice\02_react> npm create vite@latest r01-base -- --template react --no-interactive
+create-vite v9.4.1
+◇  Scaffolding project in ...\practice\02_react\r01-base...
+└  Done. Now run:
+  cd r01-base
+  npm install
+  npm run dev
+PS practice\02_react> cd r01-base
+PS practice\02_react\r01-base> npm install
+added 25 packages in 13s
+```
+!! 위 두 명령은 2026-12-19 이 PC에서 실행한 출력입니다(npm 저장소에서 내려받음). 수업 때(10/19)는 린터 질문에 ESLint를 골랐고, 지금의 create-vite 9는 기본으로 oxlint를 넣습니다.
+{{tree:practice/02_react/r01-base}}
+{{node:practice/02_react/r01-base|npm ls --depth=0}}
+{{file:practice/02_react/r01-base/package.json}}
+{{file:practice/02_react/r01-base/index.html}}
+{{file:practice/02_react/r01-base/src/main.jsx}}
+{{file:practice/02_react/r01-base/src/App.jsx}}
+## 결과 예상과 실행
+`npm run build`가 무엇을 만드는지 예상합니다.
+{{node:practice/02_react/r01-base|npm run build -- --base=./}}
+{{page:practice/02_react/r01-base/dist/index.html|560|150}}
+## 개념과 원리
+**package.json**은 이 프로젝트의 이름과, 필요한 라이브러리(dependencies: 화면에 쓰임, devDependencies: 개발할 때만), 명령 줄임말(scripts)을 적은 파일입니다(파이썬의 requirements.txt + 실행 명령). `npm install`은 여기 적힌 것을 **node_modules** 폴더에 받습니다. node_modules는 크고(이 프로젝트 68MB) 언제든 다시 받을 수 있어서 ZIP이나 Git에 넣지 않습니다(.gitignore에 있음). 정확한 판 번호는 package-lock.json에 남습니다.
+화면이 그려지는 순서는 **index.html**의 `<div id="root">` → `<script src="/src/main.jsx">` → main.jsx의 `createRoot(...).render(<App />)` → **App.jsx**가 돌려준 JSX입니다. 수업에서 `npm run dev`로 켠 개발 서버(http://localhost:5173)는 파일을 저장하는 순간 화면을 바꿔 줍니다(HMR). `npm run build`는 JSX를 브라우저가 읽는 JavaScript 하나(index-…js)로 묶고 줄여서 **dist** 폴더에 만듭니다. 서버에 올리는 것은 이 dist입니다. 교재는 dist를 열어 캡처했고, 이 권 폴더 안에서 열 수 있게 `--base=./`(상대 주소)를 붙였습니다. main.jsx는 교재용으로 주소 끝의 #ex18~#ex23에 따라 예제를 고르게 했습니다(9-5에서 react-router로 같은 일을 합니다).
+> React의 화면은 JavaScript가 그리므로, dist/index.html을 탐색기에서 더블클릭(file://)하면 빈 화면입니다. `npm run preview`나 웹 서버로 엽니다.
+
+## 9 실습 18 JSX의 규칙
+수업 r01-base의 첫 App(학습·취미 목록과 입력 폼)입니다.
+{{file:practice/02_react/r01-base/src/examples/Ex18Jsx.jsx}}
+{{page:practice/02_react/r01-base/dist/index.html|560|420|#ex18}}
+## 결과 예상과 실행
+마지막 문단의 `{null} {undefined} {false} {0}` 가운데 화면에 보이는 것을 예상합니다. 브라우저 없이 컴포넌트를 HTML 글자로 그려 보는 도구(tools/render.mjs)로 확인합니다.
+{{file:practice/02_react/r01-base/tools/render.mjs}}
+{{node:practice/02_react/r01-base|node tools/render.mjs src/examples/Ex18Jsx.jsx}}
+## 개념과 원리
+JSX는 HTML처럼 보이지만 JavaScript의 식입니다. 규칙이 몇 가지 있습니다. (1) 돌려주는 JSX는 **부모 하나**로 감쌉니다. 감쌀 태그가 필요 없으면 `<>...</>`(Fragment)를 씁니다. (2) class는 JavaScript의 예약어라서 `className`이라고 씁니다(HTML에는 class로 나옴). (3) `<input />`처럼 **모든 태그를 닫습니다**. (4) 중괄호 `{ }` 안에는 **식**(값이 되는 것: 변수, 계산, 함수 호출, 삼항 연산자)을 넣습니다. if 문이나 for 문은 넣을 수 없어서 삼항 연산자나 map을 씁니다. (5) 주석은 `{/* */}`입니다. 중괄호 안의 null, undefined, false는 **아무것도 그리지 않고**, 숫자 0은 그대로 "0"이 보입니다(`{count && <p>...}`에서 0이 보이는 흔한 실수의 원인).
+JSX가 실제로 어떤 JavaScript로 바뀌는지 봅니다. Vite가 빌드할 때 하는 일입니다.
+{{file:practice/02_react/r01-base/tools/jsx_to_js.mjs}}
+{{node:practice/02_react/r01-base|node tools/jsx_to_js.mjs}}
+태그는 `jsx("태그", { 속성들, children })` 함수 호출이 됩니다. 그래서 JSX 속성 이름은 JavaScript 객체의 키(className, onClick)이고, 중괄호 안이 그대로 값이 됩니다.
+
+## 9 실습 19 컴포넌트로 나누기
+{{file:practice/02_react/r01-base/src/examples/Ex19Components.jsx}}
+## 결과 예상과 실행
+StudyComp를 두 번 쓴 결과를 예상합니다.
+{{page:practice/02_react/r01-base/dist/index.html|560|560|#ex19}}
+## 개념과 원리
+**컴포넌트는 JSX를 돌려주는 함수**이고, `<StudyComp />`처럼 태그로 씁니다. 이름은 반드시 **대문자로 시작**합니다. 소문자(`<studyComp/>`)는 HTML 태그로 여겨서 아무것도 그리지 않습니다. 함수를 만드는 방법(선언, 표현식, 화살표)은 9 실습 3의 세 가지 그대로이고, 화살표 함수가 JSX 하나만 돌려주면 `() => ( ... )`로 return을 생략합니다. 한 번 만든 컴포넌트는 몇 번이든 씁니다(StudyComp 두 번). 다만 지금은 내용이 고정이라 두 번 쓰면 똑같은 것이 나옵니다. 내용을 바꿔 쓰려면 props가 필요합니다.
+
+## 9 실습 20 props로 값 넘기기
+{{file:practice/02_react/r01-base/src/examples/Ex20Props.jsx}}
+## 결과 예상과 실행
+{{page:practice/02_react/r01-base/dist/index.html|560|500|#ex20}}
+{{node:practice/02_react/r01-base|node tools/render.mjs src/examples/Ex20Props.jsx}}
+## 개념과 원리
+부모가 `<HobbyComp title="취미" data2={hDatas} />`처럼 **속성**으로 쓴 값들이 자식 함수의 첫 매개변수 **props** 객체로 들어갑니다(props.title, props.data2). 같은 HobbyComp에 다른 값을 넘기면 다른 내용이 나옵니다("주말"). 글자는 따옴표로, 그 밖의 값(배열, 숫자, 변수)은 중괄호로 넘깁니다. 목록은 수업처럼 for 문으로 li를 배열에 모아도 되고, **map**으로 바로 만드는 것이 더 흔합니다(9 실습 5). 반복해서 만든 요소에는 **key**를 붙입니다. React가 목록이 바뀔 때 어느 항목이 어느 것인지 구별하는 이름표이고, 형제끼리 겹치지 않는 값(보통 id)을 씁니다. key가 없으면 개발 서버의 Console에 경고가 뜹니다. key는 HTML에는 나오지 않습니다.
+props는 **읽기 전용**입니다. 자식이 `props.title = ...`로 바꾸면 안 되고, 바꿀 값은 부모가 관리합니다(9-4의 state).
+
+## 9 실습 21 props 값의 모양과 구조 분해
+{{file:practice/02_react/r01-base/src/examples/Ex21PropsTypes.jsx}}
+## 결과 예상과 실행
+첫째 줄과 둘째 줄의 "p3 + 1"이 각각 무엇일지 예상합니다.
+{{node:practice/02_react/r01-base|node tools/render.mjs src/examples/Ex21PropsTypes.jsx}}
+{{page:practice/02_react/r01-base/dist/index.html|560|330|#ex21}}
+## 개념과 원리
+`p3={version}`은 숫자 3이 넘어가서 3 + 1 = 4이고, `p3="3"`은 **글자** "3"이라서 "3" + 1 = "31"입니다(9 실습 1의 '3' + 4). 숫자, 참거짓, 배열, 객체, 함수는 반드시 중괄호로 넘깁니다. 자식은 `function ChildComp2({ p1, p3 })`처럼 props를 **구조 분해**(9 실습 4)해서 쓸 것만 꺼낼 수 있고, `{ name = '방문자' }`처럼 **기본값**도 줍니다. 수업 10/19의 `HobbyComp2({onSetMode})`가 이 모양입니다. 여는 태그와 닫는 태그 사이에 쓴 내용은 **children**이라는 이름의 props로 들어가서, Box처럼 "테두리만 정하고 안의 내용은 부모가 채우는" 컴포넌트를 만들 수 있습니다.
+
+## 9 실습 22 컴포넌트 파일 나누기와 함수 props
+수업 10/19 오후처럼 src/components 폴더에 컴포넌트를 한 파일씩 두고 가져다 씁니다. 부모는 자식에게 **함수**를 넘깁니다.
+{{file:practice/02_react/r01-base/src/components/StudyComp1.jsx}}
+{{file:practice/02_react/r01-base/src/components/HobbyComp1.jsx}}
+{{file:practice/02_react/r01-base/src/examples/Ex22Events.jsx}}
+## 결과 예상과 실행
+두 링크를 누르면 Console에 무엇이 찍힐지 예상합니다. 교재는 주소 끝 #ex22-click으로 열어 main.jsx가 링크를 차례로 누르게 했습니다.
+{{page:practice/02_react/r01-base/dist/index.html|560|210|#ex22}}
+{{console:practice/02_react/r01-base/dist/index.html|#ex22-click}}
+## 개념과 원리
+파일 끝의 `export default StudyComp1`은 "이 파일의 대표"를 내보내고, 쓰는 쪽은 `import 아무이름 from '경로'`로 받습니다(Ex22는 StudyComp라는 이름으로 받음). 37권 9 실습 11의 module.exports와 require가 Node.js의 옛 방식이고, import·export는 브라우저와 React가 쓰는 표준(ES 모듈)입니다. 한 파일에서 여러 개를 내보낼 때는 `export function Title...`(이름 붙은 export)로 내보내고 `import { Title } from ...`처럼 중괄호로 받습니다(9 실습 25).
+부모가 `onEvent1={() => ...}`로 **함수**를 넘기면, 자식은 링크가 눌렸을 때(onClick) 그 함수를 부릅니다. 자식이 값을 넣어 부르면(`onEvent2(childMsg)`) 자식의 값이 부모에게 갑니다. 자식이 부모의 값을 직접 바꿀 수 없으므로 이렇게 **함수를 내려보내 위로 알리는** 것이 React의 기본 모양입니다. `event.preventDefault()`는 a 태그의 원래 동작(주소 이동)을 막습니다. 수업은 alert()로 띄웠습니다. onClick에는 `onClick={함수}`처럼 함수를 넘겨야 하고, `onClick={props.onEvent1()}`처럼 괄호를 붙이면 그리는 순간 불려 버립니다. 이벤트와 state는 9-4에서 자세히 합니다.
+
+## 9 실습 23 스타일과 이미지
+{{file:practice/02_react/r01-base/src/App.css}}
+{{file:practice/02_react/r01-base/src/examples/Ex23Style.jsx}}
+## 결과 예상과 실행
+{{page:practice/02_react/r01-base/dist/index.html|560|420|#ex23}}
+## 개념과 원리
+CSS 파일은 main.jsx에서 `import './App.css'`로 가져오고, 클래스는 className, 아이디는 id로 씁니다. 태그 하나에만 주는 **style**은 글자가 아니라 **객체**입니다. 바깥 중괄호는 "JSX에 식을 넣는다", 안쪽 중괄호는 "객체"라서 `style={{ color: 'red' }}`처럼 이중 중괄호가 되고, 속성 이름은 background-color가 아니라 `backgroundColor`(낙타 표기)입니다. 객체를 변수(localStyle)에 두고 여러 곳에서 써도 됩니다.
+이미지는 src/assets에 두고 `import react from '../assets/react.svg'`로 가져오면, 빌드할 때 이름 뒤에 내용 지문이 붙은 파일(react-CHdo91hT.svg처럼)로 복사되고 그 주소가 변수에 들어갑니다. public 폴더의 파일은 이름 그대로 복사되므로 주소로 씁니다. 개발 서버에서는 "/favicon.svg"로 써도 되지만, 교재처럼 다른 위치에 올릴 수도 있게 `import.meta.env.BASE_URL`을 앞에 붙였습니다. 외부 주소 이미지(수업의 nakja.co.kr)는 src에 그 주소를 그대로 씁니다(△, 이 PC에서는 열지 않음).
+> 빌드 결과의 dist/assets 파일 이름에 붙은 지문은 내용이 바뀔 때만 바뀌어서, 브라우저가 옛 파일을 캐시에서 잘못 쓰는 일을 막아 줍니다.
+
+# 9 프로필 카드 빈칸을 완성하기
+## 9 실습 24 프로필 카드
+"빈칸" 표시가 있는 세 곳을 고쳐, 렌더링 결과가 완성 조건과 같게 만드세요. r01-base 폴더에서 render 도구로 확인합니다.
+{{file:practice/02_react/r01-base/src/practice/Fill24.jsx}}
+## 처음 상태로 실행하면
+이름이 비고, 나이는 201이고, 목록이 비어 있습니다.
+{{node:practice/02_react/r01-base|node tools/render.mjs src/practice/Fill24.jsx}}
+## 완성 조건
+|@ 3 | 4 | 3 |
+| 줄 | 나와야 하는 결과 | 내 결과 |
+| h3 | 홍길동 (21살이 될 예정) |  |
+| ul 안 | li 두 개: Python, React |  |
+막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 9 공부 목록 컴포넌트를 가리고 만들기
+## 9 실습 25 MyComps.jsx 만들기
+r01-base/src/practice 폴더에 MyComps.jsx를 만들고, 컴포넌트 세 개를 이름 붙은 export로, 그것들을 함께 쓰는 App을 export default로 내보내세요. 9 실습 19~23을 보지 않고 씁니다.
+|@ 3 | 3 | 4 |
+| 컴포넌트 | props | 그려야 하는 HTML |
+| Title | text | h2 안에 text |
+| ItemList | title, items | li 안에 title, 이어서 ul 안에 items의 li들 |
+| Badge | label, color (기본값 gray) | span (class는 badge, 글자색은 color) 안에 label |
+App은 "오늘의 공부" Title, ol 안에 학습(Python, React)과 취미(수영) ItemList 두 개, Badge 하나를 그립니다. 자세한 조건은 practice/03_make/README.md에 있습니다. r01-base 폴더에서 `node tools/25_make_it_check.mjs`(다른 곳의 파일은 뒤에 경로)로 확인합니다. 아직 만들지 않았으면 이렇게 나옵니다.
+{{file:practice/02_react/r01-base/tools/25_make_it_check.mjs}}
+{{node:practice/02_react/r01-base|node tools/25_make_it_check.mjs}}
+## 스스로 확인하기
+1. 확인 스크립트가 여덟 항목 모두 O와 "성공"을 출력하나요?
+2. main.jsx의 pages에 `'#my': MyApp`을 더하고(import MyApp from './practice/MyComps.jsx') npm run dev로 http://localhost:5173/#my 를 열어 화면으로 봅니다.
+3. 더 해 보기: ItemList에 `emptyText` props를 더해, items가 비면 ul 대신 그 글자를 보여 주게 바꿉니다(삼항 연산자).
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 9 실습 24 빈칸 힌트
+1. 빈칸 1: 자식은 `{ name, age, skills }`를 꺼내는데 부모는 title이라는 이름으로 넘겼습니다. props 이름은 양쪽이 같아야 합니다.
+2. 빈칸 2: 화살표 함수에서 `=> { ... }`는 함수 본문이라 return이 없으면 undefined를 돌려줍니다. 중괄호를 빼거나 return을 씁니다.
+3. 빈칸 3: 따옴표로 넘긴 "20"은 글자라서 + 1이 "201"이 됩니다. 숫자는 중괄호로 넘깁니다.
+## 9 실습 25 혼자 만들기 힌트
+1. `export function Title({ text }) { return <h2>{text}</h2> }` 모양으로 셋을 만듭니다. ItemList는 li와 ul 두 개를 돌려주므로 `<>...</>`로 감쌉니다.
+2. Badge의 style은 `style={{ color }}`(color: color의 줄임)이고, 기본값은 `{ label, color = 'gray' }`로 줍니다.
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| fetch가 예외 없이 끝났는데 자료가 이상함 | 404 등도 예외가 아님. response.ok와 status를 먼저 확인 |
+| TypeError: Failed to fetch (브라우저) | 서버가 꺼졌거나 CORS. 개발자 도구 Console과 Network 탭의 메시지를 봅니다 |
+| has been blocked by CORS policy | 서버에 CORS 허락(FastAPI는 CORSMiddleware, 출처를 정확히) |
+| 422 (POST) | body에 JSON.stringify, headers에 Content-type: application/json |
+| Promise { pending }이 찍힘 | await를 빠뜨림. async 함수 안에서 await 또는 then |
+| await is only valid in async functions | await를 쓴 함수에 async를 붙입니다 |
+| 'npm'은(는) ... 명령이 아닙니다 | Node.js 설치 뒤 터미널을 다시 엽니다 (37권 9 실습 1) |
+| Cannot find module 'vite', vite is not recognized | 그 프로젝트 폴더에서 npm install을 먼저 |
+| 화면이 빈 흰색 | F12 Console의 빨간 오류를 봅니다. 컴포넌트 이름 대문자, import 경로와 확장자 |
+| Adjacent JSX elements must be wrapped | 돌려주는 JSX가 둘 이상. 감싸는 태그나 <>...</> |
+| Each child in a list should have a unique "key" | map으로 만든 요소에 key={고유값} |
+| 클릭하지 않았는데 함수가 불림 | onClick={f()}가 아니라 onClick={f} 또는 onClick={() => f(값)} |
+| style에서 오류 | style="..."가 아니라 style={{ 속성: 값 }} |
+
+# 해답과 다음 학습
+## 9 실습 24 해답
+{{file:practice/answers/09_24_fill_answer.jsx}}
+{{node:practice/02_react/r01-base|node tools/render.mjs ..\..\answers\09_24_fill_answer.jsx}}
+## 9 실습 25 해답
+{{file:practice/answers/09_25_mycomps_answer/MyComps.jsx}}
+{{node:practice/02_react/r01-base|node tools/25_make_it_check.mjs ..\..\answers\09_25_mycomps_answer\MyComps.jsx}}
+## 예상 질문의 답
+9 실습 12는 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 순서로 찍히지만 코드에 쓴 순서와 다릅니다(then은 동기 코드 뒤, setTimeout은 그보다 뒤). 9 실습 13의 (4)는 약 1초, (5)는 약 0.5초입니다. 9 실습 14의 404는 catch로 가지 않고 ok가 false입니다. 9 실습 17의 npm run build는 dist 폴더에 index.html과 assets(js, css, 그림)를 만듭니다. 9 실습 18에서는 0만 보입니다. 9 실습 19는 학습 목록이 두 번 나옵니다. 9 실습 21의 p3 + 1은 4와 "31"입니다. 9 실습 22는 "onEvent1: 부모의 메세지"와 "onEvent2: 자식의 메세지"입니다.
+## 다음 날 복습하기
+교재를 보지 말고 (1) 1초 뒤에 "완료"로 resolve되는 Promise를 만들고, then 방식과 async/await 방식으로 한 번씩 출력합니다. (2) r01-base에 `Card({ title, children })` 컴포넌트를 만들어 App에서 세 번 다른 내용으로 쓰고, render 도구로 HTML을 확인합니다. 막히면 [[쪽:9 비동기 처리와 fetch와 JSON]]과 [[쪽:9 React 컴포넌트와 JSX와 props]]의 설명을 다시 읽습니다.
+## 38권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음 39권은 9-4 state, 이벤트, 폼, 목록(useState, 수업 10/19 오후)과 9-5 라우팅과 상태 관리(react-router, zustand, redux, 수업 10/20)입니다.

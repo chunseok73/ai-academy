@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>map()으로 목록 만들기</title>
+</head>
+<body>
+    <h3>innerHTML = 배열 (join 없음)</h3>
+    <ul id="display1"></ul>
+    <h3>innerHTML = 배열.join('')</h3>
+    <ul id="display2"></ul>
+    <script>
+        // 37권 · 9 실습 5 수업 10/15 map3을 열자마자 실행하게 바꾼 것
+        const objArr = [
+            { idx: 1, name: '홍길동' },
+            { idx: 2, name: '이순신' },
+            { idx: 3, name: '강감찬' },
+        ]
+        const html = objArr.map((item) => '<li>' + item.idx + ': ' + item.name + '</li>')
+        document.getElementById('display1').innerHTML = html
+        document.getElementById('display2').innerHTML = html.join('')
+        console.log('li 개수:', document.querySelectorAll('li').length)
+    </script>
+</body>
+</html>

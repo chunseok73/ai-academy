@@ -1,0 +1,20 @@
+/* 39권 · 9 실습 31 게시판 모양 (수업 r07-board index.css) */
+#boardTable {
+  border: 1px solid gray;
+  border-collapse: collapse;
+  width: 500px;
+  margin: 6px 0;
+}
+#boardTable th, #boardTable td {
+  border: 1px solid gray;
+  padding: 2px 6px;
+}
+#boardTable td.cen {
+  text-align: center;
+}
+#boardTable input, #boardTable textarea {
+  width: 95%;
+}
+a {
+  text-decoration: none;
+}

@@ -1,6 +1,6 @@
 // 전체 학습 목차 데이터. 학습화면.html이 읽습니다. 새 권을 만들면 volumes와 단원의 book 항목을 추가합니다.
 window.COURSE = {
- "updated": "2026-12-18",
+ "updated": "2026-12-19",
  "volumes": [
   {
    "id": "01",
@@ -352,6 +352,126 @@ window.COURSE = {
    "units": [
     "6-9",
     "7-1"
+   ]
+  },
+  {
+   "id": "30",
+   "dir": "30권_API키관리와임베딩검색",
+   "pdf": "30권_API키관리와임베딩검색/30권_API키관리와임베딩검색.pdf",
+   "title": "7-2 API 호출과 설정·키 관리와 7-3 임베딩 유사도와 벡터 검색",
+   "pages": 26,
+   "zip": "30권_API키관리와임베딩검색.zip",
+   "units": [
+    "7-2",
+    "7-3"
+   ]
+  },
+  {
+   "id": "31",
+   "dir": "31권_문서청킹과RAG",
+   "pdf": "31권_문서청킹과RAG/31권_문서청킹과RAG.pdf",
+   "title": "7-4 PDF와 CSV 읽기와 청킹과 7-5 검색 결과를 활용하는 RAG",
+   "pages": 24,
+   "zip": "31권_문서청킹과RAG.zip",
+   "units": [
+    "7-4",
+    "7-5"
+   ]
+  },
+  {
+   "id": "32",
+   "dir": "32권_Streamlit화면과검색품질",
+   "pdf": "32권_Streamlit화면과검색품질/32권_Streamlit화면과검색품질.pdf",
+   "title": "7-6 Streamlit 질문 답변 화면과 7-7 검색 품질·질문 재작성·모델 비교",
+   "pages": 34,
+   "zip": "32권_Streamlit화면과검색품질.zip",
+   "units": [
+    "7-6",
+    "7-7"
+   ]
+  },
+  {
+   "id": "33",
+   "dir": "33권_대화이력과Agent",
+   "pdf": "33권_대화이력과Agent/33권_대화이력과Agent.pdf",
+   "title": "7-8 대화 이력과 여러 문서 처리와 7-9 도구 호출·질문 분기·Agent",
+   "pages": 36,
+   "zip": "33권_대화이력과Agent.zip",
+   "units": [
+    "7-8",
+    "7-9"
+   ]
+  },
+  {
+   "id": "34",
+   "dir": "34권_로컬모델과Ollama",
+   "pdf": "34권_로컬모델과Ollama/34권_로컬모델과Ollama.pdf",
+   "title": "8-1 로컬 모델과 클라우드 모델의 차이와 8-2 Ollama 모델 준비와 호출",
+   "pages": 28,
+   "zip": "34권_로컬모델과Ollama.zip",
+   "units": [
+    "8-1",
+    "8-2"
+   ]
+  },
+  {
+   "id": "35",
+   "dir": "35권_ChromaDB와실행상태",
+   "pdf": "35권_ChromaDB와실행상태/35권_ChromaDB와실행상태.pdf",
+   "title": "8-3 ChromaDB를 활용한 로컬 RAG와 8-4 CPU·GPU·메모리와 실행 상태 확인",
+   "pages": 27,
+   "zip": "35권_ChromaDB와실행상태.zip",
+   "units": [
+    "8-3",
+    "8-4"
+   ]
+  },
+  {
+   "id": "36",
+   "dir": "36권_WSL리눅스와네트워크",
+   "pdf": "36권_WSL리눅스와네트워크/36권_WSL리눅스와네트워크.pdf",
+   "title": "8-5 WSL Ubuntu Linux 기본 명령과 8-6 환경변수·서비스·포트·네트워크 연결",
+   "pages": 27,
+   "zip": "36권_WSL리눅스와네트워크.zip",
+   "units": [
+    "8-5",
+    "8-6"
+   ]
+  },
+  {
+   "id": "37",
+   "dir": "37권_FastAPI서버와JavaScript기초",
+   "pdf": "37권_FastAPI서버와JavaScript기초/37권_FastAPI서버와JavaScript기초.pdf",
+   "title": "8-7 다른 프로그램에서 로컬 AI 호출과 9-1 JavaScript의 함수 배열 객체",
+   "pages": 59,
+   "zip": "37권_FastAPI서버와JavaScript기초.zip",
+   "units": [
+    "8-7",
+    "9-1"
+   ]
+  },
+  {
+   "id": "38",
+   "dir": "38권_비동기fetch와React컴포넌트",
+   "pdf": "38권_비동기fetch와React컴포넌트/38권_비동기fetch와React컴포넌트.pdf",
+   "title": "9-2 비동기 처리 fetch JSON과 9-3 React 컴포넌트 JSX props",
+   "pages": 47,
+   "zip": "38권_비동기fetch와React컴포넌트.zip",
+   "units": [
+    "9-2",
+    "9-3"
+   ]
+  },
+  {
+   "id": "39",
+   "dir": "39권_state폼목록과라우팅상태관리",
+   "pdf": "39권_state폼목록과라우팅상태관리/39권_state폼목록과라우팅상태관리.pdf",
+   "title": "9-4 state 이벤트 폼 목록과 9-5 라우팅과 상태 관리",
+   "pages": 64,
+   "zip": "39권_state폼목록과라우팅상태관리.zip",
+   "units": [
+    "9-4",
+    "9-5"
    ]
   }
  ],
@@ -1347,14 +1467,39 @@ window.COURSE = {
      "how": "이 PC에 이미 설치되어 있었음(29권 7-1). localhost:11434로만 요청, API 키 없음"
     },
     {
-     "name": "LLM API 키",
-     "state": "todo",
-     "how": "키는 .env 파일에만 저장하고 코드·교재에 적지 않음"
+     "name": "openai 3.73.0, python-dotenv 1.2.4",
+     "state": "ok",
+     "how": "30권에서 _pyenv에 설치. base_url로 이 PC의 Ollama에 연결"
     },
     {
-     "name": "streamlit 등",
+     "name": "pypdf 7.4.1",
+     "state": "ok",
+     "how": "31권에서 _pyenv에 설치(수업 10/08의 pymupdf 대신). OCR(pdf2image, poppler)은 확인하지 않음"
+    },
+    {
+     "name": "Ollama 모델 llama3.2 (3B)",
+     "state": "ok",
+     "how": "32권 7-7 모델 비교용으로 ollama pull(약 2GB). gemma3:4b, exaone3.5:7.8b, llama3.1:8b는 받지 않음(△)"
+    },
+    {
+     "name": "LLM API 키",
      "state": "todo",
-     "how": "해당 권에서 실습 코드 기준으로 확정"
+     "how": "키는 .env 파일에만 저장하고 코드·교재에 적지 않음(30권 7 실습 9). 진짜 OpenAI 키·결제는 확인하지 않음(△)"
+    },
+    {
+     "name": "streamlit 1.68.0",
+     "state": "ok",
+     "how": "32권에서 _pyenv에 설치(부속 16개). 실습 폴더의 .streamlit/config.toml로 사용 통계 전송 끔. 화면은 Edge로 캡처해 확인"
+    },
+    {
+     "name": "langchain 1.4.3, langchain-core 1.6.6, langchain-openai 1.6.7",
+     "state": "ok",
+     "how": "33권에서 _pyenv에 설치(부속 포함 24개). ChatOpenAI를 base_url로 이 PC의 Ollama에 연결. LangSmith 추적은 켜지 않음"
+    },
+    {
+     "name": "OpenWeather 날씨 API",
+     "state": "todo",
+     "how": "회원 가입과 API 키가 필요해 사용하지 않음(△). 33권은 연습용 가짜 날씨 도구(tools.py)로 도구 호출을 확인"
     }
    ],
    "units": [
@@ -1379,7 +1524,12 @@ window.COURSE = {
       "2026-09-30",
       "2026-10-01",
       "2026-10-07"
-     ]
+     ],
+     "book": {
+      "vol": "30",
+      "page": 4,
+      "scope": "openai 라이브러리의 OpenAI 클라이언트와 chat.completions.create(수업 test_key_openai.py)·base_url로 Ollama에 연결·응답 객체·오류 종류와 처리(키 없음, 서버 없음, 모델 없음)·.env와 python-dotenv·환경 변수·키를 코드와 깃에 두지 않기(.gitignore)·config.py Settings로 설정 모으기(수업 config.py)"
+     }
     },
     {
      "id": "7-3",
@@ -1388,7 +1538,12 @@ window.COURSE = {
       "2026-09-30",
       "2026-10-01",
       "2026-10-07"
-     ]
+     ],
+     "book": {
+      "vol": "30",
+      "page": 13,
+      "scope": "임베딩과 차원·코사인 유사도(수업 t03)·유사도 표와 질문으로 찾기·벡터 저장소의 저장과 검색·메타데이터 필터와 점수 기준(수업 t11_db search1, search2)·MariaDB에 임베딩 저장과 검색(study_py_vector_store)"
+     }
     },
     {
      "id": "7-4",
@@ -1397,7 +1552,12 @@ window.COURSE = {
       "2026-10-01",
       "2026-10-06",
       "2026-10-08"
-     ]
+     ],
+     "book": {
+      "vol": "31",
+      "page": 4,
+      "scope": "pypdf로 PDF 글자 꺼내기(수업 t04, t13 pdf_service)·표가 글자로 바뀌는 모습·청킹의 크기와 겹침(수업 t05)·줄 단위 나누기(수업 t13)·줄을 모아 자르기·CSV 행을 자연어 조각으로(수업 t31_rag_csv)"
+     }
     },
     {
      "id": "7-5",
@@ -1406,7 +1566,12 @@ window.COURSE = {
       "2026-10-01",
       "2026-10-06",
       "2026-10-07"
-     ]
+     ],
+     "book": {
+      "vol": "31",
+      "page": 12,
+      "scope": "RAG 없이와 RAG로 묻기 비교(수업 t12_rag, t13_rag_pdf)·검색 결과를 프롬프트에 넣기·출처 페이지 보여 주기·문서에 없는 질문과 점수 기준·\"모르면 모른다고\" 규칙·CSV 집계 질문에서 RAG의 한계와 pandas"
+     }
     },
     {
      "id": "7-6",
@@ -1415,7 +1580,12 @@ window.COURSE = {
       "2026-09-30",
       "2026-10-06",
       "2026-10-07"
-     ]
+     ],
+     "book": {
+      "vol": "32",
+      "page": 5,
+      "scope": "streamlit run과 기본 위젯(title, text_input, slider, button, success)·누를 때마다 파일 전체를 다시 실행(rerun)·st.session_state·AppTest로 화면 없이 확인·사내 규정 Q&A(수업 10/07 rag/app.py, app_web.py, app_web_regen.py): 임베딩 캐시 파일, st.cache_resource, 사이드바, 열 나누기, 표·PDF 올리고 묻기(수업 10/01 file_uploader)"
+     }
     },
     {
      "id": "7-7",
@@ -1424,7 +1594,12 @@ window.COURSE = {
       "2026-09-30",
       "2026-10-07",
       "2026-10-12"
-     ]
+     ],
+     "book": {
+      "vol": "32",
+      "page": 18,
+      "scope": "검색 순위와 유사도 들여다보기(수업 10/12 t07)·자를 만한 곳에서 자르기(split_text)·답변 규칙: 근거 번호, 모르면 모른다고, 안전 안내, 출처(t09)·질문 재작성(t10)·같은 근거로 모델 비교와 채점표(t09x)"
+     }
     },
     {
      "id": "7-8",
@@ -1433,7 +1608,12 @@ window.COURSE = {
       "2026-10-06",
       "2026-10-13",
       "2026-10-14"
-     ]
+     ],
+     "book": {
+      "vol": "33",
+      "page": 5,
+      "scope": "채팅 화면 st.chat_input·st.chat_message(수업 10/13 t11)·session_state에 대화 저장과 최근 TURNS쌍만 LLM에 보내기(t12)·\"넘으면 어떻게 하죠?\"처럼 앞 말을 가리키는 질문·출처와 도면 보여 주기·매뉴얼 두 개를 한 창고에(t13)·문서별 도면 고르기·바뀐 문서만 다시 임베딩(지문과 명세서, final/one.py)"
+     }
     },
     {
      "id": "7-9",
@@ -1441,7 +1621,12 @@ window.COURSE = {
      "slack": [
       "2026-10-02",
       "2026-10-06"
-     ]
+     ],
+     "book": {
+      "vol": "33",
+      "page": 20,
+      "scope": "낱말 규칙 Agent(수업 10/06 t18)·LangChain의 PromptTemplate | LLM | StrOutputParser 체인(t19)·LLM이 고르는 라우터 RAG/GENERAL/WEATHER(t20, t21)·도구 호출(tool calling)과 도구 설명서 JSON 스키마(수업 10/02 t17)·Agent 채팅 화면"
+     }
     }
    ]
   },
@@ -1451,14 +1636,24 @@ window.COURSE = {
    "sub": "내 환경에서 AI 서비스를 운영하기",
    "env": [
     {
-     "name": "Ollama",
-     "state": "todo",
-     "how": "설치 파일이 C:\\LCS\\AiLocal에 있음. 설치 여부 미확인"
+     "name": "Ollama 0.40.23",
+     "state": "ok",
+     "how": "이 PC에 이미 설치되어 있었음(설치 파일은 C:\\LCS\\AiLocal\\자료실). 모델 qwen2.5:7b-instruct-q4_K_M, llama3.2, bge-m3. 34권에서 ollama 명령과 /api 확인"
     },
     {
      "name": "WSL Ubuntu",
+     "state": "ok",
+     "how": "WSL 3.0.5, Ubuntu-24.04(기본)·22.04 이미 설치(systemd 켜짐). 36권에서 확인. WSL 설정 변경·sudo·apt·venv/pip는 △"
+    },
+    {
+     "name": "NVIDIA GPU (nvidia-smi)",
      "state": "todo",
-     "how": "미확인. wsl -l -v로 확인"
+     "how": "이 PC에는 없음. Ollama는 100% CPU로 실행(수업의 CPU/GPU 나눔은 △)"
+    },
+    {
+     "name": "chromadb 1.5.9, psutil 7.2.2",
+     "state": "ok",
+     "how": "35권에서 _pyenv에 설치(부속 포함 46개). 사용 통계 끔(anonymized_telemetry=False), 기본 임베딩 모델은 내려받지 않고 bge-m3 벡터를 직접 넣음"
     }
    ],
    "units": [
@@ -1469,7 +1664,12 @@ window.COURSE = {
       "2026-10-08",
       "2026-10-13",
       "2026-10-14"
-     ]
+     ],
+     "book": {
+      "vol": "34",
+      "page": 4,
+      "scope": "수업 10/08의 아키텍처(Windows 앱 서버와 Linux AI 서버)·모델이 돌아가는 곳(서버, 모델 파일, 메모리)·파라미터와 양자화로 파일 크기 어림·같은 코드로 로컬과 클라우드(base_url, api_key, model)·비용(토큰 요금)과 속도(이 PC의 초당 토큰)·질문이 어디로 가는지와 개인 정보 가리기"
+     }
     },
     {
      "id": "8-2",
@@ -1484,7 +1684,12 @@ window.COURSE = {
        "AiLocal 실습 폴더",
        "../../AiLocal/"
       ]
-     ]
+     ],
+     "book": {
+      "vol": "34",
+      "page": 13,
+      "scope": "ollama --version, list, show, run, ps(수업 10/08)·requests로 첫 호출(t01)·Ollama 고유 API /api/chat과 options, 시간 정보(나노초)·keep_alive로 모델 올리고 내리기·스트리밍(수업 10/13 ask_llm_stream)·OllamaError로 알아보기 쉬운 오류 안내"
+     }
     },
     {
      "id": "8-3",
@@ -1493,7 +1698,12 @@ window.COURSE = {
       "2026-10-08",
       "2026-10-12",
       "2026-10-13"
-     ]
+     ],
+     "book": {
+      "vol": "35",
+      "page": 5,
+      "scope": "PDF를 페이지별로 청킹해 ChromaDB에 저장(수업 10/12 t06)·PersistentClient와 컬렉션·다른 프로그램에서 다시 열어 검색(t07)·거리와 유사도·매뉴얼 두 개와 메타데이터 조건 where, where_document·add, upsert, delete·ChromaDB로 RAG와 출처, \"매뉴얼에서 확인되지 않습니다\"(t08, t09)·메모리 창고(numpy)와 결과 비교"
+     }
     },
     {
      "id": "8-4",
@@ -1502,7 +1712,12 @@ window.COURSE = {
       "2026-10-08",
       "2026-10-12",
       "2026-10-14"
-     ]
+     ],
+     "book": {
+      "vol": "35",
+      "page": 16,
+      "scope": "psutil로 CPU 코어·사용률, 메모리, 디스크 확인·nvidia-smi로 GPU 확인(수업 10/08, 10/14)·모델을 올리면 늘어나는 메모리(ollama.exe와 llama-server.exe)·답을 만드는 동안의 CPU 사용률·ollama ps의 \"100% CPU\"가 뜻하는 것"
+     }
     },
     {
      "id": "8-5",
@@ -1511,7 +1726,12 @@ window.COURSE = {
       "2026-10-14",
       "2026-10-15",
       "2026-11-23"
-     ]
+     ],
+     "book": {
+      "vol": "36",
+      "page": 5,
+      "scope": "wsl --version, wsl -l -v, lsb_release(수업 10/14)·pwd, cd, ls -l, mkdir, cp, mv, rm, cat, echo와 >, >>, grep, wc, find, 파이프·실행 권한 chmod +x와 sudo·nproc, free -h, df -h, ps, top, systemctl·/mnt/c로 Windows 파일 쓰기·같은 파이썬 파일을 Windows와 Linux에서·줄 끝 문자 CRLF 문제"
+     }
     },
     {
      "id": "8-6",
@@ -1520,7 +1740,12 @@ window.COURSE = {
       "2026-10-12",
       "2026-10-13",
       "2026-10-19"
-     ]
+     ],
+     "book": {
+      "vol": "36",
+      "page": 15,
+      "scope": "환경 변수(os.environ, export, 자식 프로그램에 물려주기)·설정을 환경 변수로(수업 10/13 config.py의 OLLAMA_BASE)·포트와 LISTEN, 127.0.0.1과 0.0.0.0·이미 쓰는 포트·Windows와 WSL 사이 연결(수업 10/14 networkingMode=mirrored, OLLAMA_HOST)·서비스 상태 확인(/health)"
+     }
     },
     {
      "id": "8-7",
@@ -1529,7 +1754,12 @@ window.COURSE = {
       "2026-10-08",
       "2026-10-12",
       "2026-10-13"
-     ]
+     ],
+     "book": {
+      "vol": "37",
+      "page": 5,
+      "scope": "FastAPI와 uvicorn(수업 10/13 pj_fast)·요청 모양(Pydantic)과 422·/health, /chat, /chat/stream(SSE)·응답 계약(chat_v1.json)과 도면 등록 목록·curl, PowerShell, Node.js에서 부르기와 한글 인코딩·연동 시험·Linux 서비스 파일(systemd)"
+     }
     }
    ]
   },
@@ -1539,14 +1769,24 @@ window.COURSE = {
    "sub": "화면과 서버를 분리해 서비스 만들기",
    "env": [
     {
-     "name": "Node.js",
-     "state": "no",
-     "how": "이 PC에서 node 명령 없음을 확인. React 단원 전에 설치 필요"
+     "name": "Node.js 24.22.0",
+     "state": "ok",
+     "how": "수업 설치 파일(node-v24.22.0-x64.msi)을 시스템에 설치하지 않고 _src/_node에 풀어 교재 빌드에만 사용(npm 11.19.1). PATH·시스템 설정은 바꾸지 않음. 학습자는 수업처럼 설치 파일로 설치"
     },
     {
-     "name": "FastAPI, uvicorn",
-     "state": "todo",
-     "how": "pip install fastapi uvicorn"
+     "name": "FastAPI 0.168.3, uvicorn 0.58.0",
+     "state": "ok",
+     "how": "37권에서 _pyenv에 fastapi만 설치(uvicorn·starlette·pydantic은 이미 있었음)"
+    },
+    {
+     "name": "React 19.3.1, Vite 8.4.4",
+     "state": "ok",
+     "how": "38권에서 npm create vite(create-vite 9.4.1, react 템플릿)로 만든 프로젝트의 node_modules(25개 패키지, 약 70MB)에만 설치. ZIP에서는 node_modules와 dist를 빼므로 학습자는 npm install을 실행"
+    },
+    {
+     "name": "react-router 8.5.5, zustand 5.1.0, Redux Toolkit 2.16.0, react-redux 9.3.1",
+     "state": "ok",
+     "how": "39권 r02-state 프로젝트의 node_modules에만 npm install(14개 패키지). ZIP에는 넣지 않음"
     }
    ],
    "units": [
@@ -1557,7 +1797,12 @@ window.COURSE = {
       "2026-10-15",
       "2026-10-16",
       "2026-10-19"
-     ]
+     ],
+     "book": {
+      "vol": "37",
+      "page": 32,
+      "scope": "Node.js 설치와 node, npm(수업 10/15)·브라우저의 script 위치와 defer·var, let, const와 범위·함수 선언, 표현식, 화살표 함수, 기본값과 나머지 매개변수·템플릿 문자열, 펼치기, 구조 분해·forEach, map, filter, reduce, some, every, find, sort·Map과 Set(수업 10/16)"
+     }
     },
     {
      "id": "9-2",
@@ -1565,7 +1810,12 @@ window.COURSE = {
      "slack": [
       "2026-10-15",
       "2026-10-16"
-     ]
+     ],
+     "book": {
+      "vol": "38",
+      "page": 5,
+      "scope": "Promise(resolve, reject, then, catch, finally)와 실행 순서(수업 10/16 promise1)·async와 await, try/catch, Promise.all(promise2)·fetch GET과 response.ok, json(), JSON.stringify(fetch1)·fetch POST와 headers, 201(fetch2와 미션)·브라우저의 fetch와 같은 출처, CORS"
+     }
     },
     {
      "id": "9-3",
@@ -1574,7 +1824,12 @@ window.COURSE = {
       "2026-10-15",
       "2026-10-19",
       "2026-10-20"
-     ]
+     ],
+     "book": {
+      "vol": "38",
+      "page": 17,
+      "scope": "npm create vite로 프로젝트 만들기, npm run dev, npm run build(수업 10/19·10/20)·JSX 규칙과 JSX가 바뀌는 JavaScript·컴포넌트 나누기·props로 값과 배열 넘기기, map과 key·props 값의 모양, 구조 분해, 기본값, children·컴포넌트 파일과 import, export, 함수 props·className, style 객체, 이미지"
+     }
     },
     {
      "id": "9-4",
@@ -1583,7 +1838,12 @@ window.COURSE = {
       "2026-10-15",
       "2026-10-16",
       "2026-10-19"
-     ]
+     ],
+     "book": {
+      "vol": "39",
+      "page": 5,
+      "scope": "useState와 다시 그리기(수업 10/19 React-state변경)·state로 보이는 화면 고르기·폼 제출과 event.target(React-폼)·제어 컴포넌트 value와 onChange·목록 state를 새 배열로 바꾸기(React-아이템추가)·게시판 목록, 쓰기, 보기, 수정, 삭제(수업 10/20 r07-board)"
+     }
     },
     {
      "id": "9-5",
@@ -1591,7 +1851,12 @@ window.COURSE = {
      "slack": [
       "2026-10-19",
       "2026-10-20"
-     ]
+     ],
+     "book": {
+      "vol": "39",
+      "page": 28,
+      "scope": "react-router의 Routes, Route, Link, NavLink, Outlet, useParams, useSearchParams(수업 10/20 r02-router)·useEffect와 생명주기, JSON 받기(r03_life)·useRef, useCallback, memo(r04-hook)·zustand 저장소(r05-zustand)·Redux Toolkit slice, store, Provider(r06-redux)"
+     }
     },
     {
      "id": "9-6",

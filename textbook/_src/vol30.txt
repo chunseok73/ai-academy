@@ -1,0 +1,199 @@
+@vol 30
+@dir 30권_API키관리와임베딩검색
+@title Python 학습 30권
+@subtitle 7-2 API 호출과 설정·키 관리와 7-3 임베딩 유사도와 벡터 검색
+@python _pyenv
+@clean practice/02_config/.env
+@exclude .env
+@unit 7-2 = 7 API openai 라이브러리로 호출 | openai 라이브러리의 OpenAI 클라이언트와 chat.completions.create(수업 test_key_openai.py)·base_url로 Ollama에 연결·응답 객체·오류 종류와 처리(키 없음, 서버 없음, 모델 없음)·.env와 python-dotenv·환경 변수·키를 코드와 깃에 두지 않기(.gitignore)·config.py Settings로 설정 모으기(수업 config.py)
+@unit 7-3 = 7 임베딩 문장을 벡터로 | 임베딩과 차원·코사인 유사도(수업 t03)·유사도 표와 질문으로 찾기·벡터 저장소의 저장과 검색·메타데이터 필터와 점수 기준(수업 t11_db search1, search2)·MariaDB에 임베딩 저장과 검색(study_py_vector_store)
+
+29권에서 requests로 LLM에 요청을 보내고 답의 구조를 봤습니다. 이번 권의 7-2는 수업(09/30)처럼 **openai 라이브러리**로 같은 일을 하고, API 키 같은 설정을 코드 밖의 **.env 파일**에 두는 방법을 배웁니다. 7-3은 문장을 숫자 목록(벡터)으로 바꾸는 **임베딩**으로 "뜻이 비슷한 문서"를 찾고, 수업 t11_db처럼 벡터를 MariaDB에 저장해 검색합니다. 7-3은 다음 단원들(PDF 청킹, RAG)의 바탕입니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+7-2: pip install openai python-dotenv, OpenAI(api_key, base_url), client.chat.completions.create와 응답 객체(choices, usage, model_dump), 키 없음·서버 없음·없는 모델의 오류와 try/except, .env와 load_dotenv·os.getenv·기본값·override, 키를 출력하지 않기, .gitignore, config.py의 Settings와 요청 흐름. 7-3: client.embeddings.create, 벡터의 차원과 길이, 코사인 유사도, 여러 문서의 유사도 표, 질문과 가장 가까운 문서 찾기, 메타데이터 필터와 점수 기준, MariaDB 표에 텍스트·벡터·메타데이터 저장과 검색.
+## 준비 확인
+**필요한 환경** 이 권에서 **openai 3.73.0**과 **python-dotenv 1.2.4**를 새로 설치했습니다(수업 09/30의 pip install openai, pip install python-dotenv). pydantic, httpx 등 부속 패키지도 함께 설치됩니다.
+```
+.\.venv\Scripts\python.exe -m pip install openai==3.73.0 python-dotenv==1.2.4
+```
+LLM과 임베딩은 29권과 같은 이 PC의 Ollama(qwen2.5:7b-instruct-q4_K_M, bge-m3)를 씁니다. 7 실습 14는 12권부터 쓴 MariaDB(python_schema, 연습용 계정 scott)에 **study_py_vector_store** 표를 새로 만듭니다. 수업의 ai_vector_store나 다른 표는 건드리지 않습니다.
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자는 이 PC의 Python 3.14.5, openai 3.73.0, Ollama 0.40.23, MariaDB 12.3으로 실제 실행해 붙인 결과입니다. △ 표시는 이 PC에서 확인하지 못한 내용입니다. 모든 요청은 이 PC 안(localhost)으로만 보내며, OpenAI 계정과 진짜 API 키는 쓰지 않습니다. LLM의 답은 실행할 때마다 조금 다를 수 있습니다(29권 7 실습 4).
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 7 실습 7~8 | practice/01_api |
+| 7 실습 9~10 | practice/02_config (.env.example을 복사해 .env를 먼저 만듭니다) |
+| 7 실습 11~14 | practice/03_embed |
+| 7 실습 15 | practice/01_fill/15_fill.py |
+| 7 실습 16 | practice/04_make에 my_search.py를 만들고, 확인은 practice/04_make/16_make_it_check.py |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+> 관련 수업 기록: Slack 09/30(API 키 만들기, test_key_openai.py, .env와 config.py, t11_db 벡터 저장소), 10/01(t11_db 정리), 10/08(t03_embedding_cosine). 실습 번호는 29권에 이어 7 실습 7부터입니다.
+
+# 7 API openai 라이브러리로 호출
+## 수업의 API 키 준비 (OpenAI 사이트)
+수업은 platform.openai.com/api-keys에서 키를 만들었습니다. 순서는 "Create new secret key → 이름 입력 → Create secret key → Copy"이고, 창을 닫으면 키를 **다시 볼 수 없으므로** 바로 복사해 둡니다. 키를 쓰려면 결제 화면에서 처음 충전($5)을 해야 하고, 수업은 "자동 결제 갱신(auto-reload)은 끄고, 추가 결제 버튼은 누르지 말 것"을 강조했습니다. 잔액과 사용량은 설정의 Billing, Usage 화면에서 봅니다.
+?? 이 교재는 OpenAI 가입·로그인, 키 만들기, 결제, 사용량 화면을 확인하지 않았습니다. 수업 기록(09/30) 기준입니다. 진짜 키로 gpt-4o를 부르는 실행도 하지 않았고, 아래 실습은 같은 코드를 이 PC의 Ollama로 보내 확인했습니다.
+
+## 7 실습 7 openai 라이브러리로 호출하기
+수업 test_key_openai.py는 `client = OpenAI(api_key=key)`로 클라이언트를 만들고 `client.chat.completions.create(...)`로 물었습니다. 같은 코드에서 **base_url**만 이 PC의 Ollama 주소로 바꿉니다. Ollama가 OpenAI와 같은 모양의 요청을 받기 때문에(29권) 나머지 코드는 그대로입니다.
+{{file:practice/01_api/07_openai_call.py}}
+## 결과 예상과 실행
+29권 7 실습 1의 requests 코드와 무엇이 달라졌는지 예상합니다.
+{{run:practice/01_api/07_openai_call.py}}
+## 개념과 원리
+requests로는 URL, json, `.json()`, `res["choices"][0]["message"]["content"]`를 직접 다뤘습니다. openai 라이브러리는 주소와 키를 클라이언트에 한 번 넣어 두고, 응답을 **객체**로 돌려주므로 `response.choices[0].message.content`처럼 점으로 꺼냅니다. 키 이름을 잘못 쓰면 바로 오류가 나서 실수를 빨리 찾을 수 있고, dict가 필요하면 `model_dump()`로 바꿉니다.
+2002년 월드컵의 4위는 **대한민국**입니다. 위 상자의 답이 맞는지 확인해 봅니다. 이 PC에서 같은 질문을 여러 번 실행했을 때 "일본"이나 실제로 없는 팀 이름처럼 **틀린 답을 자신 있게** 말한 적이 있습니다. LLM은 사실을 찾아보는 것이 아니라 그럴듯한 다음 말을 만들기 때문입니다(환각). 7B 크기의 작은 로컬 모델은 이런 일이 더 잦습니다. 7-3의 벡터 검색과 7-5의 RAG는 이 문제를 줄이려고, 답의 근거가 되는 문서를 찾아 함께 보내는 방법입니다.
+|@ 3 | 7 |
+| 수업 (OpenAI) | 교재 (이 PC의 Ollama) |
+| OpenAI(api_key="sk-...") | OpenAI(base_url="http://localhost:11434/v1", api_key="ollama") |
+| model="gpt-4o", "gpt-4o-mini" | model="qwen2.5:7b-instruct-q4_K_M" |
+| 사용량만큼 요금, 질문이 OpenAI 서버로 감 | 요금 없음, 질문이 PC 밖으로 나가지 않음 |
+> 수업은 10/02에 `client.responses.create(model=..., input=...)`와 `response.output_text`도 썼습니다. OpenAI의 새 방식인데, Ollama가 이 방식을 받는지는 이 교재에서 확인하지 않았으므로 chat.completions만 다룹니다.
+
+## 7 실습 8 호출이 실패하는 경우
+API 호출은 네트워크와 다른 프로그램에 기대므로 실패할 수 있습니다. 자주 만나는 세 가지 실패를 일부러 만들고, 오류 종류마다 다른 안내를 하는 함수를 만듭니다.
+{{file:practice/01_api/08_errors.py}}
+{{run:practice/01_api/08_errors.py}}
+## 개념과 원리
+(1) 키를 주지 않고 환경 변수 OPENAI_API_KEY도 없으면 클라이언트를 만들 때 바로 OpenAIError가 납니다. 수업에서 키를 .env에 넣은 이유입니다(7 실습 9). (2) 서버에 연결하지 못하면 APIConnectionError, (3) 서버가 답했지만 오류 상태 코드(404 등)를 보내면 APIStatusError의 한 종류(NotFoundError)입니다. OpenAI 서버라면 키가 틀릴 때 401(AuthenticationError), 잔액이 없거나 너무 자주 부를 때 429(RateLimitError)가 옵니다.
+openai 라이브러리는 실패하면 기본으로 몇 번 다시 시도하므로, 연습에서는 `max_retries=0`과 `timeout=5`로 빨리 끝나게 했습니다. 서비스 코드에서는 (4)처럼 오류를 잡아 사용자에게 알맞은 안내를 보여 주고, 프로그램 전체가 멈추지 않게 합니다.
+
+# 7 API 설정과 키 관리
+## 7 실습 9 .env 파일에서 설정 읽기
+키를 코드에 `key = "sk-..."`처럼 적으면, 코드를 깃허브에 올리거나 친구에게 보낼 때 키도 함께 퍼집니다. 남이 그 키로 호출하면 요금은 내가 냅니다. 그래서 수업은 키를 **.env 파일**에 두고 python-dotenv의 `load_dotenv()`로 읽었습니다. practice/02_config의 .env.example을 복사해 .env를 만듭니다(명령 프롬프트에서는 copy, 파일 탐색기에서 복사해 이름을 바꿔도 됩니다).
+{{shell:practice/02_config|copy .env.example .env >nul && type .env}}
+{{file:practice/02_config/09_dotenv.py}}
+## 결과 예상과 실행
+(8)에서 이미 있는 환경 변수와 .env의 값 중 어느 쪽이 남을지 예상합니다.
+{{run:practice/02_config/09_dotenv.py}}
+## 개념과 원리
+**환경 변수**는 프로그램 밖(운영체제)에서 프로그램에 넘겨주는 이름=값 목록입니다. `load_dotenv()`는 .env 파일의 줄을 읽어 환경 변수로 넣고, `os.getenv("이름")`으로 꺼냅니다. 값은 항상 **글자(str)**이므로 포트 번호는 int로 바꿉니다. 없는 이름은 None이 되고, 수업 config.py의 `int(os.getenv('DB_PORT'))`는 이름을 잘못 쓰면 (7)처럼 TypeError가 납니다. 그래서 교재의 config.py는 기본값을 줬습니다.
+load_dotenv는 **이미 있는 환경 변수를 덮어쓰지 않습니다**(8). 서버에서는 .env 없이 운영체제의 환경 변수로 진짜 키를 넣고, 내 PC에서는 .env로 연습용 값을 넣는 식으로 같은 코드를 쓸 수 있습니다(23권 5-6의 개발/배포 환경 차이와 같은 생각). 키를 확인할 때는 (6)처럼 앞 몇 글자만 보여 줍니다.
+|@ 3 | 7 |
+| 파일 | 깃에 올리나 |
+| .env | 올리지 않음. 키·비밀번호가 들어 있음. .gitignore에 적음 |
+| .env.example | 올림. 이름과 연습용 값만 적어 "이런 설정이 필요하다"를 알려 줌 |
+| .gitignore | 올림. 깃이 무시할 파일 목록. 수업 09/30에 적은 .env, env/ 등 |
+{{file:practice/02_config/.gitignore}}
+> 키가 깃허브 같은 곳에 한 번 올라가면, 지우더라도 이미 복사됐을 수 있습니다. 그때는 키를 만든 사이트에서 그 키를 **삭제하고 새로 만드는 것**이 유일한 해결입니다.
+
+## 7 실습 10 config.py로 설정 모으기
+수업은 .env를 읽는 일을 config.py의 Settings 클래스 한곳에 모으고, 다른 파일은 `from config import settings`로만 설정을 썼습니다. LLM을 부르는 llm.py와 실행 파일 10_service.py로 같은 구조를 만듭니다.
+{{file:practice/02_config/config.py}}
+{{file:practice/02_config/llm.py}}
+{{file:practice/02_config/10_service.py}}
+{{run:practice/02_config/10_service.py}}
+## 개념과 원리
+요청 흐름은 수업 정리(09/30)처럼 "10_service.py → llm.py → config.py → .env"입니다. 모델 이름이나 주소를 바꿀 때 코드는 그대로 두고 .env만 고치면 됩니다. 예를 들어 .env에서 LLM_BASE_URL 줄을 지우고 OPENAI_API_KEY에 진짜 키, LLM_MODEL에 gpt-4o-mini를 넣으면 같은 코드가 OpenAI 서버로 요청합니다(이 교재에서는 확인하지 않음). llm.py는 키가 없을 때 알아보기 쉬운 안내를 보여 주고 멈춥니다.
+> 바꿔 보기: .env의 LLM_MODEL을 `llama3.2`처럼 이 PC에 없는 모델로 바꿔 10_service.py를 실행하고, 7 실습 8의 어떤 오류가 나는지 봅니다. 확인한 뒤에는 원래대로 되돌립니다.
+
+# 7 임베딩 문장을 벡터로
+## 7 실습 11 임베딩과 코사인 유사도
+**임베딩**은 문장을 뜻이 담긴 숫자 목록(벡터)으로 바꾸는 것입니다. 뜻이 비슷한 문장은 비슷한 방향의 벡터가 됩니다. 수업 t03처럼 기준 문장 a, 뜻이 비슷한 b, 전혀 다른 c를 bge-m3 임베딩 모델로 바꾸고 비교합니다. 수업은 requests로 /v1/embeddings에 보냈고, 교재는 openai 라이브러리의 `client.embeddings.create`를 씁니다.
+{{file:practice/03_embed/11_embedding.py}}
+## 결과 예상과 실행
+a와 b, a와 c의 유사도가 각각 얼마쯤일지 예상합니다(수업 주석: 0.75 vs 0.35).
+{{run:practice/03_embed/11_embedding.py}}
+## 개념과 원리
+bge-m3는 문장 하나를 숫자 1,024개로 바꿉니다(차원 1024). 숫자 하나하나의 뜻을 사람이 읽을 수는 없지만, 두 벡터가 가리키는 **방향**이 비슷할수록 뜻이 비슷합니다. **코사인 유사도**는 두 벡터 사이 각도의 코사인으로, 같은 방향이면 1, 직각이면 0입니다. "접촉 저항 기준"과 "콘택트 저항 관리 규격"은 단어가 거의 다른데도 0.76으로 높고, "점심 메뉴"는 0.35로 낮습니다. 수업 정리처럼 표현이 달라도 뜻이 비슷하면 유사도가 높습니다.
+|@ 3 | 7 |
+| 계산 | 코드 |
+| 내적 | sum(x * y for x, y in zip(v1, v2)) |
+| 길이 | sum(x * x for x in v) ** 0.5 |
+| 코사인 유사도 | 내적 / (길이1 × 길이2) |
+bge-m3 벡터는 길이가 이미 1이라, 이 모델에서는 내적만으로도 코사인 유사도가 됩니다. 수업은 클라우드 임베딩 모델 text-embedding-3-small(OpenAI)도 썼는데, 모델마다 차원 수와 점수의 크기가 다르므로 **같은 모델로 만든 벡터끼리만** 비교합니다.
+
+## 7 실습 12 유사도 표와 질문으로 찾기
+문서 5개(그중 하나는 영어)의 유사도를 표로 보고, 질문과 가장 가까운 문서를 찾습니다. 12권의 NumPy로 한 번에 계산합니다.
+{{file:practice/03_embed/12_similarity.py}}
+{{run:practice/03_embed/12_similarity.py}}
+## 개념과 원리
+(1) 표의 대각선은 자기 자신이라 1입니다. 0번(한국어)과 2번(영어)은 같은 뜻이라 0.72로, 한국어끼리인 0번과 1번(0.54)보다 높습니다. bge-m3는 여러 언어를 함께 배운 모델이라 언어가 달라도 뜻으로 비교합니다. (2) 벡터의 길이를 1로 맞춘 뒤 `vecs @ 질문벡터`로 모든 문서와의 점수를 한 번에 구하고, 높은 순으로 고릅니다. 이것이 **벡터 검색**입니다. "소켓 저항은 얼마까지 괜찮아?"에는 영어 문장(2번)과 한국어 문장(0번)이 똑같이 0.755로 가장 가깝게 나왔습니다. 질문과 겹치는 글자가 없는 영어 문장도 뜻으로 찾는 것이 글자를 맞춰 보는 키워드 검색과 다른 점입니다.
+> 바꿔 보기: docs에 "소켓 접촉 불량은 대개 핀의 오염 때문이다."를 더하고, 질문 "접촉 불량 원인"의 결과를 봅니다.
+
+## 7 실습 13 벡터 저장소: 필터와 점수 기준
+수업 t11_db는 문서를 임베딩해 저장하고, search1(기본 검색), search2(메타데이터 필터), 점수 출력을 만들었습니다. 같은 기능을 메모리의 클래스로 먼저 만듭니다. 문서는 수업의 sample_docs.py 3개입니다.
+{{file:practice/03_embed/13_memory_store.py}}
+{{run:practice/03_embed/13_memory_store.py}}
+## 개념과 원리
+(1) k=2는 점수가 높은 2개를 돌려줍니다. (2) **메타데이터**는 문서에 붙인 꼬리표(작성자, 종류 등)로, 수업 search2처럼 `author=john, article_type=blog`인 문서만 보게 하면 점수가 낮아도 그 문서만 나옵니다. (4) 검색은 관계없는 질문에도 **항상 가장 가까운 것을 돌려준다**는 점이 중요합니다. 김치찌개와 우주 소설은 관계가 없지만 k=1이면 하나가 나옵니다. 그래서 (3), (5)처럼 **점수 기준(threshold)**을 두어 기준보다 낮으면 "관련 문서 없음"으로 처리합니다. 수업 service.py의 SIMILARITY_THRESHOLD = 0.7, 10/02 코드의 "점수가 0.3보다 낮으면 날씨 기능으로"가 같은 생각입니다. 알맞은 기준은 임베딩 모델과 문서에 따라 다르므로, 이 실습처럼 관계있는 질문과 없는 질문의 점수를 직접 찍어 보고 정합니다.
+
+## 7 실습 14 MariaDB에 벡터 저장하고 검색하기
+수업 t11_db의 mariadb_vector_store.py처럼 텍스트·벡터·메타데이터를 MariaDB 표에 저장하고 검색합니다. 접속 정보는 7 실습 9의 .env에서 읽습니다.
+{{file:practice/03_embed/14_mariadb_store.py}}
+{{run:practice/03_embed/14_mariadb_store.py}}
+## 개념과 원리
+벡터(숫자 1,024개)는 `json.dumps`로 글자로 바꿔 LONGTEXT 열에 넣었습니다. 한 행에 2만 2천 자쯤입니다. 메타데이터는 JSON 열입니다. 검색은 수업 코드처럼 **모든 행을 읽어 파이썬에서 유사도를 계산**합니다(수업 주석: "교육용: 간단히 처리"). 문서가 수천, 수만 개가 되면 매번 모든 벡터를 읽는 것이 느려지므로, 실제 서비스는 벡터 검색 기능이 있는 DB(수업 10/08 아키텍처의 PostgreSQL pgvector, Chroma 등)를 씁니다. 표는 실습을 다시 해도 같은 결과가 나오도록 실행할 때마다 비우고 다시 넣습니다.
+수업처럼 명령 프롬프트의 mysql에서 `select id, text, metadata from study_py_vector_store;`로 저장된 내용을 직접 볼 수 있습니다. 이 표는 실습이 끝나면 `DROP TABLE study_py_vector_store;`로 지워도 됩니다.
+?? 수업 t11_db의 Streamlit 화면(main.py, "샘플 문서 저장"과 "검색 실행" 버튼)과 langchain의 Document·OpenAIEmbeddings는 이 권에서 쓰지 않았습니다. Streamlit은 7-6에서 다룹니다.
+
+# 7 임베딩 빈칸을 완성하기
+## 7 실습 15 코사인 유사도와 정렬
+빈칸 두 줄을 고쳐 질문 벡터와 가장 가까운 문서를 고르세요.
+{{file:practice/01_fill/15_fill.py}}
+## 처음 상태로 실행하면
+유사도가 1보다 크게 나오고, 낮은 순으로 정렬되어 가장 먼 "점심 메뉴"가 골라졌습니다. 코사인 유사도는 -1에서 1 사이여야 합니다.
+{{run:practice/01_fill/15_fill.py}}
+## 완성 조건
+|@ 3 | 4 | 3 |
+| 줄 | 나와야 하는 결과 | 내 결과 |
+| (1) 점수 | 소켓 저항 기준 0.987, 소켓 핀 교체 0.896, 점심 메뉴 0.265 |  |
+| (2) 가장 가까운 문서 | 소켓 저항 기준 |  |
+막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 7 임베딩 예제를 가리고 만들기
+## 7 실습 16 벡터 검색 함수 만들기
+practice/04_make 폴더에 my_search.py를 만들고 `search(query_vec, docs, k=3, filter=None, threshold=0.0)` 함수를 작성하세요. 7 실습 13을 보지 않고 씁니다.
+|@ 4 | 6 |
+| 조건 | 확인 방법 |
+| docs는 text, embedding, metadata를 가진 dict의 목록 | 작은 벡터 4개로 검사 |
+| filter의 키와 값이 metadata와 모두 같은 문서만 | 같음 |
+| 코사인 유사도가 threshold 이상인 문서만 | 같음 |
+| (점수, text)를 점수 높은 순으로 k개 담은 list | 순서까지 비교 |
+확인 스크립트는 임베딩 모델 대신 숫자 2개짜리 작은 벡터로 검사하므로 Ollama가 꺼져 있어도 됩니다. 다 만든 뒤 `py 16_make_it_check.py`(다른 폴더의 my_search.py는 `py 16_make_it_check.py 폴더`)로 확인합니다. 아직 만들지 않았으면 이렇게 나옵니다.
+{{run:practice/04_make/16_make_it_check.py}}
+## 스스로 확인하기
+1. 확인 스크립트가 일곱 항목 모두 O와 "성공"을 출력하나요?
+2. 7 실습 13의 store.rows를 docs 모양으로 바꿔 내 search 함수로 검색해 보고, 같은 결과가 나오나요?
+3. 더 해 보기: 길이가 다른 벡터 [2, 0]과 [1, 0]의 코사인 유사도가 1인 이유를 설명해 봅니다.
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 7 실습 15 빈칸 힌트
+1. 벡터의 길이는 각 숫자를 제곱해 더한 뒤 **제곱근**을 구한 값입니다. len_2 줄과 비교해 봅니다.
+2. `sorted`는 기본이 오름차순입니다. 높은 순은 `reverse=True`입니다.
+## 7 실습 16 혼자 만들기 힌트
+1. 필터는 `any(meta.get(key) != val for key, val in filter.items())`가 True이면 건너뜁니다. metadata에 키가 없으면 get이 None을 돌려줍니다.
+2. (점수, text)를 list에 모은 뒤 `sort(key=lambda t: t[0], reverse=True)`, 마지막에 `[:k]`입니다.
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| ModuleNotFoundError: No module named 'openai' (또는 'dotenv') | 가상 환경을 켜고 pip install openai python-dotenv. 설치 이름은 python-dotenv, import 이름은 dotenv |
+| OpenAIError: Missing credentials | 키가 없습니다. .env를 만들었는지, load_dotenv를 불렀는지 봅니다 |
+| load_dotenv가 False | .env 파일을 찾지 못했습니다. 경로와 파일 이름(.env.txt가 아닌지)을 확인합니다 |
+| APIConnectionError | 서버가 꺼져 있거나 base_url이 틀렸습니다. Ollama를 켭니다 |
+| NotFoundError 404 | 모델 이름이 틀렸습니다. ollama list의 이름과 맞춥니다 |
+| AuthenticationError 401 (OpenAI) | 키가 틀렸거나 삭제됐습니다. 키를 새로 만듭니다 |
+| RateLimitError 429 (OpenAI) | 잔액이 없거나 너무 자주 불렀습니다. Billing을 확인하고 잠시 뒤 다시 |
+| 유사도가 1보다 큼 | 길이를 구할 때 제곱근을 빠뜨렸습니다 (7 실습 15) |
+| 관계없는 질문에도 문서가 나옴 | 검색은 항상 가장 가까운 것을 돌려줍니다. 점수 기준을 둡니다 (7 실습 13) |
+| pymysql OperationalError 1045 | DB 계정이 틀렸습니다. .env의 DB_USER, DB_PASS를 확인합니다 |
+
+# 해답과 다음 학습
+## 7 실습 15 해답
+{{file:practice/answers/07_15_fill_answer.py}}
+{{run:practice/answers/07_15_fill_answer.py}}
+## 7 실습 16 해답
+{{file:practice/answers/07_16_my_search_answer/my_search.py}}
+{{shell:practice/04_make|py 16_make_it_check.py ..\answers\07_16_my_search_answer}}
+## 예상 질문의 답
+7 실습 7은 응답이 dict가 아니라 객체라서 점으로 꺼냅니다. 7 실습 9의 (8)은 이미 있는 환경 변수(llama3.2)가 남고, override=True일 때만 .env의 값으로 바뀝니다. 7 실습 11의 유사도는 a와 b가 0.76, a와 c가 0.35로 수업 주석과 거의 같습니다.
+## 다음 날 복습하기
+교재를 보지 말고 ".env → config.py → llm.py → 실행 파일" 흐름과 코사인 유사도의 세 줄(내적, 길이, 나누기)을 종이에 적은 뒤, 7 실습 11을 빈 파일에 다시 작성해 봅니다. a와 b의 유사도가 a와 c보다 높게 나오면 성공입니다. 막히면 [[쪽:7 API 설정과 키 관리]]와 [[쪽:7 임베딩 문장을 벡터로]]의 설명을 다시 읽습니다.
+## 30권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음 31권은 7-4 PDF와 CSV 읽기와 청킹(수업 t04 pymupdf, t05 chunking)과 7-5 검색 결과를 활용하는 RAG를 다룹니다. 7-3의 벡터 검색으로 찾은 문서를 프롬프트에 넣어 LLM이 근거를 보고 답하게 만듭니다.

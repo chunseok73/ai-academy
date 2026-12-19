@@ -1,0 +1,23 @@
+# 37권 · 참고: Linux 서버에서 API를 서비스로 등록하는 파일 (수업 10/13 tse-api.service를 줄인 것)
+# 설치 위치: /etc/systemd/system/study-api.service   (sudo 필요, 이 교재에서는 실행하지 않음)
+# __USER__, __HOME__ 은 실제 값으로 바꿔 넣는다.
+
+[Unit]
+Description=Study manual chatbot API (FastAPI)
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=__USER__
+WorkingDirectory=__HOME__/study/01_api
+# systemd는 .bashrc를 읽지 않는다. 경로와 설정을 여기에 모두 적는다
+Environment="PATH=__HOME__/study/venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="OLLAMA_BASE=http://localhost:11434"
+ExecStart=__HOME__/study/venv/bin/uvicorn api:app --host 0.0.0.0 --port 8000 --workers 1
+# 운영에서는 --reload를 쓰지 않는다. 고친 뒤에는 사람이 sudo systemctl restart study-api
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

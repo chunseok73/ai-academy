@@ -1,0 +1,213 @@
+@vol 35
+@dir 35권_ChromaDB와실행상태
+@title Python 학습 35권
+@subtitle 8-3 ChromaDB를 활용한 로컬 RAG와 8-4 CPU·GPU·메모리와 실행 상태 확인
+@python _pyenv
+@clean practice/01_chroma/store
+@exclude store
+@unit 8-3 = 8 ChromaDB로 만드는 로컬 RAG | PDF를 페이지별로 청킹해 ChromaDB에 저장(수업 10/12 t06)·PersistentClient와 컬렉션·다른 프로그램에서 다시 열어 검색(t07)·거리와 유사도·매뉴얼 두 개와 메타데이터 조건 where, where_document·add, upsert, delete·ChromaDB로 RAG와 출처, "매뉴얼에서 확인되지 않습니다"(t08, t09)·메모리 창고(numpy)와 결과 비교
+@unit 8-4 = 8 CPU GPU 메모리와 실행 상태 | psutil로 CPU 코어·사용률, 메모리, 디스크 확인·nvidia-smi로 GPU 확인(수업 10/08, 10/14)·모델을 올리면 늘어나는 메모리(ollama.exe와 llama-server.exe)·답을 만드는 동안의 CPU 사용률·ollama ps의 "100% CPU"가 뜻하는 것
+
+34권에서 Ollama를 직접 들여다보았습니다. 이번 권의 8-3은 31~33권에서 메모리 창고(numpy)로 대신했던 **ChromaDB**를 수업처럼 씁니다. 매뉴얼 조각과 벡터를 디스크의 DB에 저장해 두면, 프로그램을 다시 실행해도 임베딩을 새로 만들지 않고 바로 검색할 수 있습니다. 8-4는 로컬 AI가 **이 PC의 자원을 얼마나 쓰는지** 봅니다. 모델을 올리면 메모리가 얼마나 줄고, 답을 만드는 동안 CPU가 얼마나 바쁜지 숫자로 확인합니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+8-3: chromadb.PersistentClient, get_or_create_collection(hnsw:space cosine), add, query(query_embeddings, n_results, include), 거리와 유사도, get, count, where와 where_document, upsert, delete, delete_collection, EphemeralClient, 메타데이터에 출처 남기기, 근거 규칙 프롬프트. 8-4: psutil(cpu_count, cpu_percent, virtual_memory, disk_usage, process_iter, children), shutil.which, nvidia-smi, threading으로 일하는 동안 재기, 프로세스와 하위 프로세스.
+## 준비 확인
+**필요한 환경** 이 권에서 **ChromaDB 1.5.9**와 **psutil 7.2.2**를 새로 설치했습니다. 수업 10/08의 `pip install requests pymupdf chromadb streamlit` 중 남아 있던 chromadb입니다. 함께 쓰는 패키지 44개(onnxruntime, opentelemetry 등)가 같이 설치됩니다. psutil은 CPU와 메모리를 재는 패키지이고, Windows와 Linux(WSL)에서 같은 코드로 씁니다.
+```
+.\.venv\Scripts\python.exe -m pip install chromadb==1.5.9 psutil
+```
+ChromaDB는 벡터를 직접 넣지 않으면 기본 임베딩 모델을 인터넷에서 내려받습니다. 이 교재는 수업처럼 bge-m3로 만든 벡터를 직접 넣고(embedding_function=None), 사용 통계도 보내지 않게 했습니다(anonymized_telemetry=False). LLM과 임베딩은 이 PC의 Ollama(qwen2.5:7b-instruct-q4_K_M, bge-m3)입니다.
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자는 이 PC의 Python 3.14.5, ChromaDB 1.5.9, psutil 7.2.2, Ollama 0.40.23(NVIDIA GPU 없이 CPU만)으로 실제 실행해 붙인 결과입니다. △ 표시는 이 PC에서 확인하지 못한 내용입니다. LLM의 답, 걸린 시간, CPU와 메모리 숫자는 실행할 때마다, PC마다 다릅니다.
+**자료** practice/data의 sample_manual.pdf(TS-2000), wp3000_manual.pdf(WP-3000)는 33권과 같은 수업 10/13의 연습용 매뉴얼입니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 8 실습 13~18 | practice/01_chroma (chroma_lib.py는 함께 쓰는 도우미, DB는 store 폴더에 생김) |
+| 8 실습 19~21 | practice/02_monitor |
+| 8 실습 22 | practice/01_fill/22_fill.py |
+| 8 실습 23 | practice/03_make에 my_store.py를 만들고, 확인은 practice/03_make/23_make_it_check.py |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+> 관련 수업 기록: Slack 10/08(pip install chromadb, nvidia-smi, ollama ps의 CPU/GPU), 10/12(t06_chroma_store, t07_vector_search, t08_first_rag, t09_system_prompt, t09x_model_compare), 10/13(final/one.py의 ChromaDB 창고), 10/14(WSL의 free -h, nproc, nvidia-smi, .wslconfig). 실습 번호는 34권에 이어 8 실습 13부터입니다.
+?? 수업의 nvidia-smi 결과와 GPU 메모리는 이 PC에 NVIDIA GPU가 없어 확인하지 못했습니다. WSL Ubuntu의 free -h, nproc, .wslconfig(memory=8GB, processors=8)는 8-5에서 다룹니다. 수업 t09x의 다섯 모델 비교 중 gemma3:4b, exaone3.5:7.8b, llama3.1:8b는 받지 않았습니다(qwen2.5와 llama3.2 비교는 32권 7 실습 36).
+
+# 8 ChromaDB로 만드는 로컬 RAG
+31~33권의 메모리 창고는 프로그램을 끝내면 사라져서, 실행할 때마다 임베딩을 다시 만들었습니다(33권은 .npy 파일로 직접 저장). **벡터 DB**는 조각, 벡터, 메타데이터를 디스크에 저장하고, 가까운 벡터를 빨리 찾는 색인(HNSW)을 함께 관리합니다. 수업은 ChromaDB를 썼습니다.
+|@ 3 | 7 |
+| 말 | 뜻 |
+| 클라이언트 (PersistentClient) | 디스크의 DB 폴더를 여는 입구. path에 폴더를 줌 |
+| 컬렉션 (collection) | DB 안의 표 하나. 이름으로 구분 (수업 'manual') |
+| id | 조각마다 붙이는 고유 이름 (chunk000) |
+| documents, embeddings, metadatas | 조각 글, 벡터, 출처 정보(파일 이름, 페이지) |
+| hnsw:space cosine | 거리를 코사인으로 잼. 거리 = 1 - 코사인 유사도 |
+## 8 실습 13 PDF를 ChromaDB에 저장
+수업 t06입니다. PDF를 페이지마다 300글자씩(50글자 겹침) 자르고, bge-m3로 임베딩해 ChromaDB에 저장합니다.
+{{file:practice/01_chroma/chroma_lib.py}}
+{{file:practice/01_chroma/13_chroma_store.py}}
+## 결과 예상과 실행
+{{run:practice/01_chroma/13_chroma_store.py}}
+## 개념과 원리
+TS-2000 매뉴얼(4쪽)은 조각 13개가 되었고, 조각마다 1024개짜리 벡터가 만들어졌습니다. `col.add`는 네 목록(ids, embeddings, documents, metadatas)을 **같은 순서, 같은 길이**로 받습니다. i번째 id, 벡터, 글, 메타데이터가 한 조각입니다. 메타데이터에는 출처 파일과 페이지를 넣어, 나중에 답의 출처를 보여 줄 수 있게 합니다.
+저장 폴더(store/chroma_db)에는 chroma.sqlite3 파일(글, 메타데이터, 벡터)과 색인 폴더가 생깁니다. 파일이 있으므로 프로그램이 끝나도 남습니다. 수업 코드는 get_or_create_collection만 써서 두 번 실행하면 같은 id를 다시 넣게 되므로, 이 파일은 이미 들어 있으면 컬렉션을 지우고 새로 만들었습니다(8 실습 16에서 자세히).
+
+## 8 실습 14 저장한 DB에서 찾기
+수업 t07입니다. 8 실습 13과 **다른 프로그램**에서 DB를 열어, 임베딩은 질문 하나만 만들고 검색합니다.
+{{file:practice/01_chroma/14_vector_search.py}}
+## 결과 예상과 실행
+"오늘 점심 메뉴는?"에도 결과가 3개 나올지, 유사도는 다른 질문과 비교해 어떨지 예상합니다.
+{{run:practice/01_chroma/14_vector_search.py}}
+## 개념과 원리
+8 실습 13을 실행한 적이 있으면, 이 프로그램은 PDF를 읽지도, 조각을 임베딩하지도 않습니다. **질문 하나만** 임베딩해서 DB에 물어봅니다. 조각이 수천 개인 실제 문서에서는 이 차이가 몇 분에서 몇 시간입니다.
+`include`에 받고 싶은 것을 적으면, 결과는 `r["documents"][0]`처럼 질문마다 목록으로 옵니다. distances는 **거리**라서 작을수록 가깝고, 코사인 공간에서는 유사도 = 1 - 거리입니다(수업의 score = 1 - dist). "오늘 점심 메뉴는?"에도 3개가 나왔지만 유사도가 0.4 아래로, 매뉴얼 질문(0.55 이상)보다 낮습니다. 벡터 검색은 관련이 없어도 "가장 가까운 것"을 돌려주므로, 31권 7 실습 23처럼 점수 기준을 두거나 LLM 규칙으로 막아야 합니다.
+
+## 8 실습 15 매뉴얼 두 개와 조건 검색
+WP-3000 매뉴얼을 같은 컬렉션에 더하고, 메타데이터와 본문에 조건을 걸어 찾습니다.
+{{file:practice/01_chroma/15_two_manuals_filter.py}}
+## 결과 예상과 실행
+{{run:practice/01_chroma/15_two_manuals_filter.py}}
+## 개념과 원리
+컬렉션은 하나인데 메타데이터 source로 두 매뉴얼을 구분합니다. 조건 없이 찾으면 두 매뉴얼이 섞이고, `where={"source": ...}`를 주면 그 문서에서만 찾습니다. 33권 7 실습 42에서는 문서별로 거르는 코드를 직접 썼지만, ChromaDB는 조건을 query에 넘기기만 하면 됩니다. 사용자가 화면에서 설비를 고르면 그 설비 매뉴얼에서만 찾는 기능을 이렇게 만듭니다. `where_document`는 메타데이터가 아니라 **조각 글 자체**에 조건을 겁니다. 조건으로 걸러진 조각 중에서 가까운 순서로 고르므로, 조건에 따라 유사도가 더 낮은 조각이 들어오기도 합니다.
+처음 부분에서 WP-3000 조각이 이미 있으면 `col.delete(where=...)`로 지우고 다시 넣었습니다. 그래서 여러 번 실행해도 개수가 29개로 같습니다.
+|@ 4 | 6 |
+| 조건 | 뜻 |
+| {"source": "wp3000_manual.pdf"} | 값이 같음 ($eq와 같음) |
+| {"page": {"$gte": 3}} | 3 이상. $gt, $lt, $lte, $ne, $in도 있음 |
+| {"$and": [조건1, 조건2]} | 둘 다 만족 ($or는 하나라도) |
+| where_document {"$contains": "잔압"} | 조각 글에 그 말이 들어 있음 |
+
+## 8 실습 16 다시 넣기, 고치기, 지우기
+문서가 바뀌면 DB도 고쳐야 합니다(33권 7 실습 44). 같은 id로 add, upsert, delete를 해 봅니다.
+{{file:practice/01_chroma/16_upsert_delete.py}}
+## 결과 예상과 실행
+같은 id로 add하면 개수가 늘지, 내용이 바뀔지 예상합니다.
+{{run:practice/01_chroma/16_upsert_delete.py}}
+## 개념과 원리
+같은 id로 add하면 ChromaDB는 **새로 넣지도, 고치지도 않습니다**(버전에 따라 경고만 출력합니다). 내용을 고치려면 `upsert`(update + insert)를 씁니다. 있는 id(chunk000)는 고치고 없는 id(memo001)는 넣어서 개수가 하나 늘었습니다. `delete`는 ids나 where 조건으로 지웁니다.
+33권 7 실습 44에서는 파일 지문(sha256)으로 바뀐 문서를 찾고, 그 문서의 벡터 파일을 직접 지우고 다시 만들었습니다. ChromaDB에서는 "바뀐 문서 찾기"는 그대로 하고, 저장은 `delete(where={"source": 파일})` 뒤 add 또는 upsert로 합니다. 수업 10/13 final/one.py가 이 방식(_manifest.json + ChromaDB)입니다.
+
+## 8 실습 17 ChromaDB로 RAG
+수업 t08, t09입니다. ChromaDB에서 찾은 근거 3개를 규칙과 함께 LLM에 보내고, 근거가 있는 답에만 출처를 붙입니다. 매뉴얼 두 개가 한 컬렉션에 있으므로 출처에 파일 이름도 넣었습니다.
+{{file:practice/01_chroma/17_first_rag.py}}
+## 결과 예상과 실행
+"이 설비 가격은 얼마인가요?"에 무엇이라고 답하고, 출처가 붙을지 예상합니다. 실행은 1~2분 걸립니다.
+{{run:practice/01_chroma/17_first_rag.py}}
+## 개념과 원리
+31권 7-5의 RAG와 흐름은 같습니다. 바뀐 것은 근거를 numpy 대신 **디스크의 ChromaDB**에서 꺼낸다는 점뿐입니다. 근거마다 "파일 이름 N페이지"를 붙여 보냈기 때문에 니들 침압 질문은 WP-3000 매뉴얼에서 답했습니다. 매뉴얼에 없는 가격 질문에는 규칙 2대로 "매뉴얼에서 확인되지 않습니다."라고 답했고, 이때는 출처를 붙이지 않았습니다(수업 t09의 #결과1). 근거 번호(근거1)는 사람이 답의 원문을 찾아 확인하게 해 줍니다(#결과2). 답의 문장은 실행할 때마다 조금 다를 수 있습니다.
+
+## 8 실습 18 메모리 창고와 같은 결과일까
+31~33권의 numpy 메모리 창고와 ChromaDB가 같은 조각을 찾는지, DB의 벡터를 꺼내 비교합니다.
+{{file:practice/01_chroma/18_compare_memory.py}}
+## 결과 예상과 실행
+{{run:practice/01_chroma/18_compare_memory.py}}
+## 개념과 원리
+DB의 모든 벡터를 꺼내 numpy로 하나하나 코사인을 계산한 결과와, ChromaDB의 query 결과가 같았습니다. ChromaDB는 HNSW라는 **색인**으로 전부를 계산하지 않고 가까운 후보만 따라가며 찾습니다. 그래서 아주 드물게 순위가 조금 다를 수 있지만, 조각이 수십만 개가 되어도 빠릅니다. 조각 29개에서는 오히려 numpy가 빨랐습니다. 이 정도 크기에서는 어느 쪽이든 충분히 빠르고, ChromaDB의 장점은 속도보다 **저장, 조건 검색, 고치기**입니다.
+|@ 2 | 4 | 4 |
+| 비교 | 메모리 창고 (31~33권) | ChromaDB (이번 권) |
+| 저장 | 프로그램이 끝나면 사라짐 (.npy로 직접 저장) | 디스크 폴더에 자동 저장 |
+| 찾기 | 모든 벡터와 계산 | 색인(HNSW)으로 가까운 것만 |
+| 조건 검색 | 직접 코드로 | where, where_document |
+| 고치기·지우기 | 목록을 직접 고침 | upsert, delete |
+| 알맞은 크기 | 조각 수천 개까지 | 수십만 개 이상도 |
+
+# 8 CPU GPU 메모리와 실행 상태
+수업 10/08은 Ollama를 설치하기 전에 `nvidia-smi`로 GPU를 확인했고, `ollama ps`의 PROCESSOR 칸으로 모델이 CPU와 GPU 중 어디에서 도는지 보았습니다(GPU가 있는 PC는 "48%/52% CPU/GPU", 없는 PC는 "100% CPU"). 10/14에는 WSL에 메모리와 CPU를 얼마나 줄지 정했습니다. 로컬 AI는 **이 PC의 자원**으로 돌아가므로, 자원 상태를 볼 줄 알아야 느릴 때 원인을 찾을 수 있습니다.
+## 8 실습 19 이 PC의 자원
+psutil로 CPU, 메모리, 디스크를 보고, nvidia-smi 명령이 있는지로 NVIDIA GPU를 확인합니다.
+{{file:practice/02_monitor/19_system_status.py}}
+## 결과 예상과 실행
+{{run:practice/02_monitor/19_system_status.py}}
+## 개념과 원리
+이 PC는 물리 코어 12개, 논리 코어 16개입니다. 논리 코어는 코어 하나가 두 일을 번갈아 하는 것(하이퍼스레딩)까지 센 수입니다. `cpu_percent(interval=1)`은 1초 동안 재서 평균을 냅니다. `virtual_memory()`의 available이 **지금 새 프로그램이 쓸 수 있는 메모리**입니다. 이 값이 모델 크기보다 작으면 모델을 올릴 때 디스크를 메모리처럼 쓰게 되어(스왑) 아주 느려집니다.
+nvidia-smi는 NVIDIA 드라이버와 함께 설치되는 명령이라, 없으면 NVIDIA GPU를 쓸 수 없는 PC입니다. 이 PC는 없어서 Ollama가 CPU로 돕니다. 수업 10/14는 WSL에서도 nvidia-smi로 GPU가 보이는지 확인하고, "리눅스용 NVIDIA 드라이버를 WSL 안에 설치하면 안 된다(Windows가 넘겨주는 GPU 경로가 깨짐)"고 했습니다.
+
+## 8 실습 20 모델을 올리면 메모리가 얼마나 늘까
+모든 모델을 내린 뒤 llama3.2와 qwen2.5를 하나씩 메모리에 올리고(답은 만들지 않음), Ollama 프로세스가 쓰는 메모리와 이 PC의 남은 메모리를 비교합니다.
+{{file:practice/02_monitor/20_ollama_memory.py}}
+## 결과 예상과 실행
+qwen2.5를 올리면 남은 메모리가 몇 GB 줄지, 34권 8 실습 1의 파일 크기(4.7GB)로 예상합니다.
+{{run:practice/02_monitor/20_ollama_memory.py}}
+## 개념과 원리
+Ollama는 서버 프로그램(ollama.exe)이 요청을 받고, 모델은 그 아래에 띄운 **llama-server.exe** 프로세스가 메모리에 올려 계산합니다. 그래서 ollama.exe 하나만 보면 메모리가 거의 늘지 않고, `children(recursive=True)`로 하위 프로세스까지 세야 모델이 쓰는 메모리가 보입니다(작업 관리자의 "세부 정보"에서도 볼 수 있습니다). 모델을 올리면 그 프로세스의 메모리가 모델 파일 크기만큼 늘고, 이 PC의 남은 메모리는 그만큼 줄었습니다. ollama ps의 크기가 파일보다 조금 큰 것은 문맥(4096토큰)을 담을 메모리가 더해졌기 때문입니다.
+이 PC처럼 다른 프로그램이 메모리를 많이 쓰고 있으면, 7B 모델 하나만 올려도 남은 메모리가 몇 GB밖에 남지 않습니다. 모델 두 개를 동시에 올려 두면 더 빠듯해지므로, 쓰지 않는 모델은 keep_alive 0이나 `ollama stop`으로 내립니다.
+
+## 8 실습 21 답을 만드는 동안 CPU 지켜보기
+LLM 호출은 스레드(threading)로 따로 돌리고, 그동안 1초마다 CPU 사용률을 재서 막대로 그립니다.
+{{file:practice/02_monitor/21_watch_cpu.py}}
+## 결과 예상과 실행
+ollama ps가 "100% CPU"라고 하니, 답을 만드는 동안 CPU 사용률이 100%가 될지 예상합니다.
+{{run:practice/02_monitor/21_watch_cpu.py}}
+{{shell:practice/02_monitor|ollama ps}}
+## 개념과 원리
+ollama ps의 **"100% CPU"는 "모델이 전부 CPU 메모리에서 돈다(GPU를 쓰지 않는다)"**는 뜻이지, CPU 사용률이 100%라는 뜻이 아닙니다. 답을 만드는 동안 CPU 사용률은 이 PC에서 50~60% 정도였습니다. Ollama는 보통 물리 코어 수만큼 계산 스레드를 쓰기 때문에, 논리 코어 16개 전체로 나눈 사용률은 100%보다 낮게 나옵니다. 처음 1~2초는 질문을 읽는 단계이고, 그 뒤 답을 한 토큰씩 만드는 동안 높게 유지되다가 끝나면 바로 내려갑니다.
+CPU로 돌 때 속도를 정하는 것은 주로 **메모리에서 모델 숫자를 읽어 오는 속도**입니다. 그래서 코어를 더 쓴다고 그만큼 빨라지지 않고, 작은 모델(llama3.2)이나 GPU가 훨씬 효과적입니다. 이 답은 근거 없이 물었기 때문에, 설비의 "핸들러 잼"을 엉뚱하게 설명할 수 있습니다(8 실습 17처럼 RAG로 물어야 합니다).
+> 바꿔 보기: MODEL을 "llama3.2"로 바꿔 CPU 사용률과 초당 토큰을 비교합니다.
+
+# 8 ChromaDB 검색 빈칸을 완성하기
+## 8 실습 22 조건을 걸고 유사도로 출력하기
+빈칸 두 줄을 고쳐, WP-3000 문서(source가 wp3000)에서만 찾고, 거리 대신 유사도를 출력하세요. Ollama 없이 실행되도록 3차원 연습 벡터와 메모리 DB(EphemeralClient)를 씁니다.
+{{file:practice/01_fill/22_fill.py}}
+## 처음 상태로 실행하면
+TS-2000 조각이 섞이고, 가장 가까운 조각의 "유사도"가 0.000으로 나옵니다.
+{{run:practice/01_fill/22_fill.py}}
+## 완성 조건
+|@ 3 | 4 | 3 |
+| 줄 | 나와야 하는 결과 | 내 결과 |
+| 1번째 | 0.982  WP-3000 니들 침압 |  |
+| 2번째 | 0.120  WP-3000 척 온도 |  |
+막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 8 ChromaDB 함수를 가리고 만들기
+## 8 실습 23 저장·검색 함수 만들기
+practice/03_make 폴더에 my_store.py를 만들고 `add_chunks(col, source, chunks, vectors)`와 `search(col, q_vec, k=3, source=None)`를 작성하세요. 8 실습 13~17을 보지 않고 씁니다.
+|@ 4 | 6 |
+| 조건 | 확인 방법 |
+| id는 "source#000", 메타데이터는 {"source", "chunk"} | 저장된 id와 메타데이터 검사 |
+| 같은 문서를 두 번 넣어도 개수가 늘지 않음 (upsert) | 두 번 넣고 count |
+| [(유사도, 글, 메타데이터), ...]를 가까운 순서로. 유사도 = 1 - 거리, round 4자리 | 연습 벡터로 검사 |
+| source를 주면 그 문서에서만 (where) | source="wp"로 검사 |
+| 빈 컬렉션이면 [] | 빈 컬렉션으로 검사 |
+확인 스크립트는 메모리 DB와 연습 벡터로 검사하므로 Ollama가 꺼져 있어도 됩니다. 자세한 조건은 practice/03_make/README.md에 있습니다. 다 만든 뒤 `py 23_make_it_check.py`(다른 폴더의 my_store.py는 `py 23_make_it_check.py 폴더`)로 확인합니다. 아직 만들지 않았으면 이렇게 나옵니다.
+{{run:practice/03_make/23_make_it_check.py}}
+## 스스로 확인하기
+1. 확인 스크립트가 여덟 항목 모두 O와 "성공"을 출력하나요?
+2. 8 실습 15를 내 add_chunks와 search로 바꿔도 같은 근거가 나오나요? (벡터는 chroma_lib.embed로 만듭니다.)
+3. 더 해 보기: search에 min_score를 더해, 유사도가 그보다 낮은 조각은 빼 봅니다. 8 실습 14의 "오늘 점심 메뉴는?"이 빈 목록이 되는 값을 찾습니다(31권 7 실습 23의 점수 기준).
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 8 실습 22 빈칸 힌트
+1. query에 `where={"source": "wp3000"}`를 더합니다. 줄 끝의 쉼표에 주의합니다.
+2. 컬렉션을 cosine으로 만들었으므로 거리 = 1 - 유사도입니다. 거꾸로 유사도 = 1 - 거리입니다.
+## 8 실습 23 혼자 만들기 힌트
+1. add 대신 `col.upsert(ids=..., embeddings=..., documents=..., metadatas=...)`를 쓰면 같은 id는 고치고 새 id는 넣습니다.
+2. 조건이 있을 때만 where를 넘기려면 `cond = {"where": {...}} if source else {}`를 만들고 `col.query(..., **cond)`로 풉니다.
+3. 결과는 `r["documents"][0]`처럼 [0]을 붙여 꺼냅니다. 질문을 여러 개 한꺼번에 보낼 수 있어서 목록 안에 목록이 들어 있습니다.
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| ModuleNotFoundError: No module named 'chromadb' | 가상 환경을 켜고 pip install chromadb==1.5.9 |
+| DB가 비어 있습니다 | 13_chroma_store.py를 먼저 실행합니다. 실행한 폴더가 달라도 chroma_lib.py가 파일 옆 store 폴더를 씁니다 |
+| 실행할 때마다 개수가 늘거나 경고가 나옴 | 같은 id로 add한 것입니다. upsert를 쓰거나 지우고 다시 넣습니다 (8 실습 16) |
+| 컬렉션 이름 오류 Expected a name containing 3-512 characters | 컬렉션 이름은 영문·숫자·._- 로 3글자 이상입니다 |
+| 질문 벡터의 차원 오류 (dimension) | 저장할 때와 같은 임베딩 모델(bge-m3, 1024개)로 질문을 임베딩합니다 |
+| 기본 임베딩 모델을 내려받으려 함 | 컬렉션에 embedding_function=None을 주고 벡터를 직접 넣습니다 |
+| PC가 매우 느려짐 | 남은 메모리를 확인합니다 (8 실습 19). 쓰지 않는 모델은 keep_alive 0이나 ollama stop으로 내립니다 |
+| nvidia-smi를 찾을 수 없음 | NVIDIA GPU나 드라이버가 없는 PC입니다. Ollama는 CPU로 돕니다 |
+
+# 해답과 다음 학습
+## 8 실습 22 해답
+{{file:practice/answers/08_22_fill_answer.py}}
+{{run:practice/answers/08_22_fill_answer.py}}
+## 8 실습 23 해답
+{{file:practice/answers/08_23_my_store_answer/my_store.py}}
+{{shell:practice/03_make|py 23_make_it_check.py ..\answers\08_23_my_store_answer}}
+## 예상 질문의 답
+8 실습 14의 "오늘 점심 메뉴는?"에도 결과는 3개가 나옵니다. 벡터 검색은 "가장 가까운 3개"를 찾을 뿐이라, 관련이 없어도 무언가를 돌려줍니다. 다만 유사도가 다른 질문보다 낮습니다. 8 실습 16의 같은 id로 add는 개수도 내용도 바뀌지 않습니다. 8 실습 21에서 "100% CPU"인데도 CPU 사용률은 100%보다 낮게 나옵니다.
+## 다음 날 복습하기
+교재를 보지 말고 ChromaDB에 저장하는 네 가지(ids, embeddings, documents, metadatas)와 query에서 꺼내는 세 가지(documents, metadatas, distances)를 적어 봅니다. 이어서 빈 파일에 8 실습 14를 다시 작성해, 저장한 DB를 열고 질문 하나로 3개를 찾아 유사도와 페이지를 출력합니다. 막히면 [[쪽:8 ChromaDB로 만드는 로컬 RAG]]와 [[쪽:8 CPU GPU 메모리와 실행 상태]]의 설명을 다시 읽습니다.
+## 35권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음 36권은 8-5 WSL Ubuntu Linux 기본 명령, 8-6 환경변수·서비스·포트·네트워크 연결입니다.

@@ -1,0 +1,325 @@
+@vol 37
+@dir 37권_FastAPI서버와JavaScript기초
+@title Python 학습 37권
+@subtitle 8-7 다른 프로그램에서 로컬 AI 호출과 9-1 JavaScript의 함수 배열 객체
+@python _pyenv
+@unit 8-7 = 8 다른 프로그램에서 로컬 AI 호출 | FastAPI와 uvicorn(수업 10/13 pj_fast)·요청 모양(Pydantic)과 422·/health, /chat, /chat/stream(SSE)·응답 계약(chat_v1.json)과 도면 등록 목록·curl, PowerShell, Node.js에서 부르기와 한글 인코딩·연동 시험·Linux 서비스 파일(systemd)
+@unit 9-1 = 9 JavaScript의 함수와 배열과 객체 | Node.js 설치와 node, npm(수업 10/15)·브라우저의 script 위치와 defer·var, let, const와 범위·함수 선언, 표현식, 화살표 함수, 기본값과 나머지 매개변수·템플릿 문자열, 펼치기, 구조 분해·forEach, map, filter, reduce, some, every, find, sort·Map과 Set(수업 10/16)
+
+36권까지 만든 로컬 AI(Ollama + 매뉴얼 검색)는 파이썬 프로그램 안에서만 불렀습니다. 수업 10/13의 마지막 단계는 이 엔진을 **API 서버**(FastAPI)로 감싸, 웹 화면이나 Java(Spring) 같은 **다른 프로그램**이 HTTP로 부르게 하는 것이었습니다. 이번 권의 8-7이 그 내용입니다. 이어서 9번 영역이 시작됩니다. 수업 10/15부터는 화면을 React로 만들기 위해 **JavaScript**를 배웠습니다. 9-1은 그 첫 부분인 함수, 배열, 객체입니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+8-7: FastAPI 앱과 경로 함수(@app.get, @app.post), uvicorn으로 서버 켜기, Pydantic 요청 모델(BaseModel, Literal, field_validator)과 422, 상태 코드(200, 404, 422, 501, 503), 응답 JSON의 계약, SSE 스트리밍(StreamingResponse, event와 data 줄), 등록한 파일만 내보내기, curl.exe와 PowerShell과 Node.js에서 호출, UTF-8, 연동 시험, systemd 서비스 파일. 9-1: node와 npm, 브라우저 Console, script 위치와 defer, var·let·const, 호이스팅, 'use strict', 함수 세 가지 모양, 기본값·나머지 매개변수, 콜백, 템플릿 문자열, 펼치기(...), 구조 분해, for...of와 for...in, 배열 메서드(forEach, map, filter, reduce, some, every, find, findIndex, sort, toSorted, join), Map, Set, JSON.stringify.
+## 준비 확인
+**새로 설치한 것** (1) 가상환경(_pyenv)에 **fastapi 0.168.3** 하나를 설치했습니다. 수업의 `pip install fastapi`와 같고, 함께 쓰는 uvicorn 0.58.0, starlette, pydantic은 앞 권(chromadb, streamlit)에서 이미 설치되어 있었습니다. (2) **Node.js 24.22.0**은 수업 10/15에 올라온 설치 파일(node-v24.22.0-x64.msi)과 같은 판입니다. 이 PC에서는 시스템에 설치하지 않고 설치 파일을 풀어서 교재 만들기에만 썼습니다(PATH와 시스템 설정은 바꾸지 않음). 여러분은 수업처럼 설치 파일을 실행해 설치합니다.
+```
+(.venv) > pip install fastapi
+nodejs.org/en/download 에서 node-v24.22.0-x64.msi 를 받아 실행 (기본 선택 그대로 Next)
+PS > node -v
+PS > npm -v
+```
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자는 이 PC의 Python 3.14.5, FastAPI 0.168.3, Ollama 0.40.23(qwen2.5:7b, bge-m3, CPU), Node.js 24.22.0, Microsoft Edge로 실제 실행해 붙인 결과입니다. 서버는 실습 도우미(server_lib.py)가 127.0.0.1:8000에 잠깐 켰다가 끕니다. △ 표시는 이 PC에서 확인하지 못한 내용입니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 8 실습 36~42 | practice/01_api (engine.py와 api.py가 챗봇 서버, server_lib.py는 서버를 켜고 끄는 도우미) |
+| 9 실습 1~9 | practice/02_js |
+| 9 실습 10 | practice/01_fill/10_fill.js |
+| 9 실습 11 | practice/03_make에 student_stats.js를 만들고, 확인은 practice/03_make/11_make_it_check.js |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+| 자료 | practice/data (31권의 sample_manual.pdf, 33권의 TS-2000 도면 2장) |
+> 관련 수업 기록: Slack 10/08(아키텍처: 화면 ↔ Java ↔ FastAPI ↔ AI 서버), 10/12(RAG 엔진 t06~t10), 10/13(pj_fast: final/api.py, _engine.py, _연동시험.py, chat_v1.json, tse-api.service), 10/15(서비스 구성 패턴 4가지, Node.js 설치, VS Code 확장과 스니펫, hello.js, forEach·map·filter·reduce·some·every, array-q.js), 10/16(var·let·const, 화살표 함수, 템플릿 문자열, 펼치기, 구조 분해, Map, Set). 8번 영역 실습은 36권에 이어 8 실습 36부터, 9번 영역은 9 실습 1부터입니다.
+?? 다음은 실행하지 않았습니다: Spring(Java) 서버를 거쳐 부르기(수업의 _연동시험.py에 Spring 주소를 주는 방법), nginx 설정, Linux 서버에 서비스 등록(sudo systemctl enable, install.sh), 수업 pj_local/final 엔진 그대로 쓰기(이 교재는 같은 순서를 engine.py 한 파일로 줄임), Node.js 설치 파일로 시스템에 설치하기, VS Code 확장 설치와 사용자 스니펫, Live Server.
+
+# 8 다른 프로그램에서 로컬 AI 호출
+수업 10/15의 서비스 구성 패턴 네 가지 가운데 마지막이 **화면(React) ↔ FastAPI(REST) ↔ AI 앱 ↔ 모델**이었습니다. 화면을 만드는 쪽은 파이썬을 몰라도 됩니다. 정해진 주소로 정해진 모양의 JSON을 보내면, 정해진 모양의 JSON이 돌아온다는 **약속(계약)**만 알면 됩니다. 이 약속을 지키는 서버를 **API 서버**라고 하고, 파이썬에서는 FastAPI로 만듭니다. 17권의 Django가 HTML 화면을 만들어 돌려주었다면, FastAPI는 주로 JSON만 돌려줍니다.
+## 8 실습 36 첫 FastAPI 서버
+가장 작은 API(주소 3개)를 만들고, 서버를 켠 뒤 requests로 불러 봅니다.
+{{file:practice/01_api/hello_api.py}}
+{{file:practice/01_api/server_lib.py}}
+{{file:practice/01_api/36_hello_fastapi.py}}
+## 결과 예상과 실행
+a에 "셋"을 보낸 요청과 없는 주소의 상태 코드를 예상합니다.
+{{run:practice/01_api/36_hello_fastapi.py}}
+## 개념과 원리
+`app = FastAPI()`가 앱이고, `@app.get("/hello")`는 "GET /hello 요청이 오면 아래 함수를 부른다"는 뜻입니다. 함수의 매개변수 `name: str = "학습자"`는 주소 뒤의 `?name=값`(쿼리)에서 채워지고, 매개변수가 `AddReq` 같은 **Pydantic 모델**이면 요청 본문의 JSON에서 채워집니다. 함수가 dict를 돌려주면 FastAPI가 JSON으로 바꿔 보냅니다. 서버 자체는 **uvicorn**이 켭니다. 수업처럼 `python -m uvicorn hello_api:app --port 8000`은 "hello_api.py 파일의 app을 8000번 포트로"라는 뜻입니다(36권 8 실습 31의 포트).
+a에 "셋"을 보내면 함수가 불리기도 전에 FastAPI가 **422**(요청 모양이 틀림)로 거절하고, detail에 어느 칸(loc: body.a)이 왜 틀렸는지(msg)를 적어 줍니다. 없는 주소는 404입니다. 서버 화면의 한 줄 한 줄은 uvicorn이 남긴 **접속 기록**입니다. 한글 쿼리는 주소에서 %ED%99%8D처럼 UTF-8 바이트로 바뀌어 갑니다. FastAPI는 코드에서 **설명서**(/openapi.json)도 만듭니다. 브라우저로 http://127.0.0.1:8000/docs 를 열면 주소마다 [Try it out]으로 직접 요청을 보내 볼 수 있습니다.
+> /docs 화면은 그림과 스크립트를 인터넷(CDN)에서 받아 그립니다. 인터넷이 막힌 PC에서는 /docs가 비어 보여도 API 자체는 동작합니다.
+|@ 3 | 7 |
+| 상태 코드 | 뜻 (이 권의 API에서) |
+| 200 | 성공 |
+| 404 | 없는 주소, 등록되지 않은 도면 |
+| 422 | 요청 JSON의 모양이 계약과 다름 (FastAPI가 자동으로) |
+| 500 | 서버 안의 문제 (문서 파일이 없음 등). 다시 해도 소용없음 |
+| 501 | 그 기능은 지원하지 않음 (feedback) |
+| 503 | 모델 서버(Ollama)에 닿지 않음. 잠시 뒤 다시 해 볼 만함 |
+## 바꿔 보기
+hello_api.py의 `/add`에 `c: int = 0`을 더해 세 수의 합을 돌려주게 바꾼 뒤, 36 파일의 본문에 "c"를 넣거나 빼 보세요. 기본값이 있는 칸은 보내지 않아도 422가 아닙니다.
+
+## 8 실습 37 요청의 모양을 계약으로 정하기
+수업 10/13의 api.py를 이 교재의 engine.py에 맞춘 챗봇 API입니다. 먼저 요청 모양 검사만 봅니다. `ENGINE_MODE=mock`이면 모델 없이 정해진 답을 돌려줘서 빠르게 시험할 수 있습니다.
+{{file:practice/01_api/api.py}}
+{{file:practice/01_api/37_validation.py}}
+## 결과 예상과 실행
+일곱 요청 가운데 200, 422, 501이 각각 몇 개일지 예상합니다.
+{{run:practice/01_api/37_validation.py}}
+## 개념과 원리
+ChatReq는 "question은 글자, history는 Message 목록(없으면 빈 목록), user는 User 또는 null"이라는 계약입니다. 키 이름을 틀리면 question이 없다는 422가 납니다. `Literal["user", "assistant"]`는 그 두 값만 받으므로, 화면 쪽이 history에 system 역할을 끼워 **프롬프트 규칙을 바꾸려는 시도**도 막힙니다. 시스템 프롬프트는 서버만 정합니다. `@field_validator`는 타입만으로 못 잡는 조건(공백뿐인 질문)을 직접 검사합니다. user를 반쪽만 보내면 빠진 칸 3개가 모두 422로 보고됩니다. 검사가 없다면 서버 안에서 dept를 찾다가 500이 나고, 그러면 화면 팀은 "서버가 고장"이라고, 서버 팀은 "요청이 이상"이라고 서로 미루게 됩니다. 계약 위반을 **입구에서 422로** 돌려주면 누구 잘못인지 바로 보입니다.
+이 PC의 로그 저장 기능은 빼서 feedback은 형식이 맞아도 501(지원 안 함)입니다. 형식이 틀리면 501보다 먼저 422가 납니다.
+
+## 8 실습 38 응답의 모양: 근거, 도면, 안전
+같은 API에 질문 세 개를 보내 응답 JSON을 봅니다(mock 모드).
+{{file:practice/01_api/38_chat_mock.py}}
+## 결과 예상과 실행
+`/drawings/sample_manual.pdf`를 요청하면 PDF가 내려올지 예상합니다.
+{{run:practice/01_api/38_chat_mock.py}}
+## 개념과 원리
+응답은 수업의 chat_v1.json 계약대로 answer, log_id, sources, drawings, safety, equipment_code를 **항상** 담습니다. 값이 없으면 빈 목록이나 null로 둡니다. 화면 쪽 코드가 "키가 있는지"부터 검사하지 않아도 되게 하려는 것입니다. sources를 "sample_manual.pdf 3페이지" 같은 글자가 아니라 **객체**(source, page, preview)로 주는 것도 같은 이유입니다. 화면은 page만 꺼내 "원본 3페이지 보기" 버튼을 만들 수 있습니다.
+도면은 서버의 파일 경로(C:\...)가 아니라 `/drawings/파일이름`이라는 **URL**로 줍니다. 브라우저는 서버의 폴더를 모르기 때문입니다. 그리고 `/drawings/{name}`은 engine.DRAWINGS에 **등록한 이름만** 내보냅니다. 폴더를 통째로 열어 두면 같은 폴더의 매뉴얼 PDF까지 누구나 받아 가므로 404로 막습니다. "구조 보여줘"처럼 도면을 원하는 말이 있을 때만 도면을 붙이고, 질문의 "TS-2000"은 장비 코드로 뽑습니다. "소켓 교체"처럼 안전 낱말이 있으면 safety에 담아, 화면이 안전 배너를 띄우게 합니다(32권의 안전 안내와 같은 생각).
+> mock 모드의 검색은 모델 대신 두 글자 묶음을 센 가짜 벡터라서, 고른 근거 페이지가 진짜 임베딩(8 실습 39)과 다를 수 있습니다. 응답의 **모양**을 시험하는 용도입니다.
+
+## 8 실습 39 진짜 모델로 답하는 API
+이번에는 ENGINE_MODE를 정하지 않아(real) bge-m3로 임베딩하고 qwen2.5로 답합니다. engine.py가 수업 10/12의 t06(조각내기·임베딩), t07(검색), t09(근거 번호 규칙)를 한 파일로 모은 것입니다.
+{{file:practice/01_api/engine.py}}
+{{file:practice/01_api/39_chat_real.py}}
+## 결과 예상과 실행
+첫 /health가 왜 느린지, 매뉴얼에 없는 "가격" 질문에 무엇이라 답할지 예상합니다.
+{{run:practice/01_api/39_chat_real.py}}
+## 개념과 원리
+서버는 처음 /health를 받을 때 PDF를 읽어 조각(13개)을 만들고 bge-m3로 임베딩합니다. 수업 api.py의 store()처럼 **한 번만** 열고 다음 요청부터는 메모리에 있는 것을 씁니다(요청마다 열면 20명이 물을 때 20번 짓습니다). 그래서 수업의 /health는 "살아 있는가"가 아니라 "받을 준비가 됐는가"를 알려 줍니다. 첫 질문은 qwen2.5를 메모리에 올리는 시간까지 들어 더 오래 걸립니다(34권 8 실습 8의 keep_alive). 매뉴얼에 없는 질문은 system 규칙 2번대로 "매뉴얼에서 확인되지 않습니다."라고 답합니다. 답의 문장은 실행마다 조금 달라질 수 있습니다.
+엔진의 설정(OLLAMA_BASE, LLM_MODEL, MAX_TOKENS, ENGINE_MODE)은 모두 **환경 변수**로 바꿉니다(36권 8 실습 30). 모델 서버를 다른 PC로 옮겨도 코드는 그대로 두고 서버를 켤 때 값만 바꿉니다. 수업의 tse-api.service가 `Environment="OLLAMA_BASE=..."` 줄로 같은 일을 했습니다.
+
+## 8 실습 40 답을 조각으로 흘려받기 (SSE)
+/chat은 답이 다 만들어질 때까지 아무것도 보내지 않습니다. /chat/stream은 **SSE**(Server-Sent Events) 형식으로 만들어지는 대로 보냅니다.
+{{file:practice/01_api/40_stream.py}}
+## 결과 예상과 실행
+sources 이벤트와 첫 token 이벤트 중 무엇이 먼저 올지 예상합니다.
+{{run:practice/01_api/40_stream.py}}
+## 개념과 원리
+SSE 한 건은 `event: 이름` 줄, `data: JSON` 줄, **빈 줄**입니다. 빈 줄이 한 건의 끝이라서 빠뜨리면 받는 쪽에 아무것도 오지 않습니다. 응답의 Content-Type은 text/event-stream입니다. api.py의 run_chat()은 이벤트를 차례로 내놓고, /chat/stream은 그것을 하나씩 SSE로 바꿔 보내며, /chat은 같은 run_chat()을 끝까지 모아 JSON 하나로 돌려줍니다. **원본은 하나, 모양만 둘**이라서 두 길의 답이 어긋나지 않습니다.
+순서는 status → sources → drawings → status → token(여러 번) → safety → done입니다. 근거와 도면은 검색만 끝나면 정해지므로 **먼저** 보내고, safety는 답을 봐야 정해지므로 마지막입니다. 사용자는 답을 기다리는 동안 근거를 먼저 봅니다. CPU에서는 첫 조각까지 오래 걸립니다. 모델이 근거 세 개가 든 긴 프롬프트를 먼저 다 읽어야 하기 때문입니다. 짧은 답에서는 스트리밍의 이득이 작지만, 수업처럼 긴 답에서는 화면이 "멈춘 것처럼" 보이지 않게 해 줍니다.
+같은 질문을 /chat으로 다시 보내면 훨씬 빨랐습니다. 체감이 좋아진 것이 아니라, Ollama가 바로 앞에서 읽은 같은 프롬프트를 다시 써서(프롬프트 캐시) 읽는 시간을 건너뛴 것입니다. 속도를 비교할 때는 질문을 바꾸거나 순서를 섞어야 공정합니다.
+> 사용자가 화면을 닫으면 api.py는 finally에서 gen.close()를 불러, engine이 Ollama와의 연결을 닫습니다. 닫지 않으면 아무도 안 보는 답을 모델이 끝까지 만듭니다(수업 chat_v1.json의 cancel 규칙).
+
+## 8 실습 41 다른 프로그램에서 부르기
+파이썬이 아닌 curl, PowerShell, Node.js(JavaScript)에서 같은 /chat을 부릅니다. 질문은 chat_req.json 파일(UTF-8)에 있습니다.
+{{file:practice/01_api/chat_req.json}}
+{{file:practice/01_api/call_api.js}}
+{{file:practice/01_api/41_other_clients.py}}
+## 결과 예상과 실행
+{{run:practice/01_api/41_other_clients.py}}
+## 개념과 원리
+HTTP와 JSON은 언어와 상관없는 약속이라서, 어느 프로그램이든 같은 요청을 보내면 같은 답을 받습니다. Java(Spring)도 마찬가지입니다. 단, **글자를 바이트로 바꾸는 방법(인코딩)**을 맞춰야 합니다. Windows PowerShell 5.1의 Invoke-RestMethod에 한글 글자를 그대로 주면 질문이 ?로 바뀌어 가고(보낼 때), 서버가 charset 없이 보낸 JSON을 UTF-8이 아닌 방식으로 읽어 답이 깨집니다(받을 때). 그래서 질문도 엉뚱하게 검색되었습니다. 보낼 때는 `[Text.Encoding]::UTF8.GetBytes()`로 바이트를 만들고, 받을 때는 받은 바이트를 UTF-8로 직접 읽으면 바로잡힙니다. curl.exe는 파일 바이트를 그대로 보내고(`--data-binary @파일`), Node.js의 fetch는 처음부터 UTF-8입니다. 수업 chat_v1.json의 "SSE는 UTF-8이다. charset이 없어도 받는 쪽이 UTF-8로 못 박는다"는 규칙이 바로 이 문제입니다(8 실습 40의 `r.encoding = "utf-8"`).
+call_api.js의 `fetch`, `async`, `await`는 9-2에서 자세히 배웁니다. 9-1의 화살표 함수(`const main = async () => {...}`)와 객체(`{ method: 'POST', ... }`)부터 익히면 읽을 수 있습니다.
+> 브라우저 페이지가 다른 주소(출처)에서 이 API를 직접 부르면 브라우저가 **CORS** 규칙으로 막습니다. api.py는 `API_CORS=1`일 때만 허용합니다. 수업은 브라우저가 Spring만 부르고 Spring이 FastAPI를 부르는 구조라 CORS가 필요 없었습니다(9-2에서 다시).
+
+## 8 실습 42 연동 시험
+수업의 _연동시험.py는 "누구 잘못인가"를 사람이 따지지 않게, 계약을 항목별로 검사했습니다. 그것을 줄여 api.py와, 일부러 계약을 어긴 broken_api.py에 똑같이 돌립니다.
+{{file:practice/01_api/broken_api.py}}
+{{file:practice/01_api/42_contract_test.py}}
+## 결과 예상과 실행
+broken_api.py에서 어떤 항목이 실패할지 broken_api.py의 주석 (1)~(5)와 맞춰 예상합니다.
+{{run:practice/01_api/42_contract_test.py}}
+## 개념과 원리
+broken_api.py도 /chat이 200으로 답하고 화면에 답 글자도 나옵니다. 사람이 몇 번 눌러 보는 것으로는 이상을 못 찾습니다. 연동 시험은 계약의 각 줄(키, 타입, 상태 코드, 이벤트 순서, 한글, 마지막 done)을 하나씩 확인해서, 실패한 줄이 곧 고칠 곳입니다. 화면 팀과 서버 팀이 같은 시험을 돌리면 "내 쪽은 통과"를 근거로 이야기할 수 있습니다. 수업은 같은 시험을 FastAPI(8000)와 Spring(8080) 주소에 차례로 돌려, 중간의 Spring이 계약을 바꾸지 않았는지도 확인했습니다(△).
+## Linux 서버에 서비스로 두기 (읽기만)
+수업 10/13은 완성한 API를 Linux 서버의 **서비스**로 등록했습니다. 서비스로 두면 PC가 켜질 때 자동으로 시작하고 죽으면 다시 켜집니다(36권 8 실습 27의 systemctl).
+{{file:practice/01_api/service/study-api.service}}
+|@ 3 | 7 |
+| 줄 | 뜻 |
+| After=... ollama.service | Ollama 서비스 다음에 켠다 |
+| Environment= | systemd는 .bashrc를 읽지 않으므로 경로와 설정을 여기에 적는다 |
+| --host 0.0.0.0 | 다른 PC(Spring 서버)에서도 접속 가능 (36권 8 실습 31) |
+| --workers 1 | 느린 곳은 모델(GPU·CPU)이라 일꾼을 늘려도 빨라지지 않음 |
+| Restart=on-failure | 비정상 종료 때 5초 뒤 다시 켬 |
+?? 서비스 등록(sudo cp, sudo systemctl daemon-reload, enable --now, journalctl)은 sudo가 필요해 이 PC의 WSL에서 실행하지 않았습니다(36권 준비 확인 참고).
+
+# 9 JavaScript의 함수와 배열과 객체
+JavaScript는 원래 **브라우저** 안에서 화면을 움직이려고 만든 언어입니다. **Node.js**는 그 JavaScript를 브라우저 밖(PC, 서버)에서 실행하는 프로그램이고, npm은 Node.js의 라이브러리 설치 도구(파이썬의 pip)입니다. 9-3부터 쓰는 React도 npm으로 설치합니다. 9-1에서는 파이썬과 비교하며 문법과 배열 다루기를 익힙니다. 수업은 VS Code에서 HTML 파일과 버튼으로 실행했고, 이 교재는 결과를 붙이려고 대부분 `node 파일.js`로 실행합니다. 콘솔에 찍히는 내용은 같습니다.
+## 9 실습 1 Node.js와 브라우저에서 실행하기
+설치를 확인하고, 같은 JavaScript를 Node.js와 브라우저에서 실행해 봅니다.
+{{node:practice/02_js|node -v}}
+{{node:practice/02_js|npm -v}}
+{{file:practice/02_js/hello_node.js}}
+## 결과 예상과 실행
+`'3' + 4`와 `'3' * 4`, `1 == '1'`과 `1 === '1'`의 결과를 예상합니다.
+{{node:practice/02_js|node hello_node.js}}
+## 개념과 원리
+`console.log`는 파이썬의 print입니다. 변수는 `let`으로 만들고, 값을 넣기 전에는 **undefined**(아직 값 없음)입니다. 숫자는 정수와 실수 구분 없이 number 하나이고(7 / 2는 3.5), 배열과 객체와 null의 typeof는 모두 object입니다. `+`는 한쪽이 글자면 글자 잇기("34"), `*`는 글자를 숫자로 바꿔 계산(12)합니다. `==`는 타입을 바꿔서 비교하므로 1 == '1'이 true입니다. 혼동을 막으려고 비교는 항상 `===`(타입까지 같아야 true)를 씁니다. 줄 끝 세미콜론(;)은 생략해도 됩니다(수업 코드도 대부분 생략).
+수업의 hello.js는 브라우저용입니다. HTML이 `<script src="hello.js">`로 불러옵니다.
+{{file:practice/02_js/hello.html}}
+{{file:practice/02_js/hello.js}}
+{{console:practice/02_js/hello.html}}
+{{page:practice/02_js/hello.html|560|190}}
+같은 파일을 Node.js로 실행하면 어떻게 될까요.
+{{node:practice/02_js|node hello.js}}
+Node.js에는 화면(문서)이 없어서 `document`가 정의되지 않았다는 ReferenceError가 납니다. 첫 줄의 "hello.js:7"이 오류 난 줄 번호이고, 아래의 at node:internal... 줄은 Node.js 내부라서 보지 않아도 됩니다. document, window, alert는 브라우저에만, `require`, `process`는 Node.js에만 있습니다.
+**script의 위치** 수업은 script 태그를 head에 둘 때와 body 끝에 둘 때, async와 defer를 비교했습니다. head에 그냥 두면 hello.js가 실행되는 순간 아직 div가 만들어지지 않았습니다.
+{{console:practice/02_js/hello_head.html}}
+{{console:practice/02_js/hello_defer.html}}
+getElementById가 null을 돌려줘서 `null.nodeName`에서 TypeError가 납니다. `defer`를 붙이면 HTML을 다 읽은 뒤 실행하므로 head에 두어도 됩니다. async는 받는 대로 바로 실행해서 순서가 보장되지 않습니다(수업 그림 async_defer).
+> 브라우저에서 직접 보려면 HTML 파일을 Edge로 열고 F12(개발자 도구) → Console 탭을 봅니다. 수업은 VS Code 확장 Live Server(△)로 열었습니다.
+
+## 9 실습 2 변수의 범위: var, let, const
+{{file:practice/02_js/02_scope.js}}
+## 결과 예상과 실행
+for 밖에서 var i와 let j를 읽으면 각각 어떻게 될지 예상합니다.
+{{node:practice/02_js|node 02_scope.js}}
+## 개념과 원리
+`let`과 `const`는 **블록**(중괄호 { }) 안에서만 살아서, for 밖에서 j를 읽으면 ReferenceError입니다. 옛 방식인 `var`는 블록을 무시하고 함수 단위로만 구분해서, for가 끝난 뒤에도 i가 3으로 남습니다(수업 10/16의 "헉! 이게 찍히네??"). 선언 없이 값을 넣으면 전역 변수가 생기는데, 오타 하나로 엉뚱한 전역 변수가 생길 수 있어 `'use strict'`(엄격 모드)는 이것을 오류로 만듭니다. var는 선언이 함수 맨 위로 끌어올려져(**호이스팅**) 선언 전에 읽어도 undefined이고, let은 선언 줄 전에는 쓸 수 없습니다.
+`const`는 "이 변수가 다른 값을 가리키지 않는다"는 뜻이지 "안의 내용이 안 바뀐다"는 뜻이 아닙니다. 그래서 obj.name은 바꿀 수 있지만 `obj = {...}`는 TypeError입니다. 정리하면 **기본은 const, 바꿔야 하는 값만 let, var는 쓰지 않음**입니다.
+|@ 2 | 3 | 3 | 3 |
+| | var | let | const |
+| 범위 | 함수 | 블록 { } | 블록 { } |
+| 다시 넣기 | 가능 | 가능 | 불가 (TypeError) |
+| 선언 전에 읽기 | undefined | ReferenceError | ReferenceError |
+| 파이썬과 비교 | 없음 | 보통 변수 | 이름만 상수 (안의 값은 변경 가능) |
+
+## 9 실습 3 함수를 만드는 세 가지 방법
+{{file:practice/02_js/03_functions.js}}
+## 결과 예상과 실행
+`add1(1)`과 `add1(1, 2, 3)`이 오류일지 예상합니다(파이썬이라면 TypeError).
+{{node:practice/02_js|node 03_functions.js}}
+## 개념과 원리
+함수는 `function 이름(){}`(선언문), `const 이름 = function(){}`(표현식), `const 이름 = () => {}`(**화살표 함수**)로 만듭니다. 화살표 함수의 본문이 식 하나면 { }와 return을 생략하고, 매개변수가 하나면 괄호도 생략할 수 있습니다(`param => ...`). React 코드는 대부분 화살표 함수입니다. 선언문만 호이스팅되어 선언보다 앞에서 부를 수 있습니다.
+JavaScript는 인자 개수를 검사하지 않습니다. 모자란 매개변수는 undefined가 되어 1 + undefined는 NaN(숫자가 아님)이고, 남는 인자는 버립니다. 그래서 `(width = 2, height = 3)`처럼 **기본값**을 두거나 `...params`(**나머지 매개변수**, 파이썬의 *args)로 받습니다. 함수도 값이라서 다른 함수에 넘길 수 있습니다(twice에 넘긴 함수). 이렇게 넘기는 함수를 **콜백**이라고 하며, 다음 실습의 배열 메서드는 모두 콜백을 받습니다. `(() => {...})()`는 만들자마자 한 번 부르는 IIFE입니다. 앞 줄과 붙어 해석되지 않게 맨 앞에 `;`를 둡니다(수업 10/16의 "반드시 ;").
+
+## 9 실습 4 템플릿 문자열, 펼치기, 구조 분해
+{{file:practice/02_js/04_syntax.js}}
+## 결과 예상과 실행
+`copy.push(99)` 뒤에 arr1과 clone이 어떻게 될지 예상합니다.
+{{node:practice/02_js|node 04_syntax.js}}
+## 개념과 원리
+백틱(`)으로 감싼 **템플릿 문자열**은 파이썬의 f-string과 같습니다. `${식}`에 값이 들어가고 여러 줄도 그대로 씁니다. `...`(**펼치기**)는 배열·글자·객체의 내용을 그 자리에 풀어 놓습니다. 두 배열 잇기, 새 배열로 복사, Math.max(...배열), 객체에 키 더하기에 씁니다. 객체를 펼칠 때 같은 키가 있으면 **뒤에 쓴 값**이 남습니다. React에서 상태를 바꿀 때 `{...이전값, 바꿀키: 새값}` 모양을 아주 많이 씁니다.
+`const copy = arr1`은 배열을 복사하지 않고 **같은 배열을 가리킵니다**(파이썬 리스트도 같음). 그래서 copy에 넣은 99가 arr1에도 보이고, [...arr1]로 만든 clone은 그대로입니다. **구조 분해**는 배열이나 객체에서 값을 꺼내 한 번에 변수로 만듭니다. 배열은 순서대로, 객체는 키 이름으로 꺼내고, 없는 키는 기본값(`phone = '없음'`)을 줄 수 있습니다. React 컴포넌트가 `function HobbyComp2({onSetMode})`처럼 props를 받는 방법이 객체 구조 분해입니다(수업 10/19). `for...of`는 값을, `for...in`은 키(배열이면 글자 "0", "1")를 돌립니다. 배열에는 for...of를 씁니다.
+
+## 9 실습 5 forEach와 map
+{{file:practice/02_js/05_foreach_map.js}}
+## 결과 예상과 실행
+`nums.forEach(...)`의 결과로 무엇이 찍힐지 예상합니다.
+{{node:practice/02_js|node 05_foreach_map.js}}
+## 개념과 원리
+배열 메서드는 배열의 값마다 콜백을 부르며, 콜백은 (현재값, 인덱스, 배열 전체)를 받습니다. 필요한 앞부분만 받으면 됩니다. **forEach**는 하나씩 일만 하고 아무것도 돌려주지 않습니다(undefined). **map**은 콜백이 돌려준 값으로 **같은 길이의 새 배열**을 만들고 원래 배열은 그대로 둡니다. 파이썬의 `[v * 2 for v in nums]`와 같습니다. 화살표 함수로 객체를 바로 돌려줄 때는 `({ no: ... })`처럼 괄호로 감쌉니다. 괄호가 없으면 { }를 함수 본문으로 읽기 때문입니다.
+map으로 만든 li 배열을 그대로 innerHTML에 넣으면, 배열이 글자로 바뀌면서 사이에 **쉼표**가 들어갑니다(수업 m03의 주석 처리한 줄). join('')로 이어야 합니다. 브라우저에서 확인합니다.
+{{file:practice/02_js/05_list.html}}
+{{page:practice/02_js/05_list.html|560|330}}
+위 목록의 항목 사이에 쉼표가 글자로 보이고, 아래 목록은 깨끗합니다. React도 목록을 `배열.map(항목 => <li>...</li>)`으로 그립니다(9-4).
+
+## 9 실습 6 filter와 reduce
+{{file:practice/02_js/06_filter_reduce.js}}
+## 결과 예상과 실행
+1번(초기값 없음)의 첫 줄에 pValue, cValue, index가 각각 무엇일지 예상합니다.
+{{node:practice/02_js|node 06_filter_reduce.js}}
+## 개념과 원리
+**filter**는 콜백이 참을 돌려준 값만 모아 새 배열을 만듭니다(파이썬 `[v for v in arr if 조건]`). **reduce**는 배열을 값 하나로 줄입니다. 콜백이 돌려준 값이 다음 번의 pValue(누적값)가 됩니다. 초기값을 주지 않으면 **첫 값이 누적값**이 되고 두 번째 값(인덱스 1)부터 시작합니다. 콜백이 아무것도 돌려주지 않으면 다음 pValue는 undefined입니다. 빈 배열에 초기값 없이 쓰면 TypeError입니다. 그래서 합계는 `reduce((p, c) => p + c, 0)`처럼 **항상 초기값을 주는 습관**이 안전합니다. 초기값을 []로 주면 중복을 뺀 새 배열 같은 것도 만들 수 있습니다.
+
+## 9 실습 7 some, every, find
+{{file:practice/02_js/07_some_every_find.js}}
+## 결과 예상과 실행
+some과 every가 각각 몇 개의 값을 보고 멈출지 예상합니다.
+{{node:practice/02_js|node 07_some_every_find.js}}
+## 개념과 원리
+**some**은 하나라도 참이면 true(파이썬 any), **every**는 모두 참이면 true(파이썬 all)입니다. 답이 정해지는 순간 멈추므로 some은 2에서, every는 1에서 멈췄습니다. 수업의 성적 예제처럼 "모든 점수가 올바른지" every로 먼저 검사하고 map으로 학점을 붙이는 식으로 함께 씁니다. **find**는 조건에 맞는 첫 값(없으면 undefined), **findIndex**는 그 위치(없으면 -1)입니다. `console.table`은 객체 배열을 표로 보여 줍니다(브라우저 Console도 같음).
+|@ 3 | 4 | 3 |
+| 메서드 | 돌려주는 것 | 파이썬에서 비슷한 것 |
+| forEach | 없음 (undefined) | for 문 |
+| map | 같은 길이의 새 배열 | 리스트 내포 |
+| filter | 조건에 맞는 값의 새 배열 | 리스트 내포 + if |
+| reduce | 값 하나 | functools.reduce, sum |
+| some, every | true 또는 false | any, all |
+| find, findIndex | 첫 값과 그 위치 (없으면 undefined, -1) | next(...), index |
+| sort | 정렬한 원래 배열 (원래 배열이 바뀜) | list.sort |
+| toSorted | 정렬한 새 배열 | sorted |
+
+## 9 실습 8 sort의 함정 두 가지
+{{file:practice/02_js/08_sort.js}}
+## 결과 예상과 실행
+`[10, 9, 1, 100, 25].sort()`의 결과를 예상합니다.
+{{node:practice/02_js|node 08_sort.js}}
+## 개념과 원리
+첫째, `sort()`는 값을 **글자로 바꿔서** 비교합니다. "100"은 "25"보다 앞이라 숫자가 엉뚱하게 정렬됩니다. 숫자는 비교 함수 `(a, b) => a - b`(오름차순), `(a, b) => b - a`(내림차순)를 줍니다. 비교 함수가 음수를 돌려주면 a를 앞에 둡니다. 둘째, sort는 **원래 배열을 바꾸고** 그 배열을 돌려줍니다. sorted와 scores가 같은 배열이었습니다. 수업 array-q의 Q7에서 scores.sort로 내림차순을 만든 뒤 scores가 바뀌어 있던 것이 이것입니다. 원래 배열을 지키려면 `[...배열].sort()`로 복사하거나 `toSorted()`(새 배열)를 씁니다. 한글 이름은 sort()만으로 가나다순이 되고, reverse()로 뒤집거나 localeCompare로 비교합니다. map → sort → join처럼 메서드를 이어 쓰면(체이닝) 중간 변수 없이 Q7, Q8을 한 줄씩 풀 수 있습니다.
+
+## 9 실습 9 Map과 Set
+{{file:practice/02_js/09_map_set.js}}
+## 결과 예상과 실행
+일반 객체에 객체와 숫자 2를 키로 넣으면 키가 어떻게 남을지 예상합니다.
+{{node:practice/02_js|node 09_map_set.js}}
+## 개념과 원리
+**Map**은 파이썬 dict처럼 키와 값을 담습니다. set, get, has, delete, size를 쓰고, for...of로 `[키, 값]`을 꺼냅니다. 일반 객체 `{}`도 비슷하게 쓰지만 키가 **글자로 바뀝니다**(객체는 "[object Object]", 숫자 2는 "2"). Map은 객체·함수·숫자를 키 그대로 지킵니다. **Set**은 파이썬 set처럼 중복 없는 값의 모임이고, `[...new Set(배열)]`이 가장 짧은 중복 제거입니다. 객체를 API로 보내거나 저장할 때는 `JSON.stringify`로 JSON 글자를 만들고, 받은 글자는 `JSON.parse`로 객체로 되돌립니다(8 실습 41의 call_api.js, 9-2).
+
+# 9 학생 점수 빈칸을 완성하기
+## 9 실습 10 학생 점수 다루기
+수업 array-q.js의 학생 배열(이번에는 100점인 장영실을 더함)에서, "빈칸" 표시가 있는 세 줄만 고쳐 완성 조건과 같게 만드세요.
+{{file:practice/01_fill/10_fill.js}}
+## 처음 상태로 실행하면
+점수 대신 이름이 나오고, 평균은 NaN입니다.
+{{node:practice/01_fill|node 10_fill.js}}
+## 완성 조건
+|@ 3 | 4 | 3 |
+| 줄 | 나와야 하는 결과 | 내 결과 |
+| 점수 | [ 46, 81, 91, 67, 89, 100 ] |  |
+| 평균 | 79 |  |
+| 정렬 | 46,67,81,89,91,100 |  |
+| 등록 | 이미 맞음 (홍길동부터 장영실까지 4명) |  |
+막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 9 학생 통계 함수를 가리고 만들기
+## 9 실습 11 student_stats.js 만들기
+practice/03_make 폴더에 student_stats.js를 만들고 다섯 함수를 `module.exports`로 내보내세요. 9 실습 5~8을 보지 않고 씁니다.
+|@ 4 | 6 |
+| 함수 | 돌려주는 값 |
+| findByScore(students, score) | 점수가 같은 첫 학생, 없으면 undefined |
+| enrolledNames(students) | 등록한 학생 이름 배열 (원래 순서) |
+| average(students) | 점수 평균, 학생이 없으면 0 |
+| passScores(students, min) | min 이상 점수를 원래 순서대로 쉼표로 이은 문자열 |
+| sortedNames(students, desc) | 가나다순 이름을 세로 막대 기호로 이은 문자열, desc가 true면 반대 순서 |
+모든 함수는 **받은 배열을 바꾸지 않아야** 합니다. 자세한 조건은 practice/03_make/README.md에 있습니다. `module.exports = { 함수1, 함수2 }`는 Node.js에서 다른 파일이 `require('./student_stats.js')`로 이 함수들을 가져다 쓰게 하는 방법입니다(React에서는 export, import를 씁니다). 다 만든 뒤 `node 11_make_it_check.js`(다른 폴더의 파일은 `node 11_make_it_check.js 폴더`)로 확인합니다. 아직 만들지 않았으면 이렇게 나옵니다.
+{{file:practice/03_make/11_make_it_check.js}}
+{{node:practice/03_make|node 11_make_it_check.js}}
+## 스스로 확인하기
+1. 확인 스크립트가 아홉 항목 모두 O와 "성공"을 출력하나요?
+2. sortedNames 안에서 sort를 쓸 때 원래 배열이 바뀌지 않는 이유를 한 줄로 설명할 수 있나요?
+3. 더 해 보기: `grades(students)`를 더해 `[{ name, grade }]`를 돌려주게 하고(9 실습 7의 getGrade), console.table로 출력해 봅니다.
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 9 실습 10 빈칸 힌트
+1. 빈칸 1: map의 콜백이 돌려준 값이 새 배열에 들어갑니다. s.name 대신 무엇을 돌려줘야 할까요.
+2. 빈칸 2: 초기값이 없으면 첫 학생 **객체**가 p가 됩니다. 객체 + 숫자는 "[object Object]81" 같은 글자가 되고, 글자를 6으로 나누면 NaN입니다. reduce의 두 번째 인자로 0을 줍니다.
+3. 빈칸 3: 빈칸 1을 고친 뒤 실행하면 정렬 결과가 "100,46,67,..."입니다. 기본 sort는 글자 순서라서 비교 함수가 필요합니다.
+## 9 실습 11 혼자 만들기 힌트
+1. 다섯 함수 모두 한두 줄입니다: find, filter + map, reduce(초기값 0), map + filter + join(), map + sort + join('|').
+2. sort와 reverse는 배열을 바꿉니다. students에 바로 쓰지 말고 map으로 만든 새 배열이나 [...배열]에 씁니다.
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| No module named uvicorn, fastapi | 가상환경을 켜고 pip install fastapi uvicorn |
+| uvicorn: Error loading ASGI app | "파일이름:app"에서 파일이 있는 폴더에서 실행했는지, 변수 이름이 app인지 확인 |
+| [WinError 10048] 8000 포트 사용 중 | 앞에서 켠 서버가 아직 있습니다. 그 창에서 Ctrl+C, 또는 --port 8001 |
+| 422 Unprocessable Content | 요청 JSON의 키 이름·타입이 계약과 다름. 응답 detail의 loc과 msg를 읽습니다 |
+| 503 모델 서버에 연결할 수 없습니다 | Ollama가 꺼져 있거나 OLLAMA_BASE가 다름 (36권 8 실습 30) |
+| PowerShell에서 한글이 ??? 또는 깨진 글자 | UTF-8 바이트로 보내고 받기 (8 실습 41). PowerShell 7은 기본이 UTF-8 |
+| 스트림이 한꺼번에 도착 | 중간(nginx, 압축)에서 모으는 것. X-Accel-Buffering: no, 압축 끄기 |
+| 'node'은(는) 내부 또는 외부 명령... 아님 | Node.js 설치 후 VS Code와 터미널을 모두 껐다 켭니다 (PATH 반영) |
+| ReferenceError: document is not defined | 브라우저용 코드를 node로 실행. HTML로 열어 브라우저에서 실행합니다 |
+| TypeError: Cannot read properties of null | 요소가 만들어지기 전에 실행됨. script를 body 끝에 두거나 defer |
+| 숫자 정렬이 이상함 (100이 앞) | sort((a, b) => a - b) |
+| Assignment to constant variable | const 변수에 다시 넣음. 바꿔야 하면 let |
+
+# 해답과 다음 학습
+## 9 실습 10 해답
+{{file:practice/answers/09_10_fill_answer.js}}
+{{node:practice/answers|node 09_10_fill_answer.js}}
+## 9 실습 11 해답
+{{file:practice/answers/09_11_student_stats_answer/student_stats.js}}
+{{node:practice/03_make|node 11_make_it_check.js ..\answers\09_11_student_stats_answer}}
+## 예상 질문의 답
+8 실습 36에서 a에 "셋"을 보내면 422, 없는 주소는 404입니다. 8 실습 37은 정상 요청 하나만 200이고, 형식이 맞는 feedback은 501, 나머지 다섯은 422입니다. 8 실습 38의 PDF 요청은 등록된 도면이 아니라서 404입니다. 8 실습 40에서는 sources가 첫 token보다 먼저 옵니다. 9 실습 1에서 '3' + 4는 "34", '3' * 4는 12이고, ==는 true, ===는 false입니다. 9 실습 2에서 var i는 3, let j는 ReferenceError입니다. 9 실습 3의 add1(1)은 NaN, add1(1, 2, 3)은 3이고 오류는 아닙니다. 9 실습 4에서 arr1은 99가 들어가고 clone은 그대로입니다. 9 실습 5의 forEach 결과는 undefined입니다. 9 실습 6의 첫 줄은 1 2 1입니다. 9 실습 7에서 some은 두 값, every는 한 값을 보고 멈춥니다. 9 실습 8의 sort()는 [1, 10, 100, 25, 9]입니다. 9 실습 9의 키는 "2"와 "[object Object]"입니다.
+## 다음 날 복습하기
+교재를 보지 말고 (1) FastAPI로 POST /echo를 만들어 받은 {"text": 글}을 그대로 돌려주게 하고, text가 빠지면 몇 번 코드가 나는지 확인합니다. (2) 숫자 배열 하나로 forEach 합계, map 두 배, filter 짝수, reduce 합계, sort 오름차순을 한 파일에 써서 node로 실행합니다. 막히면 [[쪽:8 다른 프로그램에서 로컬 AI 호출]]과 [[쪽:9 JavaScript의 함수와 배열과 객체]]의 설명을 다시 읽습니다.
+## 37권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+8번 영역(로컬 AI와 Linux)은 이번 권으로 끝입니다. 다음 38권은 9-2 비동기 처리(Promise, async/await, fetch, JSON)와 9-3 React 컴포넌트·JSX·props입니다. 9-3부터는 npm으로 React 프로젝트(Vite)를 만듭니다.

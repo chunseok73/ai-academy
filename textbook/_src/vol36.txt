@@ -1,0 +1,216 @@
+@vol 36
+@dir 36권_WSL리눅스와네트워크
+@title Python 학습 36권
+@subtitle 8-5 WSL Ubuntu Linux 기본 명령과 8-6 환경변수·서비스·포트·네트워크 연결
+@python _pyenv
+@unit 8-5 = 8 WSL Ubuntu와 Linux 기본 명령 | wsl --version, wsl -l -v, lsb_release(수업 10/14)·pwd, cd, ls -l, mkdir, cp, mv, rm, cat, echo와 >, >>, grep, wc, find, 파이프·실행 권한 chmod +x와 sudo·nproc, free -h, df -h, ps, top, systemctl·/mnt/c로 Windows 파일 쓰기·같은 파이썬 파일을 Windows와 Linux에서·줄 끝 문자 CRLF 문제
+@unit 8-6 = 8 환경 변수와 포트와 네트워크 | 환경 변수(os.environ, export, 자식 프로그램에 물려주기)·설정을 환경 변수로(수업 10/13 config.py의 OLLAMA_BASE)·포트와 LISTEN, 127.0.0.1과 0.0.0.0·이미 쓰는 포트·Windows와 WSL 사이 연결(수업 10/14 networkingMode=mirrored, OLLAMA_HOST)·서비스 상태 확인(/health)
+
+35권까지는 모든 것을 Windows에서 실행했습니다. 수업 10/14는 AI 모델 서버를 **Linux**(WSL의 Ubuntu)에 두고, Windows의 앱이 네트워크로 부르는 구조를 만들었습니다(10/08의 아키텍처 그림). 이번 권의 8-5는 그 Linux의 **기본 명령**입니다. 파일과 폴더, 권한, 프로세스와 서비스를 명령으로 다룹니다. 8-6은 프로그램 사이를 잇는 **환경 변수, 포트, 네트워크**입니다. 같은 코드를 다른 서버에 연결하려면 무엇을 바꾸는지, 왜 어떤 방향으로는 연결되고 어떤 방향으로는 안 되는지 직접 확인합니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+8-5: WSL과 배포판, 리눅스 폴더 구조(/home, /tmp, /mnt/c), pwd, cd, ls -l, mkdir -p, cp, mv, rm, rmdir, cat, echo와 리다이렉션(>, >>), 파이프(|), grep, wc, find, 권한(rwx, chmod +x), 셔뱅(#!/bin/bash), sudo, nproc, free -h, df -h, ps, top, systemctl, 줄 끝 문자(LF와 CRLF). 8-6: 환경 변수(PATH, os.environ.get, export, unset), 설정 기본값, int 변환, 포트와 LISTEN, 127.0.0.1과 0.0.0.0, OSError 10048, WSL의 NAT 네트워크와 localhost 전달, 서비스 상태 확인.
+## 준비 확인
+**필요한 환경** 이 권은 새로 설치한 것이 없습니다. 이 PC에는 WSL 3.0.5와 Ubuntu 24.04.5(수업과 같은 Ubuntu-24.04, systemd 켜짐)가 이미 설치되어 있었습니다. Ubuntu 안에는 아무것도 설치하지 않았고, 실습 파일은 리눅스의 /tmp/study_py_wsl에서만 만들었다가 지웠습니다. 수업의 설치 명령(관리자 PowerShell에서)은 다음과 같습니다.
+```
+PS C:\> wsl --install -d Ubuntu-24.04
+```
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자는 이 PC의 Python 3.14.5, WSL 3.0.5, Ubuntu 24.04.5로 실제 실행해 붙인 결과입니다. 리눅스 명령은 여러분이 Ubuntu 창에 직접 치면 되고, 교재는 결과를 붙이려고 파이썬 도우미(wsl_lib.py)가 `wsl` 명령으로 대신 실행했습니다. 결과의 사용자 이름은 user, 컴퓨터 이름은 PC로 가렸습니다. △ 표시는 이 PC에서 확인하지 못한 내용입니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 8 실습 24~28 | practice/01_linux (wsl_lib.py는 결과를 보여 주는 도우미) |
+| 8 실습 29~33 | practice/02_network (wsl_lib.py는 01_linux와 같은 파일) |
+| 8 실습 34 | practice/01_fill/34_fill.py |
+| 8 실습 35 | practice/03_make에 my_health.py를 만들고, 확인은 practice/03_make/35_make_it_check.py |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+> 관련 수업 기록: Slack 10/08(아키텍처: Windows 앱 서버와 Linux AI 서버), 10/13(config.py의 OLLAMA_BASE), 10/14(WSL 설치, wsl.conf, .wslconfig, free -h, nproc, nvidia-smi, Ollama 설치와 systemd 설정, 방화벽 규칙, ip addr), 10/15(서비스 구성 패턴), 11/23(Remote - SSH로 다른 Linux에 접속). 실습 번호는 35권에 이어 8 실습 24부터입니다.
+?? 다음은 PC 설정을 바꾸거나 관리자 권한·sudo 비밀번호가 필요해 실행하지 않았습니다: sudo apt update·upgrade, apt install python3-venv python3-pip zstd, WSL 안의 Ollama 설치(curl -fsSL https://ollama.com/install.sh | sh)와 systemd override.conf(OLLAMA_HOST, OLLAMA_KEEP_ALIVE, OLLAMA_NUM_PARALLEL), .wslconfig 수정과 wsl --shutdown, 방화벽 규칙(New-NetFirewallRule), nano 편집. 11/23의 Remote - SSH와 라즈베리파이 접속도 확인하지 않았습니다.
+
+# 8 WSL Ubuntu와 Linux 기본 명령
+WSL(Windows Subsystem for Linux)은 Windows 안에서 진짜 Linux를 가벼운 가상 머신으로 돌리는 기능입니다. 회사의 AI 서버와 클라우드 서버는 대부분 Linux라서, 수업은 WSL의 Ubuntu에 Ollama를 설치해 **AI 서버 연습장**으로 썼습니다. Ubuntu 창은 시작 메뉴에서 "Ubuntu"를 찾거나, PowerShell에서 `wsl -d Ubuntu-24.04`로 엽니다.
+## 8 실습 24 WSL과 Ubuntu 확인
+수업 10/14 순서대로, PowerShell에서 WSL 버전과 설치된 배포판을 보고, Ubuntu 안에서 버전과 위치를 봅니다.
+{{file:practice/01_linux/wsl_lib.py}}
+{{file:practice/01_linux/24_wsl_check.py}}
+## 결과 예상과 실행
+{{run:practice/01_linux/24_wsl_check.py}}
+## 개념과 원리
+`wsl -l -v`는 설치된 **배포판**(Linux 종류)과 상태, WSL 버전(2)을 보여 줍니다. 이 PC에는 Ubuntu-24.04와 22.04가 있고, 별표(*)가 붙은 24.04가 `wsl`만 쳤을 때 열리는 기본입니다. 사용하지 않으면 Stopped였다가, 명령을 실행하면 잠깐 켜집니다. `lsb_release -a`는 Ubuntu 버전(24.04.5 LTS, 이름 noble)이고, `uname -r`은 Linux 커널 버전입니다. 커널 이름에 microsoft-standard-WSL2가 있어 WSL 안이라는 것을 알 수 있습니다.
+Linux의 폴더는 C:\ 같은 드라이브 없이 **/(루트)** 하나에서 시작합니다. 내 폴더(홈)는 /home/사용자이고 `~`로 줄여 씁니다. 프롬프트 `user@PC:~$`는 "사용자@컴퓨터:위치$"입니다. Windows의 사용자 이름과 Ubuntu의 사용자 이름은 따로입니다(수업은 처음 실행 때 계정을 만들었습니다).
+
+## 8 실습 25 파일과 폴더 명령
+실습 폴더(/tmp/study_py_wsl)에서 폴더와 파일을 만들고, 내용을 보고, 복사·이동·삭제합니다.
+{{file:practice/01_linux/25_file_commands.py}}
+## 결과 예상과 실행
+`cat project/memo.txt | grep -c 도`가 몇을 출력할지 예상합니다(두 줄 중 "도"가 든 줄 수).
+{{run:practice/01_linux/25_file_commands.py}}
+## 개념과 원리
+echo의 `>`는 파일을 새로 쓰고(있으면 덮어씀) `>>`는 끝에 더합니다. 그래서 memo.txt는 두 줄입니다. `|`(파이프)는 앞 명령의 출력을 뒤 명령의 입력으로 넘깁니다. `grep -c 도`는 "도"가 든 **줄 수**를 세므로 1입니다("125도" 줄). `ls -l`의 맨 앞 글자 d는 폴더, -는 파일이고, 이어서 권한, 주인(user), 크기, 고친 시각, 이름입니다. `rm`은 휴지통 없이 바로 지우므로, 특히 `rm -rf`는 위치를 확인하고 씁니다. 리눅스는 대소문자를 구분해서 Memo.txt와 memo.txt는 다른 파일입니다.
+|@ 3 | 7 |
+| 명령 | 하는 일 (Windows cmd에서 비슷한 것) |
+| pwd | 지금 위치 (cd) |
+| ls -l, ls -a | 목록. -l은 자세히, -a는 숨은 파일(.으로 시작)까지 (dir) |
+| cd 폴더, cd ~, cd .. | 이동. ~는 내 홈(/home/사용자) |
+| mkdir -p a/b | 폴더 만들기. -p는 중간 폴더까지 |
+| cp, mv, rm, rmdir | 복사, 이동·이름 바꾸기, 파일 삭제, 빈 폴더 삭제 (휴지통 없음) |
+| cat, head, tail | 파일 내용 보기 (type) |
+| echo 글 > 파일, >> 파일 | 파일에 쓰기(덮어쓰기), 끝에 더하기 |
+| 명령1 (세로 막대) 명령2 | 앞 명령의 출력을 뒤 명령의 입력으로 (파이프) |
+| grep, wc -l, find | 글 찾기, 줄 수 세기, 파일 찾기 |
+
+## 8 실습 26 실행 권한과 sudo
+스크립트 파일을 만들어 실행해 보고, 관리자 권한(sudo)이 필요한 명령을 비밀번호 없이 시도합니다.
+{{file:practice/01_linux/26_permission.py}}
+## 결과 예상과 실행
+처음 `./hello.sh`가 실행될지 예상합니다.
+{{run:practice/01_linux/26_permission.py}}
+## 개념과 원리
+`ls -l`의 `-rw-r--r--`는 주인(rw-), 같은 그룹(r--), 나머지(r--)의 권한입니다. r은 읽기, w는 쓰기, x는 실행입니다. 처음 만든 hello.sh에는 x가 없어서 `./hello.sh`가 Permission denied였고, `chmod +x`로 x를 준 뒤 실행되었습니다. `bash hello.sh`처럼 bash에게 읽게 하면 x가 없어도 됩니다. 첫 줄 `#!/bin/bash`(셔뱅)는 "이 파일은 bash로 실행한다"는 표시입니다.
+`sudo`는 관리자(root) 권한으로 실행합니다. apt로 프로그램을 설치하거나 /etc의 설정을 고칠 때 필요하고, 처음 Ubuntu를 열 때 만든 비밀번호를 묻습니다. `-n`은 비밀번호를 묻지 말라는 뜻이라 "password is required"로 끝났습니다. 이 교재는 이 PC의 Ubuntu 설정을 바꾸지 않으려고 sudo 명령을 실행하지 않았습니다.
+
+## 8 실습 27 자원, 프로세스, 서비스
+35권 8-4에서 Windows의 자원을 보았습니다. Ubuntu에서는 명령으로 봅니다(수업 10/14의 free -h, nproc).
+{{file:practice/01_linux/27_process_service.py}}
+## 결과 예상과 실행
+WSL Ubuntu의 메모리 전체가 이 PC의 16GB와 같을지 예상합니다.
+{{run:practice/01_linux/27_process_service.py}}
+## 개념과 원리
+WSL은 기본으로 Windows 메모리의 **절반**(7.6Gi)과 모든 논리 코어(16개)를 씁니다. 수업은 .wslconfig에 memory=8GB, processors=8처럼 줄 수 있는 양을 정했습니다. available이 새 프로그램이 쓸 수 있는 메모리입니다(35권의 psutil available과 같은 뜻). Gi는 2의 30제곱 바이트입니다.
+`ps aux`는 모든 프로세스, `--sort=-%mem`은 메모리를 많이 쓰는 순서입니다. `top -b -n 1`은 top 화면을 한 번만 글로 찍습니다(그냥 top은 q로 끝내는 실시간 화면). /etc/wsl.conf의 systemd=true 덕분에 Ubuntu에서도 **systemd**가 서비스(백그라운드 프로그램)를 관리합니다. cron(정해진 시각에 일 하기)은 active, ollama는 이 PC의 Ubuntu에 설치하지 않아 inactive입니다. 수업은 Ollama를 설치해 systemd 서비스로 돌리고, `systemctl status ollama`, `sudo systemctl restart ollama`로 관리했습니다.
+
+## 8 실습 28 Windows 파일을 Ubuntu에서
+Ubuntu에서는 Windows의 C 드라이브가 /mnt/c로 보입니다. 교재 practice 폴더의 파이썬 파일을 Windows와 Ubuntu에서 각각 실행하고, Windows 메모장으로 만든 셸 스크립트를 Ubuntu에서 실행해 봅니다.
+{{file:practice/01_linux/hello_platform.py}}
+{{file:practice/01_linux/28_windows_and_linux.py}}
+## 결과 예상과 실행
+{{run:practice/01_linux/28_windows_and_linux.py}}
+## 개념과 원리
+같은 hello_platform.py가 Windows에서는 Windows와 파이썬 3.14로, Ubuntu에서는 Linux와 Ubuntu에 들어 있는 파이썬 3.12로 실행되었습니다. 경로 구분 문자(\와 /)와 줄 끝 문자가 다르므로, 파이썬에서는 경로를 pathlib로 만들어 두 운영체제에서 같은 코드가 돌게 합니다(5권).
+Windows의 줄 끝은 **CRLF(\r\n)**, Linux는 **LF(\n)**입니다. Windows 메모장으로 만든 셸 스크립트를 bash가 읽으면 줄 끝의 \r까지 명령의 일부로 알아서, `cd /tmp`를 "/tmp\r" 폴더로 가라는 뜻으로 읽고 실패합니다. `cat -A`로 보면 줄 끝에 ^M(\r)이 보입니다. sed로 \r을 지운 fixed.sh는 잘 실행되었습니다. /mnt/c는 편하지만 Linux 폴더보다 느리므로, 수업은 프로젝트를 Ubuntu의 홈(~/SOO/AiLocal/pj_wsl)에 만들었습니다.
+> 바꿔 보기: VS Code 오른쪽 아래의 "CRLF"를 눌러 "LF"로 바꿔 저장하면 sed 없이도 실행됩니다. 셸 스크립트와 Linux에서 쓸 설정 파일은 LF로 저장합니다.
+
+# 8 환경 변수와 포트와 네트워크
+수업 10/14 오후는 Windows의 앱(FastAPI)이 WSL의 Ollama를 부르도록 바꾸었습니다. 이때 바꾼 것은 세 가지입니다. (1) 앱 설정의 모델 서버 **주소**(OLLAMA_BASE = '192.168.1.250'), (2) Ollama가 **어느 주소에서 요청을 받을지**(OLLAMA_HOST=0.0.0.0:11434), (3) WSL **네트워크 방식**과 방화벽(networkingMode=mirrored, 11434 포트 허용). 이 장은 그 바탕이 되는 환경 변수, 포트, 네트워크를 봅니다.
+## 8 실습 29 환경 변수
+환경 변수는 프로그램 밖에서 프로그램에 주는 **이름=값** 설정입니다. Windows 파이썬과 Ubuntu bash에서 읽고, 정하고, 자식 프로그램에 물려줍니다.
+{{file:practice/02_network/29_env_vars.py}}
+## 결과 예상과 실행
+`MODEL=qwen2.5`만 한 뒤 자식 bash가 MODEL을 볼 수 있을지 예상합니다.
+{{run:practice/02_network/29_env_vars.py}}
+## 개념과 원리
+환경 변수는 **부모에서 자식으로만** 물려줍니다. Windows 파이썬에서 `env=`로 OLLAMA_BASE를 준 자식 프로그램만 그 값을 보았고, 부모의 값은 그대로 None입니다. bash에서 `MODEL=qwen2.5`만 하면 그 셸 안의 변수일 뿐이라 자식 bash는 보지 못하고, `export`해야 자식에게 갑니다. `이름=값 명령`처럼 명령 앞에 붙이면 그 명령 한 번에만 줍니다. 수업의 `Environment="OLLAMA_HOST=0.0.0.0:11434"`(systemd)는 Ollama 서비스를 시작할 때 이렇게 환경 변수를 주는 방법입니다.
+PATH는 명령을 찾을 폴더 목록입니다. `python3`이라고만 쳐도 실행되는 것은 PATH의 폴더에서 찾아 주기 때문입니다. Windows는 ;, Linux는 :로 구분합니다.
+
+## 8 실습 30 설정을 환경 변수로
+수업 10/13 config.py는 `OLLAMA_BASE = 'http://localhost:11434'`를 코드에 적었고, 10/14에 WSL 서버로 바꿀 때 이 줄을 고쳤습니다. 코드를 고치지 않고 **환경 변수로 바꿔 끼우게** 만듭니다.
+{{file:practice/02_network/30_config_env.py}}
+## 결과 예상과 실행
+{{run:practice/02_network/30_config_env.py}}
+## 개념과 원리
+`os.environ.get("OLLAMA_BASE", 기본값)`으로 읽으면, 아무것도 정하지 않은 PC에서는 기본값(이 PC의 Ollama)으로 동작하고, 다른 서버를 쓸 때는 **코드를 고치지 않고** 환경 변수만 바꿉니다. 개발 PC와 서버에서 같은 코드를 쓰는 방법입니다(23권 5-6의 DEPLOY, 30권의 .env와 같은 생각). 대기 시간처럼 숫자인 값은 int()로 바꿔야 합니다. 환경 변수는 항상 글자이기 때문입니다(8 실습 34). 주소가 틀리거나 서버가 꺼져 있으면 연결할 수 없다고 알려 주어, 사용자가 어디를 고칠지 알 수 있게 했습니다.
+
+## 8 실습 31 열려 있는 포트
+포트는 한 컴퓨터 안에서 프로그램을 구분하는 번호입니다(Ollama 11434, MariaDB 3306, FastAPI·Django 8000, Streamlit 8501). 이 PC에서 요청을 기다리는(LISTEN) 포트를 psutil로 보고, 같은 포트를 두 번 쓰면 어떻게 되는지 봅니다.
+{{file:practice/02_network/31_ports.py}}
+## 결과 예상과 실행
+{{run:practice/02_network/31_ports.py}}
+## 개념과 원리
+Ollama는 **127.0.0.1:11434**에서 듣습니다. 127.0.0.1(localhost)은 자기 자신이라 이 PC 안의 프로그램만 접속할 수 있습니다. MariaDB는 **0.0.0.0:3306**(IPv6는 ::)에서 들어서, 방화벽이 허락하면 다른 PC에서도 접속할 수 있습니다. 수업 10/14에 OLLAMA_HOST=0.0.0.0:11434를 정한 이유가 이것입니다. 다른 PC(또는 WSL)의 앱이 Ollama를 부르려면 Ollama가 모든 주소에서 들어야 합니다. 반대로 밖에서 접속할 필요가 없는 서비스는 127.0.0.1에만 두는 것이 안전합니다.
+한 포트는 한 프로그램만 들을 수 있습니다. 같은 포트로 두 번째 bind를 하면 OSError 10048(Linux는 98, Address already in use)이 납니다. Streamlit을 두 개 켜면 8502를 쓰는 것처럼, 프로그램에 따라 다음 포트로 옮기기도 합니다(32권).
+
+## 8 실습 32 Windows와 WSL 사이 연결
+Ubuntu에서 웹 서버를 켜고 Windows에서 접속해 본 뒤, 반대로 Ubuntu에서 Windows의 Ollama에 접속해 봅니다.
+{{file:practice/02_network/32_wsl_network.py}}
+## 결과 예상과 실행
+두 방향 모두 연결될지 예상합니다.
+{{run:practice/02_network/32_wsl_network.py}}
+## 개념과 원리
+**Windows → WSL**은 연결되었습니다. WSL은 Ubuntu에서 여는 포트를 Windows의 localhost로 이어 주기 때문에, Ubuntu의 웹 서버를 Windows 브라우저에서 http://localhost:8765로 열 수 있습니다. **WSL → Windows**는 되지 않았습니다. 기본 NAT 방식에서 WSL의 localhost는 WSL 자신이고(끝 코드 7: 연결 거부), Windows를 가리키는 주소(기본 게이트웨이)로 가도 Windows의 Ollama는 127.0.0.1에서만 듣기 때문에 응답하지 않습니다(끝 코드 28: 시간 초과).
+수업은 반대 구조, 즉 WSL에 Ollama를 두고 Windows의 FastAPI가 부르는 구조였습니다. 그래도 다른 PC에서까지 부르려면 아래 표의 설정이 필요했습니다. 연결이 안 될 때는 (1) 서버가 켜져 있는지, (2) 어느 주소에서 듣는지(127.0.0.1인지 0.0.0.0인지), (3) 네트워크 방식과 방화벽을 차례로 확인합니다.
+|@ 3 | 7 |
+| 수업 10/14 설정 | 하는 일 |
+| .wslconfig의 networkingMode=mirrored | WSL이 Windows의 IP를 그대로 씀 (localhost를 함께 씀) |
+| hostAddressLoopback=true | 내 PC에서 localhost와 내 IP 주소로 모두 접근 |
+| OLLAMA_HOST=0.0.0.0:11434 | Ollama가 모든 주소에서 요청을 받음 (기본은 127.0.0.1만) |
+| New-NetFirewallRule ... -LocalPort 11434 | Windows 방화벽에서 11434 포트로 들어오는 연결 허용 |
+| ip addr show, ipconfig | 내 IP 주소 확인 (WSL, Windows) |
+?? 위 설정은 PC 설정을 바꾸므로 이 권에서는 실행하지 않았습니다. 설정을 바꾼 뒤에는 PowerShell에서 wsl --shutdown으로 WSL을 다시 시작해야 적용됩니다(수업 기록 기준).
+
+## 8 실습 33 서비스 상태 한눈에 보기
+수업 10/14의 FastAPI는 /health 주소로 "서버와 저장소가 준비되었는지"를 알려 주었습니다. 여러 서비스를 한 번에 확인하는 스크립트를 만듭니다. MariaDB는 로그인하지 않고 포트만 확인합니다.
+{{file:practice/02_network/33_health.py}}
+## 결과 예상과 실행
+{{run:practice/02_network/33_health.py}}
+## 개념과 원리
+Ollama는 /api/version이 200으로 답해 OK, MariaDB는 3306 포트에 연결되어 OK입니다. FastAPI(8000)와 Streamlit(8501)은 켜지 않았으므로 FAIL입니다. 서비스가 여러 개인 시스템에서는 이렇게 **한 화면에서 상태를 확인하는 스크립트**를 두면, 챗봇이 답을 못 할 때 어느 부분이 꺼졌는지 바로 압니다. 수업의 /health도 같은 목적입니다.
+이 PC에서는 localhost로 연결할 때 시간이 더 걸렸습니다(꺼진 서비스는 몇 초). Windows는 localhost를 IPv6(::1)로 먼저 시도하고 실패하면 IPv4(127.0.0.1)로 다시 시도할 수 있기 때문입니다. 확인 스크립트처럼 빨라야 할 때는 127.0.0.1로 적거나 timeout을 짧게 줍니다.
+
+# 8 환경 변수 설정 빈칸을 완성하기
+## 8 실습 34 설정을 환경 변수에서 읽기
+빈칸 두 줄을 고쳐, OLLAMA_BASE는 환경 변수가 있으면 그 값을(없으면 기본값), OLLAMA_TIMEOUT은 숫자로 바꿔 쓰세요. 네트워크에 접속하지 않습니다.
+{{file:practice/01_fill/34_fill.py}}
+## 처음 상태로 실행하면
+환경 변수를 정했는데도 서버가 localhost이고, 대기 시간 "두 배"가 3030으로 나옵니다.
+{{run:practice/01_fill/34_fill.py}}
+## 완성 조건
+|@ 3 | 4 | 3 |
+| 줄 | 나와야 하는 결과 | 내 결과 |
+| 1번째 | 서버: 192.168.1.250 / 포트: 11434 |  |
+| 2번째 | 대기 시간: 30 / 두 배: 60 |  |
+막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 8 서비스 확인 함수를 가리고 만들기
+## 8 실습 35 서비스 상태 확인 함수 만들기
+practice/03_make 폴더에 my_health.py를 만들고 `parse_addr(addr)`, `check_port(host, port, timeout=1.0)`, `report(services)`를 작성하세요. 8 실습 31~33을 보지 않고 씁니다.
+|@ 4 | 6 |
+| 조건 | 확인 방법 |
+| "http://localhost:11434/api/version"과 "127.0.0.1:8000"에서 (호스트, 포트) | 값 검사 |
+| 포트가 없으면 http는 80, https는 443 | 값 검사 |
+| 연결되면 True, 안 되면 False (예외를 밖으로 내지 않음) | 잠깐 연 포트와 닫힌 포트 |
+| report({"이름": "주소"})는 ["이름 OK", "이름 FAIL"] 목록 (같은 순서) | 열린·닫힌 포트로 검사 |
+확인 스크립트는 이 PC 안에서 잠깐 연 포트로 검사하므로 Ollama가 꺼져 있어도 됩니다. 자세한 조건은 practice/03_make/README.md에 있습니다. 다 만든 뒤 `py 35_make_it_check.py`(다른 폴더의 my_health.py는 `py 35_make_it_check.py 폴더`)로 확인합니다. 아직 만들지 않았으면 이렇게 나옵니다.
+{{run:practice/03_make/35_make_it_check.py}}
+## 스스로 확인하기
+1. 확인 스크립트가 일곱 항목 모두 O와 "성공"을 출력하나요?
+2. 내 report()에 8 실습 33의 네 서비스를 넣어, 8 실습 33과 같은 OK와 FAIL이 나오나요?
+3. 더 해 보기: 서비스 목록을 환경 변수 HEALTH_SERVICES(예: "Ollama=localhost:11434,DB=localhost:3306")에서 읽게 바꿉니다.
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 8 실습 34 빈칸 힌트
+1. `os.environ.get("이름", 기본값)`은 환경 변수가 없으면 기본값을 돌려줍니다. `os.environ["이름"]`은 없으면 KeyError입니다.
+2. 환경 변수의 값은 항상 **글자(str)**입니다. "30" * 2는 "3030"이므로 `int(...)`로 바꿉니다. 기본값도 "180"처럼 글자로 두면 두 경우 모두 int 한 번으로 됩니다.
+## 8 실습 35 혼자 만들기 힌트
+1. `urllib.parse.urlparse("http://localhost:11434/x")`의 .hostname, .port, .scheme을 씁니다. "127.0.0.1:8000"처럼 ://가 없으면 앞에 "http://"를 붙인 뒤 나눕니다.
+2. `socket.create_connection((host, port), timeout=timeout)`을 with로 열고, 실패하면 OSError가 나므로 except OSError에서 False를 돌려줍니다.
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| wsl: 설치된 배포판이 없음 | 관리자 PowerShell에서 wsl --install -d Ubuntu-24.04 (재부팅이 필요할 수 있음) |
+| Permission denied (./파일) | 실행 권한이 없습니다. chmod +x 파일, 또는 bash 파일 |
+| sudo: a password is required | Ubuntu 처음 실행 때 만든 비밀번호를 입력합니다 |
+| $'\r': command not found, $'/tmp\r' | Windows에서 만든 CRLF 파일입니다. LF로 저장하거나 sed -i 's/\r$//' 파일 |
+| python3 -m venv 실패 (ensurepip 없음) | sudo apt install -y python3-venv python3-pip (수업 10/14) |
+| 환경 변수를 정했는데 다른 창·프로그램이 모름 | export는 그 창과 자식에게만 갑니다. 계속 쓰려면 ~/.bashrc나 서비스 설정에 적습니다 |
+| WSL에서 Windows의 localhost:11434에 연결 안 됨 | 기본 NAT 방식입니다. mirrored 설정 또는 Windows의 IP와 OLLAMA_HOST=0.0.0.0 (8 실습 32) |
+| OSError 10048 (Address already in use) | 그 포트를 다른 프로그램이 쓰고 있습니다. 그 프로그램을 끄거나 다른 포트를 씁니다 |
+| localhost로 연결이 몇 초 늦음 | IPv6(::1)를 먼저 시도할 수 있습니다. 127.0.0.1로 적어 봅니다 (8 실습 33) |
+
+# 해답과 다음 학습
+## 8 실습 34 해답
+{{file:practice/answers/08_34_fill_answer.py}}
+{{run:practice/answers/08_34_fill_answer.py}}
+## 8 실습 35 해답
+{{file:practice/answers/08_35_my_health_answer/my_health.py}}
+{{shell:practice/03_make|py 35_make_it_check.py ..\answers\08_35_my_health_answer}}
+## 예상 질문의 답
+8 실습 25의 grep -c는 1입니다("125도"가 든 첫 줄만 "도"가 있음). 8 실습 26의 첫 ./hello.sh는 실행 권한이 없어 Permission denied입니다. 8 실습 27의 WSL 메모리는 이 PC 메모리의 절반 정도(7.6Gi)입니다. 8 실습 29에서 export하기 전에는 자식 bash가 MODEL을 보지 못합니다. 8 실습 32는 Windows → WSL만 연결되고 WSL → Windows의 Ollama는 연결되지 않습니다.
+## 다음 날 복습하기
+교재를 보지 말고 Ubuntu 창에서 /tmp에 폴더를 만들고, 파일 두 개에 글을 쓰고, grep으로 찾고, 지우는 명령을 순서대로 쳐 봅니다. 이어서 "OLLAMA_BASE를 바꾸면 어디로 연결되는지"와 "OLLAMA_HOST를 바꾸면 누가 연결할 수 있는지"의 차이를 한 줄씩 적어 봅니다. 막히면 [[쪽:8 WSL Ubuntu와 Linux 기본 명령]]과 [[쪽:8 환경 변수와 포트와 네트워크]]의 설명을 다시 읽습니다.
+## 36권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음 37권은 8-7 다른 프로그램에서 로컬 AI 호출과, 9번 영역의 9-1 JavaScript의 함수·배열·객체입니다.

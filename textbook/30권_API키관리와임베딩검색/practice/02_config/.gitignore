@@ -1,0 +1,6 @@
+# Environments (수업 09/30: 깃 사용 시 .gitignore에 추가)
+.env
+env/
+ENV/
+env.bak/
+__pycache__/

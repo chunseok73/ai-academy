@@ -1,0 +1,227 @@
+@vol 34
+@dir 34권_로컬모델과Ollama
+@title Python 학습 34권
+@subtitle 8-1 로컬 모델과 클라우드 모델의 차이와 8-2 Ollama 모델 준비와 호출
+@python _pyenv
+@unit 8-1 = 8 로컬 모델과 클라우드 모델 | 수업 10/08의 아키텍처(Windows 앱 서버와 Linux AI 서버)·모델이 돌아가는 곳(서버, 모델 파일, 메모리)·파라미터와 양자화로 파일 크기 어림·같은 코드로 로컬과 클라우드(base_url, api_key, model)·비용(토큰 요금)과 속도(이 PC의 초당 토큰)·질문이 어디로 가는지와 개인 정보 가리기
+@unit 8-2 = 8 Ollama 모델 준비와 호출 | ollama --version, list, show, run, ps(수업 10/08)·requests로 첫 호출(t01)·Ollama 고유 API /api/chat과 options, 시간 정보(나노초)·keep_alive로 모델 올리고 내리기·스트리밍(수업 10/13 ask_llm_stream)·OllamaError로 알아보기 쉬운 오류 안내
+
+7번 영역에서는 이 PC의 Ollama를 "OpenAI와 같은 모양의 주소"로만 불렀습니다. 8번 영역은 그 Ollama 자체를 들여다봅니다. 이번 권의 8-1은 **로컬 모델과 클라우드 모델이 무엇이 다른지**를 숫자로 비교합니다. 모델이 이 PC의 어디에서 돌아가는지, 얼마나 빠른지, 질문 글이 어디로 가는지를 직접 확인합니다. 8-2는 **Ollama 명령과 API**로 모델을 준비하고 부르는 방법입니다. requests만으로 부르고, 응답에 든 시간 정보를 읽고, 모델을 메모리에 올리고 내리며, 서버가 꺼졌을 때 알아보기 쉬운 안내를 냅니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+8-1: 로컬과 클라우드의 차이(비용, 속도, 개인 정보, 모델 크기), 파라미터 수와 양자화(4비트), 메모리 크기, base_url·api_key·model, 가정 단가로 요금 계산, 주소로 보내는 곳 가리기(ipaddress, urlparse), 정규식으로 메일·전화 가리기. 8-2: ollama 명령(--version, list, show, run, ps), requests.post, /v1/chat/completions와 /api/chat, options(temperature, seed, num_predict, num_ctx), 나노초 시간 값, keep_alive, /api/ps, 스트리밍(SSE), 예외 클래스로 오류 안내.
+## 준비 확인
+**필요한 환경** 이 권은 새로 설치하거나 내려받은 것이 없습니다. 수업 10/08에 설치한 Ollama(이 PC는 0.40.23)와 이미 받아 둔 모델 qwen2.5:7b-instruct-q4_K_M, llama3.2, bge-m3, 그리고 15권부터 쓴 requests를 씁니다. Ollama 설치 파일은 ollama.com/download에서 받습니다(수업 기록 기준).
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자는 이 PC의 Python 3.14.5, Ollama 0.40.23(NVIDIA GPU 없이 CPU만)으로 실제 실행해 붙인 결과입니다. △ 표시는 이 PC에서 확인하지 못한 내용입니다. LLM의 답과 걸린 시간은 실행할 때마다, PC마다 다릅니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 8 실습 1~4 | practice/01_local (ollama_lib.py는 함께 쓰는 도우미) |
+| 8 실습 5~10 | practice/02_ollama (ollama_lib.py는 01_local과 같은 파일) |
+| 8 실습 11 | practice/01_fill/11_fill.py |
+| 8 실습 12 | practice/03_make에 my_ollama.py를 만들고, 확인은 practice/03_make/12_make_it_check.py |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+> 관련 수업 기록: Slack 10/08(Ollama 설치, 모델 목록, ollama pull·list·run·ps, t01_llm_first_call, t02_prompt_compare), 10/13(rag.py의 OllamaError, ask_llm_stream), 10/14(WSL의 Ollama 설정 OLLAMA_KEEP_ALIVE). 8번 영역은 실습 번호를 8 실습 1부터 새로 셉니다.
+?? 수업의 nvidia-smi(GPU 확인)와 "48%/52% CPU/GPU" 결과는 이 PC에 NVIDIA GPU가 없어 확인하지 못했습니다. 수업 모델 목록 중 llama3.1:8b, gemma3:4b, exaone3.5:7.8b는 받지 않았습니다. 클라우드 API(OpenAI 등)는 키와 요금이 필요해 실제로 보내지 않았고, Ollama의 클라우드 모델과 로그인(ollama signin)도 쓰지 않았습니다.
+
+# 8 로컬 모델과 클라우드 모델
+수업 10/08은 아키텍처 그림으로 시작했습니다. 사용자 화면(프런트엔드)과 업무 서버(백엔드)가 있고, AI 기능은 FastAPI를 거쳐 Windows 앱 서버와 **Linux AI 서버의 로컬 모델**이 맡습니다. 회사 문서를 다루는 AI를 회사 안 컴퓨터에서 돌리는 구조입니다. 클라우드 모델은 반대로, 질문을 인터넷 너머 회사(OpenAI 등)의 서버로 보내 답을 받습니다.
+|@ 2 | 4 | 4 |
+| 비교 | 로컬 모델 (Ollama) | 클라우드 모델 (API) |
+| 돌아가는 곳 | 내 PC·회사 서버의 CPU/GPU와 메모리 | 모델 회사의 서버 |
+| 비용 | 호출 요금 없음. 대신 컴퓨터와 전기 | 토큰 수만큼 요금 |
+| 속도 | 내 컴퓨터 성능에 달림 | 대체로 빠름. 인터넷이 필요 |
+| 질문 글 | 밖으로 나가지 않음 | 회사 밖 서버로 나감 |
+| 모델 크기 | 메모리에 들어가는 크기까지 (이 PC는 7B 정도) | 매우 큰 모델도 씀 |
+| 준비 | 설치와 모델 받기 | API 키와 결제 |
+## 8 실습 1 로컬 모델은 어디에서 돌아가나
+Ollama 서버의 버전, 받아 둔 모델 목록, 이 PC의 CPU와 메모리를 출력하고, 모델 파일 크기를 어림해 이 PC 메모리에 들어가는지 봅니다.
+{{file:practice/01_local/ollama_lib.py}}
+{{file:practice/01_local/01_where_it_runs.py}}
+## 결과 예상과 실행
+qwen2.5는 파라미터(모델 안의 숫자)가 76억 개입니다. 숫자 하나를 4비트(0.5바이트) 남짓으로 저장하면 파일이 몇 GB일지 예상합니다.
+{{run:practice/01_local/01_where_it_runs.py}}
+## 개념과 원리
+Ollama는 이 PC 안에서 도는 **모델 서버 프로그램**이고, localhost:11434로 요청을 받습니다. 받아 둔 모델은 파일이고, 부를 때 이 PC의 메모리에 올라가 CPU(또는 GPU)로 계산합니다. 그래서 로컬 모델의 한계는 **메모리 크기**입니다.
+파일 크기는 "파라미터 수 × 숫자 하나에 쓰는 비트 ÷ 8"로 어림합니다. 7.6B는 76억(B는 billion, 10억)이고, Q4_K_M 양자화는 숫자 하나를 평균 5비트 남짓으로 저장합니다. 그래서 약 4.6GB로 어림되고 실제 파일은 4.7GB입니다. 같은 모델을 16비트로 저장하면 15GB가 넘어 이 PC 메모리에 거의 꽉 차고, 70B 모델은 4비트로 줄여도 40GB가 넘습니다. 양자화는 정확도를 조금 잃는 대신 크기를 1/3 정도로 줄여, 보통 PC에서도 7B 모델을 돌릴 수 있게 합니다. 기준 "메모리의 60%보다 작으면 들어감"은 Windows와 다른 프로그램이 쓸 몫을 남긴 어림입니다. bge-m3는 글을 만드는 모델이 아니라 임베딩 모델(30권)이라 16비트(F16) 그대로입니다.
+> 바꿔 보기: (4)의 목록에 ("3B, 4비트", 3.2e9, 4.85)를 더해, llama3.2의 실제 크기(목록의 2.0GB)와 비교합니다.
+
+## 8 실습 2 같은 코드, 두 곳
+29~33권의 코드는 모두 OpenAI 라이브러리에 Ollama 주소를 넣은 것이었습니다. 같은 코드로 클라우드 모델을 부르려면 무엇을 바꾸면 되는지 봅니다. 클라우드 쪽은 키와 요금이 필요하므로, 기본으로는 **보내지 않고 무엇을 어디로 보낼지만** 출력합니다.
+{{file:practice/01_local/02_same_code_two_places.py}}
+## 결과 예상과 실행
+{{run:practice/01_local/02_same_code_two_places.py}}
+## 개념과 원리
+두 곳의 차이는 base_url(보내는 주소), api_key(키), model(모델 이름) 세 값뿐이고, 요청과 답의 모양은 같습니다. 그래서 7번 영역처럼 로컬로 만들어 두고, 나중에 설정만 바꿔 클라우드 모델로 옮기거나 그 반대로 할 수 있습니다. Ollama는 키를 검사하지 않아 "ollama"처럼 아무 글이나 넣고, 클라우드 키는 30권 7 실습 9처럼 .env에만 두고 코드와 출력에 적지 않습니다. 이 파일은 키가 있어도 `--cloud`를 직접 붙이지 않으면 보내지 않게 했습니다. 질문 글이 밖으로 나가는 일은 **사람이 정해서** 해야 하기 때문입니다.
+
+## 8 실습 3 비용과 속도
+같은 질문 하나에 이 PC가 몇 초 걸리는지 재고, 하루 1000번 묻는 경우를 클라우드 요금(가정 단가)과 비교합니다.
+{{file:practice/01_local/03_cost_and_speed.py}}
+## 결과 예상과 실행
+답 하나에 몇 초가 걸릴지, 하루 1000번이면 이 PC 한 대로 몇 시간이 걸릴지 예상합니다.
+{{run:practice/01_local/03_cost_and_speed.py}}
+## 개념과 원리
+이 PC는 GPU 없이 CPU로 돌아서, qwen2.5 7B가 초당 10토큰 안팎을 만듭니다. 답 하나에 몇 초에서 십여 초가 걸리고, 하루 1000번을 하나씩 처리하면 몇 시간이 걸립니다. 클라우드는 가정 단가로 계산하면 하루 수백 원 정도이고, 질문이 길거나 답이 길수록 토큰 수에 비례해 늘어납니다.
+정리하면 **로컬은 호출 요금이 없는 대신 시간(컴퓨터 성능)이 비용**이고, **클라우드는 빠르고 큰 모델을 쓰는 대신 토큰마다 요금**을 냅니다. 사람이 적고 문서가 민감하면 로컬, 사용자가 많고 빠른 답이 중요하면 클라우드나 GPU 서버를 고릅니다. 수업 10/14의 OLLAMA_NUM_PARALLEL처럼 동시에 여러 요청을 처리하게 하거나 GPU를 쓰면 로컬도 빨라집니다.
+?? 단가 PRICE_IN, PRICE_OUT은 계산 연습용으로 정한 값이며 실제 가격이 아닙니다. 실제 요금은 각 회사의 가격 안내에서 확인합니다.
+
+## 8 실습 4 내 질문은 어디로 가나
+주소(base_url)를 보고 질문이 이 PC, 사내망, 외부 중 어디로 가는지 가리고, 외부로 갈 때는 메일 주소와 전화번호를 가린 뒤 보냅니다. 실제로 보내지는 않습니다.
+{{file:practice/01_local/04_where_data_goes.py}}
+## 결과 예상과 실행
+192.168.1.250(수업 10/14의 WSL AI 서버 주소)은 어디로 분류될지 예상합니다.
+{{run:practice/01_local/04_where_data_goes.py}}
+## 개념과 원리
+localhost와 127.0.0.1은 **자기 자신(loopback)**이라 질문이 이 PC를 떠나지 않습니다. 192.168.x.x, 10.x.x.x 같은 **사설 주소**는 회사·집 안의 다른 컴퓨터입니다(수업 10/14에서 WSL의 Ollama를 192.168.1.250으로 불렀습니다). 그 밖의 주소는 인터넷 너머이므로 개인 정보와 회사 비밀이 밖으로 나갑니다. `ipaddress.ip_address(host)`가 is_loopback, is_private로 이것을 알려 줍니다. 가리기는 정규식(14권)으로 했습니다. 실제 서비스에서는 가릴 대상(사번, 설비 번호, 고객 이름 등)을 회사 규칙으로 정해야 합니다.
+> 바꿔 보기: 질문에 "사번 A12345"를 넣고, mask()에 사번을 가리는 줄을 하나 더해 봅니다.
+
+# 8 Ollama 모델 준비와 호출
+## 8 실습 5 ollama 명령
+수업 10/08 순서대로 터미널에서 Ollama를 확인합니다. `ollama --version`(버전), `ollama list`(받아 둔 모델), `ollama show`(모델 정보)입니다.
+{{shell:practice/02_ollama|ollama --version}}
+{{shell:practice/02_ollama|ollama list}}
+{{shell:practice/02_ollama|ollama show qwen2.5:7b-instruct-q4_K_M}}
+수업은 이어서 `ollama pull 모델`로 모델을 받고(이 권에서는 받지 않음), `ollama run 모델`로 대화했습니다. `ollama run`에 질문을 함께 쓰면 한 번 답하고 끝납니다. 출력에 회전 표시(제어 문자)가 섞여서, 파이썬으로 실행하고 지운 결과를 붙였습니다.
+{{file:practice/02_ollama/05_run_once.py}}
+{{run:practice/02_ollama/05_run_once.py}}
+ollama run은 temperature를 정하지 않으므로 실행할 때마다 답이 다릅니다. 작은 모델(llama3.2)은 한국어 답에 다른 나라 말을 섞기도 합니다. 결과를 비교하거나 프로그램에서 쓸 때는 8 실습 6, 7처럼 API에 temperature와 seed를 정해 부릅니다.
+## 개념과 원리
+`ollama show`의 architecture는 모델 구조, parameters는 파라미터 수, context length는 한 번에 읽을 수 있는 최대 토큰 수, quantization Q4_K_M은 **4비트 양자화**(숫자를 4비트 남짓으로 줄여 저장)입니다. Capabilities의 completion은 글 만들기, tools는 도구 호출(33권 7 실습 48)을 할 수 있다는 뜻입니다. System에 적힌 글은 모델에 기본으로 들어가는 system 메시지입니다(29권에서 빈 질문도 토큰이 든 이유). 모델 파일은 사용자 폴더 아래 .ollama\models(C:\Users\<사용자>\.ollama\models\blobs)에 있습니다.
+|@ 3 | 7 |
+| 명령 | 하는 일 (수업 10/08) |
+| ollama pull 모델 | 모델 받기 (이 PC는 qwen2.5 4.7GB, llama3.2 2.0GB, bge-m3 1.2GB) |
+| ollama list | 받아 둔 모델 목록 |
+| ollama show 모델 | 모델 정보 (구조, 파라미터, 문맥 길이, 양자화) |
+| ollama run 모델 | 대화. 질문 뒤 /bye로 끝냄 |
+| ollama ps | 지금 메모리에 올라간 모델과 CPU/GPU 비율 |
+| ollama stop 모델 | 메모리에서 내림 |
+| ollama rm 모델 | 모델 파일 지우기 (이 권에서는 실행하지 않음) |
+
+## 8 실습 6 requests로 첫 호출
+수업 t01처럼 openai 라이브러리 없이, 웹 요청(HTTP POST)만으로 LLM을 부릅니다. 주소는 OpenAI와 같은 모양인 /v1/chat/completions입니다.
+{{file:practice/02_ollama/06_first_call_requests.py}}
+## 결과 예상과 실행
+{{run:practice/02_ollama/06_first_call_requests.py}}
+## 개념과 원리
+openai 라이브러리가 하던 일은 결국 **JSON을 담은 HTTP POST** 하나입니다. requests.post(URL, json=data)가 사전을 JSON 글로 바꿔 보내고, response.json()이 받은 JSON 글을 사전으로 바꿉니다. 그래서 답은 사전의 키를 따라 `["choices"][0]["message"]["content"]`로 꺼냅니다(openai 라이브러리는 같은 것을 `.choices[0].message.content`로 꺼냄). 상태 코드 200은 성공이라는 뜻입니다. usage의 cached_tokens는 바로 전에 같은 앞부분을 읽은 적이 있어 다시 계산하지 않은 토큰 수입니다.
+qwen2.5는 temperature 0에서 이 질문에 중국어를 섞어 답한 적이 있어서(29권에서도 봄), system 메시지로 "반드시 한국어로만 답하세요."를 넣었습니다. 모델의 버릇은 프롬프트로 고칩니다.
+
+## 8 실습 7 Ollama 고유 API
+Ollama에는 /v1 말고 **고유 API**(/api/chat, /api/generate, /api/tags, /api/ps 등)도 있습니다. 고유 API는 옵션을 더 자세히 줄 수 있고, 응답에 시간 정보가 들어 있습니다.
+{{file:practice/02_ollama/07_native_api.py}}
+## 결과 예상과 실행
+{{run:practice/02_ollama/07_native_api.py}}
+## 개념과 원리
+고유 API는 `"stream": False`를 넣지 않으면 답을 조각으로 여러 줄 보내므로, 한 번에 받으려면 꼭 넣습니다. 옵션은 options 사전에 넣습니다. num_predict는 만들 최대 토큰 수(/v1의 max_tokens), num_ctx는 한 번에 읽을 문맥 길이입니다(ollama ps의 CONTEXT 4096). 바로 앞 실습에서 같은 모델을 불렀으므로 불러오기 시간(load_duration)은 거의 0초입니다.
+시간 값은 **나노초**(10억분의 1초)라서 10억으로 나눠 초로 바꿉니다. 질문 읽기(prompt_eval)는 짧고, 대부분의 시간은 **답을 한 토큰씩 만드는 데(eval)** 듭니다. 그래서 답이 길수록 오래 걸리고, 짧은 답이 필요하면 프롬프트로 짧게 답하게 하거나 num_predict를 줄입니다. done_reason이 stop이면 스스로 답을 끝낸 것이고, length이면 num_predict에서 잘린 것입니다.
+|@ 3 | 4 | 4 |
+| 비교 | /v1/chat/completions | /api/chat |
+| 모양 | OpenAI와 같음 (openai 라이브러리로도) | Ollama만의 모양 |
+| 옵션 | temperature, seed, max_tokens | options 안에 temperature, seed, num_predict, num_ctx 등 |
+| 답 꺼내기 | choices[0].message.content | message.content |
+| 토큰 수 | usage | prompt_eval_count, eval_count |
+| 시간 정보 | 없음 | load_duration, eval_duration 등 (나노초) |
+| 스트리밍 기본값 | False | True |
+
+## 8 실습 8 모델을 메모리에 올리고 내리기
+모델은 처음 부를 때 파일에서 메모리로 올라가고(불러오기), 한동안 메모리에 머뭅니다. 모두 내린 뒤 작은 모델(llama3.2)을 두 번 불러 불러오기 시간을 비교하고, `/api/ps`(ollama ps와 같은 정보)로 메모리 상태를 봅니다.
+{{file:practice/02_ollama/08_keep_alive.py}}
+## 결과 예상과 실행
+1번째와 2번째 호출 중 어느 쪽의 불러오기 시간이 길지 예상합니다.
+{{run:practice/02_ollama/08_keep_alive.py}}
+## 개념과 원리
+처음에는 메모리에 아무 모델도 없어서 1번째 호출은 **모델 파일을 메모리에 올리는 시간**(load_duration, 몇 초)이 더 들었습니다. 2번째는 이미 올라가 있어 불러오기가 거의 0초입니다. 큰 모델일수록 불러오기가 오래 걸립니다(qwen2.5는 llama3.2보다 깁니다).
+`/api/ps`의 size_vram은 GPU 메모리에 올라간 크기입니다. 이 PC는 0이라 **100% CPU**입니다. 수업 PC는 GPU가 있어 "48%/52% CPU/GPU"처럼 나뉘었습니다. 기본으로는 마지막 호출 뒤 5분이 지나면 내려가고, 요청에 keep_alive를 주면 시간을 바꿉니다. 0이면 바로 내리고, 수업 10/14의 OLLAMA_KEEP_ALIVE=-1은 계속 둡니다. 계속 두면 첫 답이 빠르지만 그동안 메모리를 차지합니다.
+llama3.2의 답은 내용을 확인해 보세요. 작은 모델은 빠르지만 LOTO(잠금·표지) 같은 현장 용어를 엉뚱하게 설명하기도 합니다. 속도만 보고 모델을 고르면 안 되는 이유입니다.
+
+## 8 실습 9 스트리밍
+ChatGPT 화면처럼 답이 글자 단위로 나타나게 하려면, 다 만들어질 때까지 기다리지 않고 **조각(토큰)으로 받습니다**. 수업 10/13 rag.py의 ask_llm_stream을 줄인 것입니다.
+{{file:practice/02_ollama/09_stream.py}}
+## 결과 예상과 실행
+{{run:practice/02_ollama/09_stream.py}}
+실행 직후 `ollama ps`로 보면 qwen2.5가 메모리에 올라가 있고, 이 PC는 100% CPU로 돌았습니다.
+{{shell:practice/02_ollama|ollama ps}}
+## 개념과 원리
+body의 `"stream": True`는 모델 서버에게 "조각으로 보내 달라"는 말이고, `requests.post(..., stream=True)`는 requests에게 "다 받을 때까지 기다리지 말고 오는 대로 읽게 해 달라"는 말입니다(수업 주석). 조각은 `data: {...}` 줄로 오고, 마지막에 `data: [DONE]`이 옵니다. 이런 방식을 SSE(Server-Sent Events)라고 합니다. 조각 하나는 대개 한두 글자(토큰 하나)입니다.
+전체 시간은 스트리밍을 해도 줄지 않습니다. 대신 **첫 조각이 오는 시간**이 짧아서, 사람은 답이 바로 시작되는 것을 봅니다. 화면에서는 print의 end=""와 flush=True로 받은 조각을 바로 이어 찍어 글자가 차례로 나타납니다(교재의 결과 상자에는 다 끝난 모습이 찍혔습니다). 시작 전에 /api/generate에 model만 보내 모델을 미리 올려 두었으므로, 첫 조각까지의 시간은 질문을 읽는 시간입니다.
+
+## 8 실습 10 사고 나기 쉬운 경우
+수업 10/13은 "모델 서버가 꺼져 있거나 모델이 없을 때"를 **발표 당일 사고 1순위**로 꼽고, traceback 대신 할 일을 알려 주는 OllamaError를 만들었습니다. ollama_lib.py의 call()이 그 일을 합니다.
+{{file:practice/02_ollama/10_errors.py}}
+## 결과 예상과 실행
+{{run:practice/02_ollama/10_errors.py}}
+## 개념과 원리
+requests는 서버가 꺼져 있으면 ConnectionError를, 시간이 넘으면 Timeout을 냅니다. Ollama는 없는 모델에 404와 `{"error": "model '...' not found"}`를 돌려줍니다. call()은 이것들을 잡아 **무엇을 하면 되는지**(Ollama 켜기, ollama pull)가 적힌 OllamaError 하나로 바꿉니다. 화면이나 API에서는 이 메시지만 보여 주면 됩니다. Timeout을 ConnectionError보다 먼저 검사한 이유는, 연결 시간 초과(ConnectTimeout)가 두 가지 모두에 해당하기 때문입니다.
+"qwen2.5:7b"처럼 태그가 조금만 달라도 다른 모델입니다. 이름은 `ollama list`에서 복사해 씁니다. 대기 시간(timeout)은 CPU로 긴 답을 만들 때를 생각해 넉넉히 줍니다(이 교재는 300초, 수업은 180초).
+?? 수업 10/14는 WSL Ubuntu의 Ollama에 OLLAMA_HOST=0.0.0.0:11434(다른 PC의 요청 받기), OLLAMA_KEEP_ALIVE=-1(모델을 계속 메모리에), OLLAMA_NUM_PARALLEL=2(동시 처리 2개)를 설정했습니다. WSL과 환경 변수는 8-5, 8-6에서 다룹니다. 이 권에서는 설정하지 않았습니다.
+
+# 8 응답 시간 계산 빈칸을 완성하기
+## 8 실습 11 시간과 속도 계산하기
+빈칸 두 줄을 고쳐, Ollama 응답의 시간 값을 "초"로, 속도를 "초당 토큰"으로 바르게 출력하세요. resp는 이 PC에서 llama3.2에 처음 물었을 때 받은 값이라 Ollama가 없어도 실행됩니다.
+{{file:practice/01_fill/11_fill.py}}
+## 처음 상태로 실행하면
+시간이 수십억 초로 나오고, 속도는 0.0토큰입니다.
+{{run:practice/01_fill/11_fill.py}}
+## 완성 조건
+|@ 3 | 4 | 3 |
+| 줄 | 나와야 하는 결과 | 내 결과 |
+| load_duration | 4.00초 |  |
+| total_duration | 7.96초 |  |
+| 속도 | 초당 17.1토큰 |  |
+막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 8 Ollama 호출 함수를 가리고 만들기
+## 8 실습 12 Ollama 호출 함수 만들기
+practice/03_make 폴더에 my_ollama.py를 만들고 OllamaError 클래스와 `ask(question, model, base, timeout)` 함수를 작성하세요. 8 실습 6~10과 ollama_lib.py를 보지 않고 씁니다.
+|@ 4 | 6 |
+| 조건 | 확인 방법 |
+| base + "/api/chat"에 stream False로 POST, 질문은 user 메시지 | 가짜 서버가 받은 요청 검사 |
+| {"answer", "tokens", "seconds", "tok_per_s"} 사전을 돌려줌 (answer는 앞뒤 공백 없앰) | 값 검사 |
+| seconds는 eval_duration(나노초)을 초로, 소수 둘째 자리까지 | 4000000000 -> 4.0 |
+| 응답 코드 404이면 OllamaError, 메시지에 "ollama pull 모델" | 없는 모델로 검사 |
+| 서버에 연결할 수 없으면 OllamaError, 메시지에 "연결" | 아무도 듣지 않는 포트로 검사 |
+확인 스크립트는 이 PC 안에 잠깐 띄운 **가짜 Ollama 서버**로 검사하므로 진짜 Ollama가 꺼져 있어도 됩니다. 자세한 조건은 practice/03_make/README.md에 있습니다. 다 만든 뒤 `py 12_make_it_check.py`(다른 폴더의 my_ollama.py는 `py 12_make_it_check.py 폴더`)로 확인합니다. 아직 만들지 않았으면 이렇게 나옵니다.
+{{run:practice/03_make/12_make_it_check.py}}
+## 스스로 확인하기
+1. 확인 스크립트가 여덟 항목 모두 O와 "성공"을 출력하나요?
+2. 내 ask()로 진짜 Ollama에 물어, 8 실습 7과 비슷한 초당 토큰이 나오나요?
+3. 더 해 보기: ask()에 model을 바꿔 qwen2.5와 llama3.2의 tok_per_s를 비교하고, 답의 품질도 함께 적어 봅니다(32권 7 실습 36).
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 8 실습 11 빈칸 힌트
+1. 1초는 1,000,000,000(10억) 나노초입니다. 파이썬에서는 `1_000_000_000`처럼 밑줄을 넣어 읽기 쉽게 쓸 수 있습니다.
+2. 속도는 "만든 토큰 수 ÷ 답을 만든 시간(초)"입니다. eval_duration을 먼저 NS로 나눠 초로 바꿉니다.
+## 8 실습 12 혼자 만들기 힌트
+1. `requests.post(url, json=본문, timeout=timeout)`에서 연결 실패는 `requests.exceptions.ConnectionError`로 잡습니다.
+2. 404는 예외가 아니라 `r.status_code == 404`로 검사합니다. 예외를 다시 낼 때 `raise OllamaError(...) from None`이라 쓰면 원래 traceback이 함께 나오지 않습니다.
+3. 소수 자리는 `round(값, 2)`입니다.
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| ConnectionError, 연결할 수 없음 | Ollama가 꺼져 있습니다. 작업 표시줄 아이콘을 확인하거나 ollama serve를 실행합니다 |
+| model '...' not found (404) | ollama list로 이름을 확인하고, 없으면 ollama pull 모델 (오타 주의: qwen2.5:7b와 qwen2.5:7b-instruct-q4_K_M은 다른 모델) |
+| 첫 호출만 아주 느림 | 모델 불러오기 시간입니다. keep_alive로 메모리에 오래 둡니다 (8 실습 8) |
+| /api/chat에서 json() 오류 Extra data | 고유 API는 기본이 스트리밍입니다. "stream": False를 넣습니다 |
+| 답에 중국어가 섞임 | system 메시지로 "한국어로만 답하세요"를 넣습니다 (8 실습 6) |
+| 스트리밍 한글이 깨짐 | res.encoding = "utf-8" (8 실습 9) |
+| 컴퓨터가 매우 느려지고 답이 늦음 | 모델이 메모리보다 큽니다. 더 작은 모델이나 4비트 양자화 모델을 씁니다 (8 실습 1) |
+| ollama run 출력에 이상한 글자 | 회전 표시용 제어 문자입니다. 프로그램에서는 API를 씁니다 |
+
+# 해답과 다음 학습
+## 8 실습 11 해답
+{{file:practice/answers/08_11_fill_answer.py}}
+{{run:practice/answers/08_11_fill_answer.py}}
+## 8 실습 12 해답
+{{file:practice/answers/08_12_my_ollama_answer/my_ollama.py}}
+{{shell:practice/03_make|py 12_make_it_check.py ..\answers\08_12_my_ollama_answer}}
+## 예상 질문의 답
+8 실습 1의 qwen2.5 4비트는 약 4.6GB로 어림되고, 실제 파일은 4.7GB입니다. 8 실습 4의 192.168.1.250은 사설 주소라 "사내망"입니다. 8 실습 8의 1번째 호출은 모델을 불러오는 시간이 더 들어 2번째보다 느립니다.
+## 다음 날 복습하기
+교재를 보지 말고 로컬 모델과 클라우드 모델의 차이를 비용, 속도, 개인 정보, 모델 크기 네 가지로 적어 봅니다. 이어서 빈 파일에 requests로 /api/chat을 부르고 eval_count와 eval_duration으로 초당 토큰을 출력하는 코드를 다시 작성합니다. 막히면 [[쪽:8 로컬 모델과 클라우드 모델]]과 [[쪽:8 Ollama 모델 준비와 호출]]의 설명을 다시 읽습니다.
+## 34권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음 35권은 8-3 ChromaDB를 활용한 로컬 RAG, 8-4 CPU·GPU·메모리와 실행 상태 확인입니다.

@@ -1,0 +1,22 @@
+/* 39권 · 기본 글꼴과 여백 */
+body {
+  margin: 0;
+  font-family: 'Malgun Gothic', system-ui, sans-serif;
+  font-size: 16px;
+  color: #222;
+  background: #fff;
+}
+#root {
+  padding: 8px 20px;
+}
+button, input, select, textarea {
+  font: inherit;
+  margin: 2px;
+}
+nav a {
+  margin-right: 10px;
+}
+a.active {
+  font-weight: bold;
+  color: crimson;
+}

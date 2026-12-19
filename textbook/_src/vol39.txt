@@ -1,0 +1,297 @@
+@vol 39
+@dir 39권_state폼목록과라우팅상태관리
+@title Python 학습 39권
+@subtitle 9-4 state 이벤트 폼 목록과 9-5 라우팅과 상태 관리
+@python _pyenv
+@clean practice/02_react/r02-state/dist
+@exclude node_modules dist
+@unit 9-4 = 9 state와 이벤트와 폼과 목록 | useState와 다시 그리기(수업 10/19 React-state변경)·state로 보이는 화면 고르기·폼 제출과 event.target(React-폼)·제어 컴포넌트 value와 onChange·목록 state를 새 배열로 바꾸기(React-아이템추가)·게시판 목록, 쓰기, 보기, 수정, 삭제(수업 10/20 r07-board)
+@unit 9-5 = 9 라우팅과 훅과 상태 관리 | react-router의 Routes, Route, Link, NavLink, Outlet, useParams, useSearchParams(수업 10/20 r02-router)·useEffect와 생명주기, JSON 받기(r03_life)·useRef, useCallback, memo(r04-hook)·zustand 저장소(r05-zustand)·Redux Toolkit slice, store, Provider(r06-redux)
+
+38권의 9-3에서 React 컴포넌트를 만들고 props로 값을 넘겼습니다. 그런데 지금까지의 화면은 한 번 그리면 그대로였습니다. 이번 권의 9-4는 **state**입니다. 버튼을 누르거나 글을 입력하면 값이 바뀌고, React가 화면을 다시 그립니다. 수업 10/19 오후의 폼과 목록, 10/20의 게시판(r07-board)까지 만듭니다. 9-5는 수업 10/20 오전의 r02~r06 프로젝트입니다. 주소에 따라 화면을 바꾸는 **react-router**, 화면이 뜬 뒤에 할 일을 맡기는 **useEffect** 같은 훅, 여러 컴포넌트가 같은 값을 나눠 쓰는 **zustand**와 **Redux**를 봅니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+9-4: useState(지금 값과 바꾸는 함수), 다시 그리기(render), 보통 변수와의 차이, 바꾼 값이 보이는 때, 함수형 업데이트, state로 보여 줄 컴포넌트 고르기, 자식에게 바꾸는 함수 넘기기, form의 onSubmit과 preventDefault, event.target으로 입력칸 읽기(비제어), value와 onChange(제어 컴포넌트), 배열과 객체 state는 새로 만들어 넘기기(펼침 ...와 filter, map), 게시판의 mode state. 9-5: react-router(BrowserRouter와 HashRouter, Routes, Route, index, *, Link, NavLink, Outlet, useLocation, useSearchParams, useParams), useEffect와 의존성 배열, 정리 함수, useEffect 안의 fetch, public 폴더의 JSON, useRef(값 상자, 태그 잡기), useCallback과 memo, zustand(create, set, get, getState), Redux Toolkit(createSlice, configureStore, Provider, useSelector, useDispatch, action).
+## 준비 확인
+**새로 내려받은 것** 9-5에서 쓰는 라이브러리 네 개를 npm 저장소에서 받았습니다: react-router 8.5.5, zustand 5.1.0, @reduxjs/toolkit 2.16.0, react-redux 9.3.1(부속 immer, redux, reselect 등을 합쳐 14개). 수업은 프로젝트마다 `npm create vite`를 다시 했지만, 이 교재는 38권의 r01-base를 복사한 프로젝트 하나(practice/02_react/r02-state)에 모았습니다. 받은 패키지는 그 프로젝트의 node_modules(87MB)에만 있고 ZIP에는 넣지 않았습니다. npm audit은 끄고 받았습니다. 파이썬 쪽은 새로 설치한 것이 없습니다.
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자는 이 PC의 Node.js 24.22.0과 Microsoft Edge로 실제 실행해 붙인 결과입니다. 버튼을 누르는 화면은 `npm run build`로 만든 결과를 Edge(화면 없이)로 열고, 교재용 도우미(src/bookAuto.js)가 사람 대신 누르고 입력한 뒤 캡처했습니다. △ 표시는 이 PC에서 확인하지 못한 내용입니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 9 실습 26~31 | practice/02_react/r02-state/src/examples, src/components, src/board |
+| 9 실습 32~38 | r02-state/src/router, src/hooks, src/store, tools/store_demo.mjs |
+| 9 실습 39 | r02-state/src/practice/Fill39.jsx, 확인은 tools/39_fill_check.mjs |
+| 9 실습 40 | r02-state/src/practice/MyStudyApp.jsx를 만들고, 확인은 tools/40_make_it_check.mjs (설명은 practice/03_make/README.md) |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+> 관련 수업 기록: Slack 10/19(오후: React-state변경, React-폼, React-아이템추가), 10/20(오전: r02-router, r03_life, r04-hook, r05-zustand, r06-redux, r07-board 코드 분석). 실습 번호는 38권에 이어 9 실습 26부터입니다.
+?? 다음은 실행하지 않았습니다: 수업 r03_life의 RemoteFetcher(외부 api.randomuser.me 호출), 크롬 확장 React Developer Tools, `npm run dev` 개발 서버를 브라우저로 직접 보기(교재는 같은 코드를 빌드해 캡처), BrowserRouter로 개발 서버에서 주소 바꾸기(교재는 HashRouter), alert 창(캡처할 때는 도우미가 Console 기록으로 바꿈), StrictMode의 두 번 그리기.
+
+# 9 state와 이벤트와 폼과 목록
+props는 부모가 주는 값이라 자식이 바꿀 수 없었습니다. 컴포넌트가 **스스로 기억하고 바꾸는 값**이 **state**입니다. state를 바꾸면 React가 그 컴포넌트 함수를 **다시 불러** 화면을 새로 그립니다. 이번 장의 모든 예제는 "이벤트가 일어남 → state를 바꿈 → 다시 그려짐"의 반복입니다.
+## 9 실습 26 useState와 다시 그리기
+39권 프로젝트 r02-state는 38권의 r01-base 폴더를 복사해 이름을 바꾸고(node_modules와 dist는 지움, package.json의 name을 r02-state로), 9-5에서 쓸 라이브러리를 더한 것입니다.
+```
+PS practice\02_react\r02-state> npm install
+PS practice\02_react\r02-state> npm install react-router zustand @reduxjs/toolkit react-redux
+added 14 packages in 7s
+```
+!! 두 번째 명령은 2026-12-19 이 PC에서 실행한 출력입니다(npm 저장소에서 내려받음). 이 PC에서는 r01-base의 node_modules를 함께 복사해 두어서 첫 번째 npm install은 받을 것이 없었습니다. 여러분은 ZIP을 풀고 r02-state 폴더에서 `npm install` 한 번이면 package.json에 적힌 것이 모두 받아집니다.
+{{tree:practice/02_react/r02-state}}
+{{node:practice/02_react/r02-state|npm ls --depth=0}}
+{{file:practice/02_react/r02-state/src/main.jsx}}
+{{file:practice/02_react/r02-state/src/pages.js}}
+{{file:practice/02_react/r02-state/src/examples/Ex26State.jsx}}
+## 결과 예상과 실행
+"count 올리기"를 두 번, "varNum 올리기"를 두 번, "두 번 부르기", "함수로 두 번"을 차례로 누르면 화면의 count와 varNum, Console이 어떻게 될지 예상합니다. 먼저 빌드합니다.
+{{node:practice/02_react/r02-state|npm run build -- --base=./}}
+{{console:practice/02_react/r02-state/dist/index.html?ex=26&act=c:count 올리기~c:count 올리기~c:varNum 올리기~c:varNum 올리기~c:두 번 부르기~c:함수로 두 번}}
+{{page:practice/02_react/r02-state/dist/index.html?ex=26&act=c:count 올리기~c:count 올리기~c:varNum 올리기~c:varNum 올리기~c:두 번 부르기~c:함수로 두 번|560|260}}
+주소의 `act=` 뒤는 교재용 도우미(src/bookAuto.js)에게 "이 글자의 버튼을 차례로 눌러라"라고 시키는 부분입니다. 여러분은 `npm run dev`로 http://localhost:5173/?ex=26 을 열고 직접 누르면 됩니다.
+## 개념과 원리
+`const [count, setCount] = useState(0)`는 "처음 값이 0인 state를 하나 만들고, **지금 값**(count)과 **바꾸는 함수**(setCount)를 받는다"는 뜻입니다(배열 구조 분해, 37권 9 실습 4). 이름은 마음대로지만 `값, set값` 모양으로 짓습니다. setCount(1)을 부르면 React는 그 값을 기억해 두고 Ex26State 함수를 **다시 부릅니다**. 다시 불린 함수 안에서 useState(0)은 처음 값 0이 아니라 기억한 1을 돌려줍니다. 그래서 Console에 "그리기 count=…"가 누를 때마다 찍혔습니다.
+보통 변수 varNum은 함수가 다시 불릴 때마다 `let varNum = 0`부터 시작하고, 바꿔도 React가 모르므로 화면이 그대로입니다(Console에는 1, 2). count가 다시 그려질 때 varNum은 0으로 돌아갑니다. 또 setCount는 값을 **바로 바꾸지 않습니다**. plus 안에서 setCount 다음 줄의 count는 아직 옛 값이고, 바뀐 값은 다음 그리기에서 보입니다. 그래서 "두 번 부르기"의 `setCount(count + 1)` 두 번은 둘 다 "옛 값 + 1"이라 1만 늘고, "함수로 두 번"의 `setCount((c) => c + 1)`은 앞에서 바꾼 값을 받아 이어서 계산하므로 2가 늡니다(3 → 5).
+린터(oxlint)도 이 실수를 알려 줍니다. 그리기가 끝난 뒤 보통 변수를 바꾸면 경고입니다.
+{{node:practice/02_react/r02-state|npx oxlint src/examples/Ex26State.jsx}}
+
+## 9 실습 27 state로 보이는 화면 바꾸기
+수업 10/19의 React-state변경입니다. 자식은 38권 9 실습 22처럼 링크를 누르면 부모가 준 함수를 부릅니다.
+{{file:practice/02_react/r02-state/src/components/StudyComp2.jsx}}
+{{file:practice/02_react/r02-state/src/components/HobbyComp2.jsx}}
+{{file:practice/02_react/r02-state/src/examples/Ex27Mode.jsx}}
+## 결과 예상과 실행
+"취미", 제목 "React-state변경", "학습"을 차례로 누를 때 Console을 예상합니다. 화면은 "취미"만 누른 뒤입니다.
+{{console:practice/02_react/r02-state/dist/index.html?ex=27&act=c:취미~c:React-state변경~c:학습}}
+{{page:practice/02_react/r02-state/dist/index.html?ex=27&act=c:취미|560|200}}
+## 개념과 원리
+mode라는 state 하나로 "지금 무엇을 보여 줄지"를 정합니다. 수업의 단계대로 (1) useState로 state를 만들고, (2) if 문으로 mode에 맞는 JSX를 변수 contents에 담고, (3) 바꾸는 함수를 자식에게 props(onSetMode)로 넘깁니다. 자식은 부모의 state를 직접 만질 수 없지만, 받은 함수를 부르면 부모의 setMode가 불려 부모가 다시 그려지고, 그 결과 자식도 바뀝니다. **state는 그 값을 쓰는 컴포넌트들의 가장 가까운 부모에 둔다**는 것이 React의 기본 규칙입니다(state 끌어올리기). 수업 코드에는 `(m) => {setMode(m)}`와 handleMode 두 모양이 섞여 있었는데 하는 일은 같습니다. setMode를 그대로 넘겨도 됩니다(9 실습 31).
+
+## 9 실습 28 폼 제출 받기
+수업 10/19의 React-폼입니다. 입력이 끝난 뒤 "추가"를 누를 때 값을 읽습니다.
+{{file:practice/02_react/r02-state/src/examples/Ex28Form.jsx}}
+## 결과 예상과 실행
+제목을 비운 채 "추가"를 누른 뒤, 취미를 고르고 "주짓수 대회"를 입력해 다시 누릅니다.
+{{console:practice/02_react/r02-state/dist/index.html?ex=28&act=c:추가~t:gubun=hobby~t:title=주짓수 대회~c:추가}}
+{{page:practice/02_react/r02-state/dist/index.html?ex=28&act=c:추가~t:gubun=hobby~t:title=주짓수 대회~c:추가|560|170}}
+## 개념과 원리
+form의 **onSubmit**은 제출 버튼을 누르거나 입력칸에서 Enter를 칠 때 불립니다. 브라우저는 원래 폼을 서버로 보내고 페이지를 새로 불러오는데, 그러면 state가 모두 사라지므로 `event.preventDefault()`로 막습니다. `event.target`은 그 form 태그이고, `event.target.title`처럼 **name**으로 입력칸을 찾아 `.value`를 읽습니다(16권의 document.querySelector와 같은 DOM). 이렇게 입력칸이 값을 쥐고 있다가 필요할 때 읽는 방식을 **비제어(uncontrolled)** 입력이라고 합니다. 간단한 폼에는 충분하지만, 입력하는 도중에 글자 수를 보이거나 버튼을 막으려면 다음 실습의 제어 방식이 필요합니다. 첫 번째 제출은 t가 빈 글자라서 if에 걸려 msg가 바뀌지 않았습니다.
+
+## 9 실습 29 제어 컴포넌트
+수업 r07-board의 ArticleUpdate가 쓴 방식입니다. 입력칸의 값을 state가 쥡니다.
+{{file:practice/02_react/r02-state/src/examples/Ex29Controlled.jsx}}
+## 결과 예상과 실행
+이름에 "홍길동", 제목에 "state 공부"를 입력하는 동안 아래 미리 보기와 글자 수가 어떻게 될지 예상합니다. 화면은 입력만 하고 저장하기 전입니다.
+{{page:practice/02_react/r02-state/dist/index.html?ex=29&act=t:name=홍길동~t:subject=state 공부|560|230}}
+처음 화면(이름이 빈 상태)은 브라우저 없이 그려 봅니다. 38권의 render 도구에 라우터 주소를 줄 수 있게 한 것입니다.
+{{file:practice/02_react/r02-state/tools/render.mjs}}
+{{node:practice/02_react/r02-state|node tools/render.mjs src/examples/Ex29Controlled.jsx}}
+## 개념과 원리
+`<input value={name} onChange={(event) => setName(event.target.value)} />`가 **제어 컴포넌트**입니다. 입력칸에 보이는 글자는 언제나 state name이고, 사람이 한 글자 치면 onChange가 불려 state를 바꾸고, 다시 그려지면서 입력칸에 새 글자가 보입니다. 값이 state에 있으니 미리 보기, 글자 수(`subject.length`), 비었을 때 버튼 막기(`disabled={empty}`), 버튼으로 값 바꾸기(대문자로), 저장한 뒤 비우기(`setName('')`)가 모두 쉽습니다. 처음 화면의 저장 버튼에 disabled가 붙은 것도 render 결과에서 보입니다.
+> value만 주고 onChange를 빼면 입력칸이 읽기 전용처럼 굳습니다(개발 서버 Console에 경고). 처음 값만 주고 그 뒤는 입력칸에 맡기려면 value 대신 defaultValue를 씁니다.
+
+## 9 실습 30 목록 state 바꾸기
+수업 10/19의 React-아이템추가입니다. 수업은 일부러 틀린 방법(addStudy)과 맞는 방법(addHobby)을 나란히 두었습니다.
+{{file:practice/02_react/r02-state/src/examples/Ex30Items.jsx}}
+## 결과 예상과 실행
+"학습아이템 추가"를 누르면 화면에 AWS가 나올지, 이어서 "취미아이템 추가"를 누르면 어떻게 될지 예상합니다.
+{{console:practice/02_react/r02-state/dist/index.html?ex=30&act=c:학습아이템 추가~c:취미아이템 추가}}
+{{page:practice/02_react/r02-state/dist/index.html?ex=30&act=c:학습아이템 추가~c:취미아이템 추가|560|420}}
+## 개념과 원리
+addStudy는 원래 배열에 push하고 **같은 객체**를 setItems에 넘깁니다. React는 "전의 값과 같은 객체인가(Object.is)"만 보고, 같으면 다시 그리지 않습니다. 그래서 첫 클릭 뒤 배열 안에는 AWS가 있지만(5개) 화면은 그대로였습니다. 그다음 addHobby가 **새 객체**를 넘겨 다시 그려지자, 그동안 숨어 있던 AWS가 게임과 함께 한꺼번에 나타났습니다. 이렇게 "언제 보일지 모르는" 화면이 틀린 방법의 문제입니다.
+배열과 객체 state는 **고치지 말고 새로 만들어** 넘깁니다. 더하기는 `[...배열, 새것]`, 지우기는 `배열.filter(...)`, 고치기는 `배열.map(...)`, 객체의 한 칸만 바꾸기는 `{ ...객체, 칸: 새값 }`입니다(37권 9 실습 5, 6의 펼침과 map, filter). push, splice, `배열[i] = 값`, `객체.칸 = 값`은 원래 것을 고치므로 state에 쓰지 않습니다. "수영 지우기"와 "React 이름 바꾸기"도 같은 모양입니다.
+> 학습 목록은 수업처럼 key로 순번(i)을 썼고, 취미 목록은 항목 이름을 썼습니다. 중간 항목을 지우거나 순서가 바뀌는 목록은 순번 key를 쓰면 React가 항목을 헷갈려서, 겹치지 않는 고유 값(id)이 좋습니다.
+
+## 9 실습 31 게시판 만들기
+수업 10/20의 r07-board입니다. 수업은 메뉴(navigation) 네 파일과 본문(article) 네 파일로 나눴고, 교재는 각각 한 파일에 이름 붙은 export로 모았습니다.
+{{file:practice/02_react/r02-state/src/board/navigation.jsx}}
+{{file:practice/02_react/r02-state/src/board/article.jsx}}
+{{file:practice/02_react/r02-state/src/board/BoardApp.jsx}}
+## 결과 예상과 실행
+글쓰기 → 이름, 제목, 내용 입력 → 전송 → "제목2" 보기 → 수정 → 제목을 "제목2 고침"으로 → 수정 완료 → 삭제(확인)의 순서로 누를 때 Console의 mode와 글 수를 예상합니다.
+{{console:practice/02_react/r02-state/dist/index.html?ex=31&act=c:글쓰기~t:writer=김학생~t:title=state 정리~t:content=새 배열로 넘기기~c:전송~c:제목2~c:수정~t:title=제목2 고침~c:수정 완료~c:삭제}}
+글을 전송한 직후의 목록과, 1번 글을 연 상세 화면, 2번 글을 고치는 화면입니다.
+{{page:practice/02_react/r02-state/dist/index.html?ex=31&act=c:글쓰기~t:writer=김학생~t:title=state 정리~t:content=새 배열로 넘기기~c:전송|560|230}}
+{{page:practice/02_react/r02-state/dist/index.html?ex=31&act=c:제목1|560|250}}
+{{page:practice/02_react/r02-state/dist/index.html?ex=31&act=c:제목2~c:수정~t:title=제목2 고침|560|250}}
+## 개념과 원리
+게시판의 화면은 다섯 가지(목록, 작성, 상세, 수정, 삭제)지만 주소는 하나이고, **mode라는 state가 지금 화면**을 정합니다. App은 mode에 따라 메뉴(nav)와 본문(article)을 골라 담고, 메뉴나 본문이 부모가 준 함수를 부르면 mode와 데이터 state가 바뀌어 다시 그려집니다. 데이터는 9 실습 30의 규칙대로 쓰기는 `[...boardData, 새 글]`, 수정은 map으로 그 번호만 `{ ...row, 바뀐 칸 }`, 삭제는 filter입니다. 새 글 번호는 nextIdx state로 하나씩 올립니다. 작성 폼은 비제어(9 실습 28), 수정 폼은 처음 값을 고른 글로 채운 제어 컴포넌트(9 실습 29)입니다. 내용 칸은 `whiteSpace: 'pre-wrap'`이라 줄바꿈(\n)이 그대로 보입니다.
+수업 코드와 다른 점이 하나 있습니다. 수업은 mode를 'delete'로 바꾸면 **그리는 도중에** setBoardData와 setMode를 불렀습니다. 그리기 중에 state를 바꾸면 곧바로 다시 그리기가 일어나 동작은 하지만, React가 권하지 않는 모양이고 잘못하면 무한 반복이 됩니다. 교재는 삭제 링크가 부르는 함수(onDelete) 안에서 바꾸게 했습니다. state는 **이벤트 처리 함수 안에서** 바꾸는 것이 원칙입니다.
+> 지금 게시판은 새로 고치면 처음 세 글로 돌아갑니다. state는 브라우저 메모리에만 있기 때문입니다. 다음 40권에서 FastAPI와 DB에 저장하는 서버(수업 10/20 오후 fs1_boardback)를 만들고, 그다음에 이 화면과 연결합니다.
+
+# 9 라우팅과 훅과 상태 관리
+지금까지 예제는 주소의 ?ex=번호로 골랐습니다. 실제 서비스는 /intro, /person/lee처럼 **경로**마다 화면이 다르고, 뒤로 가기도 됩니다. 이것을 맡는 것이 **라우터**입니다. 또 useState처럼 use로 시작하는 함수를 **훅(Hook)**이라고 하는데, 화면이 뜬 뒤 할 일(useEffect), 다시 그려도 남는 값(useRef) 같은 훅을 봅니다. 마지막으로 여러 컴포넌트가 같은 state를 쓸 때의 **상태 관리** 도구 zustand와 Redux를 비교합니다.
+## 9 실습 32 react-router
+수업 10/20의 r02-router입니다. 수업은 components 폴더에 한 파일씩 두었고, 교재는 화면들을 pages.jsx에 모았습니다. 사람 한 명을 보는 /person/:id 경로를 더했습니다.
+{{file:practice/02_react/r02-state/src/router/pages.jsx}}
+{{file:practice/02_react/r02-state/src/router/RouterApp.jsx}}
+## 결과 예상과 실행
+/intro, /intro/router, /aaa 에서 각각 무엇이 보일지 예상합니다. HashRouter이므로 경로는 주소의 # 뒤에 붙습니다.
+{{page:practice/02_react/r02-state/dist/index.html?ex=32|560|190|#/intro}}
+{{page:practice/02_react/r02-state/dist/index.html?ex=32&act=c:mode변경|560|260|#/intro/router}}
+{{page:practice/02_react/r02-state/dist/index.html?ex=32|560|170|#/aaa}}
+render 도구에 경로를 주면 MemoryRouter(주소창 없이 기억 속의 주소)로 그 경로에 있는 것처럼 그립니다.
+{{node:practice/02_react/r02-state|node tools/render.mjs src/router/RouterApp.jsx /person/lee}}
+## 개념과 원리
+`<Routes>` 안의 `<Route path="경로" element={<컴포넌트 />} />` 중에서 지금 주소와 맞는 것 하나를 그립니다. `path="*"`는 "나머지 모두"라서 404 화면에 씁니다. `/intro` Route 안에 Route를 넣으면 **중첩 경로**가 되고, 부모 element(CommonLayout)의 `<Outlet />` 자리에 자식 화면이 들어갑니다. `index`는 "/intro 그 자체"일 때의 자식입니다. 그래서 /intro와 /intro/router는 머리말과 꼬리말을 함께 쓰고 가운데만 다릅니다. `/person/:id`의 `:id`는 그 자리의 글자를 받는 칸이고 `useParams()`로 꺼냅니다. `useSearchParams()`는 ?mode=list 같은 쿼리 문자열을 읽고 바꿉니다("mode변경"을 누르자 주소가 ?mode=list로 바뀜).
+메뉴는 a 태그 대신 **Link**(또는 NavLink)를 씁니다. a는 페이지를 새로 불러와 state가 모두 사라지지만, Link는 주소만 바꾸고 React가 화면만 바꿉니다. NavLink는 지금 주소에 맞으면 class="active"를 붙여 줍니다(index.css에서 빨간 굵은 글씨). 수업의 TopNavi는 Home만 `<a href='/'>`로 써서 누를 때마다 새로 불러왔습니다. `end`를 주면 그 경로와 정확히 같을 때만 active입니다.
+수업 main.jsx는 `<BrowserRouter>`로 감쌌습니다. 주소가 http://localhost:5173/intro/router 처럼 깨끗하지만, 서버가 모든 경로에 index.html을 돌려줘야 합니다(개발 서버는 해 줌). 교재는 dist를 권 폴더 안에서 열어야 해서 `<HashRouter>`를 썼고, 주소는 index.html#/intro/router 모양입니다. Routes 쪽 코드는 똑같습니다.
+> react-router는 판에 따라 가져오는 이름이 달랐습니다. 예전 v6까지는 react-router-dom에서 가져왔고, 수업(v7)과 교재(v8)는 react-router에서 가져옵니다. 인터넷 예제를 볼 때 판 번호를 확인하세요.
+
+## 9 실습 33 useEffect와 생명주기
+수업 10/20 r03_life의 LifeCycle입니다. 상자를 숨기는 버튼을 더했습니다.
+{{file:practice/02_react/r02-state/src/hooks/Ex33LifeCycle.jsx}}
+## 결과 예상과 실행
+처음 화면, "좌측이동", "우측이동", "상자 숨기기"마다 (1)~(4) 가운데 무엇이 찍힐지 예상합니다.
+{{console:practice/02_react/r02-state/dist/index.html?ex=33&act=c:좌측이동~c:우측이동~c:상자 숨기기}}
+{{page:practice/02_react/r02-state/dist/index.html?ex=33&act=c:좌측이동~c:좌측이동|560|200}}
+## 개념과 원리
+컴포넌트는 화면에 **나타나고(mount), 다시 그려지고(update), 사라지는(unmount)** 일생을 가집니다. 함수 본문((1), (2))은 그릴 때마다 실행됩니다. `useEffect(함수, 의존성 배열)`에 넘긴 함수((3))는 **그려서 화면에 붙인 뒤**에 실행되고, 그 함수가 돌려준 **정리(cleanup) 함수**((4))는 다음 effect를 하기 전이나 컴포넌트가 사라질 때 실행됩니다. 의존성 배열은 "이 값이 바뀌었을 때만 다시 하라"는 목록입니다.
+|@ 3 | 6 |
+| 의존성 배열 | effect가 실행되는 때 |
+| 생략 `useEffect(f)` | 그릴 때마다 (state가 바뀔 때마다 (4)(3)) |
+| 빈 배열 `[]` | 처음 한 번만, 사라질 때 정리 |
+| `[leftCount]` | 처음, 그리고 leftCount가 바뀔 때만 |
+그래서 좌측이동(leftCount가 바뀜)에는 (1)(2)(4)(3)이, 우측이동(position만 바뀜)에는 (1)(2)만 찍혔고, 상자를 숨기자 마지막 정리 (4)가 찍혔습니다. 서버에서 자료 받기, 타이머 켜기, 이벤트 듣기처럼 **그리기와 관계없는 일**을 effect에서 하고, 타이머 끄기처럼 뒷정리를 cleanup에서 합니다.
+> 개발 서버에서 StrictMode를 켜 두면 일부러 mount → 정리 → mount를 한 번 더 해서 (3)(4)(3)이 찍힙니다. cleanup을 빠뜨린 실수를 찾게 하는 기능입니다(△ 이 교재는 StrictMode를 뺌).
+
+## 9 실습 34 useEffect로 JSON 받기
+수업 r03_life의 LocalFetcher와 json 폴더(datas.json, data1~3.json)입니다. JSON 파일은 public/json에 두었습니다.
+{{file:practice/02_react/r02-state/public/json/datas.json}}
+{{file:practice/02_react/r02-state/src/hooks/Ex34LocalFetcher.jsx}}
+## 결과 예상과 실행
+화면이 뜰 때와 "lee"를 누를 때 각각 fetch가 몇 번 일어날지 예상합니다.
+{{console:practice/02_react/r02-state/dist/index.html?ex=34&act=w:300~c:lee}}
+{{page:practice/02_react/r02-state/dist/index.html?ex=34&act=w:300~c:lee|560|300}}
+## 개념과 원리
+38권의 fetch(9 실습 14, 16)를 컴포넌트 안에서 씁니다. 처음 목록은 "화면이 뜬 뒤 한 번"이므로 `useEffect(..., [])` 안에서 받고, 받은 배열을 setDatas로 넣으면 다시 그려져 목록이 나타납니다. effect 함수 자체에는 async를 붙일 수 없어서(정리 함수 대신 Promise를 돌려주게 되므로) 안에 async 함수를 만들어 부릅니다(수업의 방법 2). 사람을 누를 때는 이벤트 처리 함수에서 then 방식으로 받았습니다(방법 1). 함수 본문에서 바로 fetch하고 set하면 "그리기 → fetch → set → 다시 그리기 → fetch…"로 끝없이 반복되므로 꼭 useEffect나 이벤트 안에서 합니다.
+`data-id={jsObj.num}`처럼 data-로 시작하는 속성은 태그에 내 값을 붙여 두는 HTML 규칙이고, `event.target.dataset.id`로 읽습니다(글자 "2"로 나옴). public 폴더의 파일 주소는 수업처럼 '/json/datas.json'으로 써도 개발 서버에서는 되지만, 교재처럼 다른 위치에서 열 수 있게 BASE_URL을 붙였습니다(38권 9 실습 23).
+?? 수업의 RemoteFetcher는 공개 API(api.randomuser.me)에서 무작위 사람 5명을 받아 표로 보였습니다. 이 PC 밖으로 요청을 보내지 않으려고 실행하지 않았습니다. 코드 모양은 LocalList와 같고 주소만 외부입니다.
+
+## 9 실습 35 useRef
+수업 r04-hook의 UseRefComp1과 UseRefComp2를 한 화면에 두었습니다.
+{{file:practice/02_react/r02-state/src/hooks/Ex35Ref.jsx}}
+## 결과 예상과 실행
+refNum을 두 번, varNum을 한 번 올린 뒤 stateNum을 올리면 첫 줄이 어떻게 될지 예상합니다. 이어서 비밀번호 칸에 abc와 abd를 넣고 확인을 두 번 누릅니다.
+{{console:practice/02_react/r02-state/dist/index.html?ex=35&act=c:refNum 올리기~c:refNum 올리기~c:varNum 올리기~c:stateNum 올리기~t:pwd1=abc~t:pwd2=abd~c:비밀번호 일치확인~c:비밀번호 일치확인}}
+{{page:practice/02_react/r02-state/dist/index.html?ex=35&act=c:refNum 올리기~c:refNum 올리기~c:varNum 올리기~c:stateNum 올리기|560|250}}
+## 개념과 원리
+`useRef(0)`은 `{ current: 0 }`인 **상자**를 주는데, 다시 그려도 같은 상자가 남습니다(보통 변수는 0으로 돌아감). 그러나 current를 바꿔도 다시 그리지 않으므로, refNum은 두 번 올려도 화면이 0이었다가 stateNum이 바뀌어 다시 그려질 때 비로소 2로 보였습니다. **화면에 보여야 하는 값은 state, 기억만 하면 되는 값(타이머 번호, 이전 값)은 ref**입니다.
+ref의 더 흔한 쓰임은 **태그를 직접 잡는 것**입니다. `<input ref={pwdRef1} />`라고 쓰면 그려진 뒤 pwdRef1.current에 그 input 태그가 들어가서, focus()로 커서를 옮기거나 value를 읽고 비울 수 있습니다. 첫 확인에서 abc와 abd가 달라 두 칸을 비웠고, 두 번째 확인은 빈 칸이라 "입력해주세요"가 나왔습니다. 화면이 뜬 뒤에야 태그가 생기므로 effect 안에서 썼습니다. 린터는 그리는 도중에 ref.current를 읽는 것(첫 줄의 refNum.current)을 경고합니다. 수업 코드 맨 위의 `/* eslint-disable react-hooks/refs */`는 그 경고를 끄는 주석이었습니다.
+
+## 9 실습 36 useCallback과 memo
+수업 r04-hook의 UseCallbackComp1, 2를 한 화면에서 비교합니다.
+{{file:practice/02_react/r02-state/src/hooks/Ex36Callback.jsx}}
+## 결과 예상과 실행
+"count 올리기"를 누르면 자식 A와 B 가운데 누가 다시 그려질지 예상합니다.
+{{console:practice/02_react/r02-state/dist/index.html?ex=36&act=c:count 올리기~c:자식A 버튼~c:자식B 버튼}}
+## 개념과 원리
+부모가 다시 그려지면 **자식도 모두 다시 그려지는** 것이 기본입니다(자식 A). `memo(컴포넌트)`로 감싸면 "받은 props가 전과 같으면 건너뛴다"가 됩니다. 그런데 함수는 부모가 그릴 때마다 **새로 만들어지는 다른 객체**라서(9 실습 30의 같은 객체 비교), memo만 쓰면 매번 props가 바뀐 것으로 보입니다. `useCallback(함수, [])`은 처음 만든 함수를 계속 돌려주므로 자식 B의 props가 같아져 다시 그리지 않았습니다. 다만 그리기는 대부분 아주 빨라서, 느린 것이 확인되기 전에는 쓰지 않아도 됩니다. 이것보다 state를 어디에 두는지가 훨씬 중요합니다.
+
+## 9 실습 37 zustand 저장소
+수업 10/20 r05-zustand입니다. 왼쪽의 기존 방식(부모 state를 props로 내려 줌)과 zustand를 한 화면에 두었습니다.
+{{file:practice/02_react/r02-state/src/store/countStore.js}}
+{{file:practice/02_react/r02-state/src/store/Ex37Zustand.jsx}}
+## 결과 예상과 실행
+아래쪽(NewComp)의 + 버튼을 여섯 번 누르고 위쪽(OldComp)의 + 버튼을 한 번 누르면 숫자가 어떻게 될지 예상합니다. 도우미의 b:5는 "화면의 다섯째 버튼"입니다.
+{{console:practice/02_react/r02-state/dist/index.html?ex=37&act=b:5~b:5~b:5~b:5~b:5~b:5~b:2}}
+{{page:practice/02_react/r02-state/dist/index.html?ex=37&act=b:5~b:5~b:5~b:5~b:5~b:5~b:2|560|330}}
+저장소는 React 화면 없이도 쓸 수 있어서, Node.js에서 직접 불러 봅니다(Redux 부분은 9 실습 38).
+{{file:practice/02_react/r02-state/tools/store_demo.mjs}}
+{{node:practice/02_react/r02-state|node tools/store_demo.mjs}}
+## 개념과 원리
+props로 state를 내리는 방식은 단계가 깊어지면 중간 컴포넌트들이 쓰지도 않는 값을 계속 전달해야 합니다(props drilling). **zustand**는 state와 바꾸는 함수를 **컴포넌트 밖의 저장소(store)**에 두고, 필요한 컴포넌트가 `useCountStore()`로 직접 꺼내 씁니다. `create((set, get) => ({ ... }))` 안에서 set은 바꾸기(넘긴 칸만 합쳐 줌), get은 지금 값 읽기입니다. 저장소의 값이 바뀌면 그 값을 쓰는 컴포넌트가 모두 다시 그려지므로 부모와 자식의 숫자가 늘 같습니다. `useCountStore((state) => state.count)`처럼 고르는 함수(selector)를 주면 그 값이 바뀔 때만 다시 그립니다.
+increase는 5에서 멈추고 alert를 띄웠습니다(Node.js에는 alert가 없어서 데모가 대신 찍음). decrease는 수업 방법 1의 모양(`set((state) => ...)`)으로 썼습니다. 이 저장소는 페이지에 하나뿐이라, 어느 컴포넌트에서 써도 같은 count입니다. OldComp의 count는 그 컴포넌트의 state라 따로 움직였습니다.
+
+## 9 실습 38 Redux Toolkit
+수업 10/20 r06-redux의 분해한 모양(App02)입니다. 수업은 react-redux와 @reduxjs/toolkit을 따로 설치했습니다.
+{{file:practice/02_react/r02-state/src/store/countSlice.js}}
+{{file:practice/02_react/r02-state/src/store/reduxStore.js}}
+{{file:practice/02_react/r02-state/src/store/Ex38Redux.jsx}}
+## 결과 예상과 실행
++, +, 10 더하기, - 를 차례로 누른 결과를 예상합니다. 위 9 실습 37의 store_demo 출력 아래쪽에서 화면 없이 dispatch한 결과도 보세요.
+{{page:practice/02_react/r02-state/dist/index.html?ex=38&act=b:2~b:2~b:4~b:1|560|170}}
+## 개념과 원리
+Redux는 "state는 저장소 하나에만, 바꾸려면 **action**(무엇을 할지 적은 객체)을 **dispatch**(보내기)하고, **reducer**(지금 state와 action을 받아 새 state를 돌려주는 함수)가 계산한다"는 규칙입니다. store_demo에서 본 action은 `{"type":"count/add","payload":10}`이라는 보통 객체였습니다. Redux Toolkit의 **createSlice**는 이름, 처음 값, reducer들을 한 번에 적으면 action을 만드는 함수(increase(), add(10))까지 만들어 줍니다. reducer 안의 `state.value += 1`은 9 실습 30에서 금지한 "고치기"처럼 보이지만, 안에서 **Immer** 라이브러리가 고친 내용을 보고 새 객체를 만들어 줍니다. 그래서 dispatch 전의 state 객체는 그대로 남았습니다(같은 객체? false).
+화면에서는 `<Provider store={store}>`로 감싼 안쪽 컴포넌트가 **useSelector**로 값을 꺼내고 **useDispatch**로 받은 함수로 action을 보냅니다.
+|@ 3 | 4 | 4 |
+| 비교 | zustand | Redux Toolkit |
+| 준비 | create 하나 | slice, store, Provider |
+| 값 쓰기 | useStore(고르는 함수) | useSelector(고르는 함수) |
+| 바꾸기 | 저장소의 함수를 바로 부름 | dispatch(action) |
+| 좋은 점 | 짧고 배우기 쉬움 | 규칙이 엄격해 큰 팀, 기록 추적에 좋음 |
+수업 그림(상태관리 redux)처럼 작은 앱은 useState와 props로 충분하고, 여러 화면이 같은 값(로그인 사용자, 장바구니)을 쓰기 시작할 때 저장소를 둡니다.
+
+# 9 할 일 목록 빈칸을 완성하기
+## 9 실습 39 할 일 목록
+"빈칸" 표시가 있는 네 곳을 고쳐, 확인 스크립트가 모두 O가 되게 하세요. 목록을 바꾸는 세 함수는 원래 배열을 고치지 않고 새 배열을 돌려줘야 합니다.
+{{file:practice/02_react/r02-state/src/practice/Fill39.jsx}}
+## 처음 상태로 실행하면
+확인 스크립트는 고치려 하면 오류가 나도록 얼린(Object.freeze) 배열을 넘겨 시험합니다.
+{{file:practice/02_react/r02-state/tools/39_fill_check.mjs}}
+{{node:practice/02_react/r02-state|node tools/39_fill_check.mjs}}
+## 완성 조건
+|@ 3 | 4 | 3 |
+| 항목 | 나와야 하는 결과 | 내 결과 |
+| 확인 스크립트 | 일곱 항목 모두 O, "성공: 7개 모두 통과" |  |
+| 화면 (선택) | ?ex=39로 열어 추가, 줄 긋기, 삭제가 됨 |  |
+화면으로 보려면 src/pages.js에 `import Fill39 from './practice/Fill39.jsx'`와 `39: Fill39`를 더하고 npm run dev로 http://localhost:5173/?ex=39 를 엽니다. 막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 9 공부 목록 앱을 가리고 만들기
+## 9 실습 40 MyStudyApp.jsx 만들기
+r02-state/src/practice 폴더에 MyStudyApp.jsx를 만들어, zustand 저장소 하나와 경로 네 개짜리 앱을 만드세요. 9 실습 32와 37을 보지 않고 씁니다.
+|@ 3 | 7 |
+| 만들 것 | 조건 |
+| useStudyStore | 이름 붙은 export. items 처음 값 Python, React. addItem(이름)은 없는 이름만 새 배열로 더함, removeItem(이름)은 뺀 새 배열 |
+| / | ul 안에 이름마다 li, 아래에 "N개". 이름을 누르면 /item/이름 |
+| /add | form 안에 name이 item인 입력칸. 보내면 더하고 / 로 이동(useNavigate) |
+| /item/:name | h2 안에 이름, 지우기 버튼(지우고 / 로) |
+| * | "없는 페이지" 글자 |
+메뉴(/와 /add로 가는 Link)는 앱 맨 위에 둡니다. 자세한 조건은 practice/03_make/README.md에 있습니다. r02-state 폴더에서 `node tools/40_make_it_check.mjs`(다른 곳의 파일은 뒤에 경로)로 확인합니다. 아직 만들지 않았으면 이렇게 나옵니다.
+{{file:practice/02_react/r02-state/tools/40_make_it_check.mjs}}
+{{node:practice/02_react/r02-state|node tools/40_make_it_check.mjs}}
+## 스스로 확인하기
+1. 확인 스크립트가 열한 항목 모두 O와 "성공"을 출력하나요?
+2. src/pages.js에 `40: MyStudyApp`을 더하고 npm run dev로 http://localhost:5173/?ex=40#/ 를 열어, 추가와 지우기를 한 뒤 브라우저의 뒤로 가기도 눌러 봅니다.
+3. 더 해 보기: 목록 화면에 "모두 지우기" 버튼을 더하고, 저장소에 clear() 함수를 만들어 부릅니다.
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 9 실습 39 빈칸 힌트
+1. 빈칸 1: push는 원래 배열을 고칩니다. `return [...todos, { id, text, done: false }]`처럼 펼쳐서 새 배열을 만듭니다.
+2. 빈칸 2: 고른 것은 `{ ...t, done: !t.done }`으로 새 객체를 만들고, 나머지는 t 그대로 둡니다.
+3. 빈칸 3: filter는 조건이 참인 것만 남깁니다. "고른 것이 아닌 것"을 남겨야 합니다.
+4. 빈칸 4: `value={text}`와 `onChange={(event) => setText(event.target.value)}`를 함께 씁니다(9 실습 29).
+## 9 실습 40 혼자 만들기 힌트
+1. 저장소: `export const useStudyStore = create((set) => ({ items: [...], addItem: (name) => set((state) => ...), ... }))`. 이미 있으면 state를 그대로 돌려주면 바뀌지 않습니다.
+2. 화면: Routes 안에 Route 네 개. 각 화면은 작은 컴포넌트로 나누고, 그 안에서 `useStudyStore((s) => s.items)`, `useParams()`, `useNavigate()`를 부릅니다. 훅은 컴포넌트의 맨 위에서만 부릅니다.
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| 버튼을 눌러도 화면이 안 바뀜 | 보통 변수를 바꿨거나, 배열이나 객체를 고쳐서 같은 객체를 set함. 새로 만들어 set |
+| set 바로 다음 줄의 값이 옛 값 | 바뀐 값은 다음 그리기부터. 이어서 계산하려면 set((이전) => 새값) |
+| Too many re-renders | 그리는 도중에 set을 부름. onClick={f()} 대신 onClick={f} 또는 () => f() |
+| 입력칸에 글자가 안 쳐짐 | value만 주고 onChange가 없음 |
+| 폼을 보내면 화면이 처음으로 돌아감 | onSubmit에서 event.preventDefault()를 빠뜨림 |
+| Invalid hook call, Rendered more hooks | 훅을 if나 for 안, 보통 함수 안에서 부름. 컴포넌트 맨 위에서만 |
+| useEffect가 끝없이 반복 | 의존성 배열을 빼고 effect 안에서 set함. [] 또는 필요한 값만 |
+| useNavigate() may be used only in the context of a Router | 라우터(BrowserRouter, HashRouter)로 감싸지 않음. main.jsx 확인 |
+| 새로 고치면 Not Found (서버에 올린 뒤) | BrowserRouter는 서버가 모든 경로에 index.html을 줘야 함. 서버 설정 또는 HashRouter |
+| Cannot find package 'react-router' | 그 프로젝트 폴더에서 npm install |
+| could not find react-redux context value | 그 컴포넌트가 Provider 밖에 있음 |
+
+# 해답과 다음 학습
+## 9 실습 39 해답
+{{file:practice/answers/09_39_fill_answer.jsx}}
+{{node:practice/02_react/r02-state|node tools/39_fill_check.mjs ..\..\answers\09_39_fill_answer.jsx}}
+## 9 실습 40 해답
+{{file:practice/answers/09_40_mystudy_answer/MyStudyApp.jsx}}
+{{node:practice/02_react/r02-state|node tools/40_make_it_check.mjs ..\..\answers\09_40_mystudy_answer\MyStudyApp.jsx}}
+## 예상 질문의 답
+9 실습 26은 count가 5, varNum은 0이고 Console의 varNum은 1, 2입니다. 9 실습 27은 mode가 both, hobby, both, study 순서로 찍힙니다. 9 실습 30은 첫 클릭에 화면이 그대로이고, 두 번째 클릭에 AWS와 게임이 함께 나타납니다. 9 실습 31은 글이 4개가 되었다가 삭제 뒤 3개입니다. 9 실습 33의 좌측이동은 (1)(2)(4)(3), 우측이동은 (1)(2), 숨기기는 (4)입니다. 9 실습 34는 처음 한 번, 누를 때 한 번 받습니다. 9 실습 35의 refNum은 stateNum이 바뀐 뒤에야 2로 보입니다. 9 실습 36은 자식 A만 다시 그려집니다. 9 실습 37은 아래쪽이 5에서 멈추고(alert), 위쪽은 1입니다. 9 실습 38은 0 → 1 → 2 → 12 → 11입니다.
+## 다음 날 복습하기
+교재를 보지 말고 (1) 버튼 두 개(좋아요, 싫어요)와 두 숫자를 보이는 컴포넌트를 useState로 만들고, (2) 문자열 배열 state에 입력칸(제어 컴포넌트)으로 항목을 더하고 항목마다 삭제 버튼을 붙입니다. (3) 두 컴포넌트를 react-router의 /like, /list 경로에 배치합니다. 막히면 [[쪽:9 state와 이벤트와 폼과 목록]]과 [[쪽:9 라우팅과 훅과 상태 관리]]의 설명을 다시 읽습니다.
+## 39권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음 40권은 9-6 FastAPI의 경로, 요청, 응답 검증과 9-7 DB 연결과 CRUD API(수업 10/20 오후 fs1_boardback, SQLAlchemy와 MariaDB)입니다. 이번 권의 게시판 화면이 부를 서버를 만듭니다.

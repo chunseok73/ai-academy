@@ -1,0 +1,11 @@
+/* 38권 · 기본 글꼴과 여백만 (Vite 기본 스타일 대신) */
+body {
+  margin: 0;
+  font-family: 'Malgun Gothic', system-ui, sans-serif;
+  font-size: 16px;
+  color: #222;
+  background: #fff;
+}
+#root {
+  padding: 8px 20px;
+}

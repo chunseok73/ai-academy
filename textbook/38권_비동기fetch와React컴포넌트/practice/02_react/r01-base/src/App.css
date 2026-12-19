@@ -1,0 +1,17 @@
+/* 수업 10/19 App.css */
+.hobby {
+  color: blue;
+}
+#hobbySub {
+  font-weight: bold;
+  font-size: 1.5em;
+}
+.warnings {
+  color: white;
+  background-color: red;
+}
+.badge {
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 0 6px;
+}
