@@ -21,7 +21,7 @@ DB나 서버는 건드리지 않고, 저장소 안의 JSON 파일만 만듭니�
 ```
 INPUT_DIR/
   _src/vol01.txt ... vol29.txt      원고
-  _src/units.js                     단원 목록(선택)
+  units.js (또는 _src/units.js)     단원 목록(선택)
   02권_자료형입력과조건문/practice/... 권 폴더 (또는 volumes/ 아래)
   02권_자료형입력과조건문.zip         폴더 대신 권별 ZIP도 됨 (또는 zips/ 아래, input_extracted/에 풀림)
 ```
@@ -50,9 +50,9 @@ INPUT_DIR/
 - **문제 ID**: `<소분류>-book-<권>-<실습번호>` (예: `1.2.3-book-02-13`). 기존 `basic`, `choice`
   문제와 ID가 겹치지 않으므로 기존 문제는 그대로 둡니다. 같은 수업에 같은 제목이 있으면
   importer가 막으므로 제목은 교재 실습 제목을 씁니다.
-- **개념 카드**: 소분류당 카드가 1개뿐이라 새 카드를 만들지 않고, 기존 카드에 교재의 핵심을
-  더합니다. summary와 예시는 기존 것을 기본으로 두고, 교재 표·문단에서 기존 points에 없는 내용만
-  points에 추가합니다(카드당 points 6개 안쪽). 흔한 실수 표는 mistakes에 합칩니다.
+- **개념 카드**: 소분류당 카드는 1개입니다. 카드가 있는 소분류는 summary와 예시를 그대로 두고,
+  교재 표·문단에서 기존 points에 없는 내용만 points에 더합니다(카드당 points 3~7개). 흔한 실수 표는
+  mistakes에 합칩니다. 카드가 없는 소분류는 교재 내용으로 새 카드를 만듭니다.
 - **input()**: 사이트의 브라우저 실행기(Pyodide Worker)는 키보드 입력을 받지 못합니다.
   `int(input(...))` 줄은 `age = 15  # 입력 대신 값을 정해 둬요`처럼 값으로 바꾸고,
   예상 출력은 그 값으로 실제 실행해 만듭니다.
@@ -61,10 +61,11 @@ INPUT_DIR/
   `setup_sql`에 필요한 행만 넣고, MariaDB 전용 함수(`date_add`, `interval`, `if()`,
   `concat` 등)는 SQLite 문법으로 바꾼 뒤 `review.sql_runner.run_sql`로 예상 출력을 만듭니다.
   권한·프로시저·트리거처럼 SQLite에 없는 기능은 퀴즈형으로 바꿉니다.
-- **3번 영역 이후(NumPy·Pandas·시각화·Django·Git·TensorFlow·LLM·FastAPI·React)**: 사이트 실행기는
-  표준 Python만 돌려서(패키지를 불러오지 않음) 이 코드는 브라우저에서 실행되지 않습니다. 개념 카드는
-  그대로 옮기고, 문제는 "코드의 출력 고르기(choice)", "빈칸 단어(short)", "명령 순서(order)"로 만듭니다.
-  카드 예시는 교재 ✔ 결과를 output으로 붙입니다(파이썬 카드 output은 importer가 실행 검사하지 않음).
-  NumPy·Pandas는 Pyodide에서 돌릴 수 있으니 나중에 실행기에서 패키지를 불러오게 바꾸면 code 문제로 바꿀 수 있습니다.
+- **NumPy·Pandas**: 브라우저 실행기가 import 문에 맞춰 numpy·pandas를 불러오므로 code 문제로 만들 수 있습니다.
+- **그 밖의 패키지(시각화 저장·Django·Git·TensorFlow·LLM·FastAPI·React)**: 브라우저에서 실행되지 않습니다.
+  문제는 "코드의 출력 고르기(choice)", "빈칸 단어(short)", "명령 순서(order)"로 만들고, 카드 예시는
+  출력 없이 코드만 둡니다(파이썬 카드 output은 importer가 실행 검사하지 않으니 직접 실행한 값만 씁니다).
+  카드 example의 language는 python과 sql만 되므로 JavaScript 카드에는 예시를 넣지 않습니다.
+- **사이트 목차에 없는 단원**: 05권 1-8(파일·예외), 19권 4-7(Django 로그인), 로봇과 ROS 2(10-1~10-15)는 옮기지 않습니다.
 - **교재의 Slack 기록·수강생 메시지·로컬 경로(C:\...)는 옮기지 않습니다.**
 - 예상 출력은 반드시 실제 실행 결과로 채우고, 교재 ✔ 결과와 다르면 이유를 확인합니다.
