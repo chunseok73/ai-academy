@@ -1,0 +1,40 @@
+{
+  "topic_code": "9.5.3",
+  "title": "LLM 지시로 집고 운반하기",
+  "summary": "사람이 '빨간 큐브를 빨간 상자에 넣어'라고 말하면 LLM이 move·pick·place 계획을 만들고, 로봇은 Nav2로 이동하고 카메라로 정렬해 팔로 집고 놓아요.",
+  "points": [
+    {
+      "name": "집기 정렬",
+      "text": "물체 가운데와 기준점의 차이 × P로 다가가고, 차이가 d_y 안에 여러 번 이어지면 멈춰 집어요. 속도는 범위로 잘라요."
+    },
+    {
+      "name": "집기 부품",
+      "text": "pick·place 서비스는 시작만 알리고 바로 대답해요. 실제 일은 몇 초 걸리므로 끝났다는 소식은 따로 토픽으로 받아요."
+    },
+    {
+      "name": "받는 일과 하는 일 나누기",
+      "text": "운반 노드는 토픽을 받으면 할 일을 줄에 넣기만 하고, 따로 도는 스레드가 하나씩 꺼내 Nav2 액션을 보내고 기다려요."
+    },
+    {
+      "name": "예시가 답의 모양을 정해요",
+      "text": "역할 글의 예시를 따라 LLM 답의 모양이 바뀌어요. 지도 위에서 쓸 때와 아닐 때 맞는 역할 글을 골라요."
+    },
+    {
+      "name": "계획 검사",
+      "text": "보내기 전에 계획을 차례로 따라가며 모르는 동작·모르는 곳, 그 자리가 아닌데 집기, 든 것 없이 놓기, 들고 끝나기를 찾아요."
+    },
+    {
+      "name": "실패하면 멈추기",
+      "text": "어느 단계든 실패하면 남은 일을 하지 않고 '운반하지 못했어요'로 알려요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "from collections import deque\n\njobs = deque()\n\n\ndef on_plan(actions):\n    for a in actions:\n        jobs.append(a)                    # 받는 일: 줄에 넣기만\n\n\ndef worker():\n    while jobs:                           # 하는 일: 하나씩 꺼내 처리\n        job = jobs.popleft()\n        print(\"처리:\", job)\n\n\non_plan([\"move('red cube')\", \"pick('red cube')\", \"move('red box')\", \"place('red box')\"])\nworker()",
+    "output": "처리: move('red cube')\n처리: pick('red cube')\n처리: move('red box')\n처리: place('red box')"
+  },
+  "mistakes": [
+    "토픽에는 메시지 객체를 보내야 해요. 글자(str)를 그대로 publish하면 TypeError로 그 스레드가 멈춰요.",
+    "LLM 계획을 검사 없이 보내면 빈손으로 놓기나 엉뚱한 곳으로 가기를 그대로 해요."
+  ]
+}

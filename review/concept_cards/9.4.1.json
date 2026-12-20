@@ -1,0 +1,40 @@
+{
+  "topic_code": "9.4.1",
+  "title": "SLAM으로 지도 만들고 저장하기",
+  "summary": "SLAM은 로봇이 움직이며 받은 라이다 스캔을 서로 맞춰 지도를 그리고, 그 지도에서 자기 위치도 함께 찾아요. 만든 지도는 pgm 그림과 yaml 설정으로 저장해요.",
+  "points": [
+    {
+      "name": "먼저 확인할 것",
+      "text": "라이다(/scan), 바퀴 위치(/odom), 좌표계 관계(TF: map → odom → base_footprint → laser_frame)가 모두 나와야 SLAM이 돌아요."
+    },
+    {
+      "name": "만들고 저장",
+      "text": "slam_toolbox를 켜고 천천히 돌아다닌 뒤 map_saver_cli로 저장하면 지도.pgm과 지도.yaml이 생겨요."
+    },
+    {
+      "name": "pgm과 yaml",
+      "text": "pgm은 칸마다 밝기(0 검정 = 벽, 254 흰색 = 빈 곳, 205 회색 = 모름)이고, yaml에는 칸 크기(resolution), 왼쪽 아래 모서리(origin), 벽·빈 곳 기준값이 있어요."
+    },
+    {
+      "name": "좌표와 칸",
+      "text": "열 = (x − origin x) ÷ 칸 크기, 행은 그림이 위에서부터 세므로 (세로 칸 수 − 1) − (y − origin y) ÷ 칸 크기예요."
+    },
+    {
+      "name": "SLAM이 없으면",
+      "text": "바퀴 위치만으로 스캔을 붙이면 방향 오차가 쌓여 같은 벽이 여러 번 찍혀요."
+    },
+    {
+      "name": "새 지도가 안 열리면",
+      "text": "빌드한 install 폴더에 옛 지도가 남아 있을 수 있어요. md5sum으로 두 파일이 같은지 확인하고 다시 빌드해요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import math\n\norigin, res, height = (-1.0, -0.5), 0.05, 40\n\n\ndef world_to_cell(x, y):\n    col = int(math.floor((x - origin[0]) / res))\n    row = height - 1 - int(math.floor((y - origin[1]) / res))\n    return row, col\n\n\nfor name, (x, y) in {\"red cube 앞\": (1.2, 0.025), \"왼쪽 아래 모서리\": (-1.0, -0.5)}.items():\n    print(name, \"-> 칸\", world_to_cell(x, y))",
+    "output": "red cube 앞 -> 칸 (29, 44)\n왼쪽 아래 모서리 -> 칸 (39, 0)"
+  },
+  "mistakes": [
+    "너무 빨리 돌아다니면 스캔이 잘 맞지 않아 벽이 겹쳐 그려져요.",
+    "지도의 y는 위로 갈수록 커지지만 그림의 행은 아래로 갈수록 커져요. 뒤집는 것을 빠뜨리지 않아요."
+  ]
+}

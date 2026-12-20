@@ -1,0 +1,21 @@
+{
+  "id": "9.1.1-book-42-04",
+  "topic_code": "9.1.1",
+  "title": "SSH가 안 될 때의 메시지 읽기",
+  "description": "ssh robot-a를 했더니 'Connection timed out'이 나왔어요. 가장 먼저 확인할 것은 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "PC와 로봇이 같은 Wi-Fi에 있는지, 로봇 IP가 바뀌지 않았는지, 로봇 전원이 켜졌는지",
+    "로봇의 SSH 서버 프로그램이 22번 포트에서 켜져 있는지",
+    "설정 파일의 Host 이름에 오타가 있는지",
+    "계정 비밀번호나 열쇠가 맞는지"
+  ],
+  "answer": 1,
+  "explanation": "timed out은 그 주소까지 가지 못했거나 답이 없다는 뜻이라 네트워크와 전원부터 봐요. Connection refused는 컴퓨터에는 닿았지만 그 포트에서 받는 프로그램이 없을 때, Could not resolve hostname은 이름을 주소로 바꾸지 못했을 때(오타), Permission denied는 들어가기 직전 계정이나 열쇠가 틀렸을 때예요.",
+  "hints": [],
+  "prerequisites": [
+    "SSH 접속",
+    "포트와 LISTEN"
+  ],
+  "next_use": "포트 확인 도구로 22번(SSH)과 5900번(VNC)이 열려 있는지 먼저 보면 원인을 빨리 좁힐 수 있어요."
+}

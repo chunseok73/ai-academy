@@ -1,0 +1,35 @@
+{
+  "topic_code": "9.1.2",
+  "title": "ROS 2의 노드·토픽·메시지",
+  "summary": "ROS 2는 로봇 프로그램을 작은 노드로 나누고, 노드끼리 정해진 형식의 메시지를 토픽·서비스·액션으로 주고받게 해 주는 도구 모음이에요.",
+  "points": [
+    {
+      "name": "노드로 나누기",
+      "text": "한 파일에 모든 일을 넣는 대신 라이다 읽기, 이동, 팔, 음성을 노드로 나누면 하나를 고쳐도 다른 노드는 그대로 돌아요. ros2 node list로 살아 있는 노드를 봐요."
+    },
+    {
+      "name": "준비",
+      "text": "source /opt/ros/humble/setup.bash가 ros2 명령과 rclpy를 쓸 수 있게 환경 변수를 바꿔요. 터미널마다 해야 해요."
+    },
+    {
+      "name": "메시지 형식",
+      "text": "ros2 interface show로 형식을 봐요. Twist는 linear(m/s)와 angular(rad/s), LaserScan은 각도와 거리 배열(ranges)을 담아요."
+    },
+    {
+      "name": "통신 세 가지",
+      "text": "토픽은 계속 흘려보내기(센서), 서비스는 요청 하나에 응답 하나(짧은 부탁), 액션은 목표·중간 소식·결과가 있는 오래 걸리는 일(목표로 이동)이에요."
+    },
+    {
+      "name": "ROS_DOMAIN_ID",
+      "text": "노드는 같은 네트워크에서 서로를 스스로 찾아요. 교실에 로봇이 여러 대면 팀마다 다른 ROS_DOMAIN_ID를 써서 남의 로봇에 명령이 가지 않게 해요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import rclpy\nfrom std_msgs.msg import String\n\nrclpy.init()\nnode = rclpy.create_node(\"talker\")\npub = node.create_publisher(String, \"/chatter\", 10)\n\n\ndef tick():\n    pub.publish(String(data=\"안녕 ROS 2\"))\n\n\nnode.create_timer(0.5, tick)        # 0.5초마다 발행\nrclpy.spin(node)"
+  },
+  "mistakes": [
+    "새 터미널에서 setup.bash를 source하지 않으면 ros2 명령을 찾을 수 없어요.",
+    "발행하는 쪽과 구독하는 쪽의 토픽 이름이나 형식이 조금만 달라도 연결되지 않아요. ros2 topic info로 구독자 수를 먼저 봐요."
+  ]
+}

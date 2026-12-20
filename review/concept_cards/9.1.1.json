@@ -1,0 +1,40 @@
+{
+  "topic_code": "9.1.1",
+  "title": "SSH·VNC·컨테이너로 로봇에 접속하기",
+  "summary": "PC에서 로봇(라즈베리파이)에 SSH로 들어가고, 그 안의 컨테이너에서 ROS 2 코드를 고치고 실행해요. 화면이 필요한 프로그램은 VNC로 봐요.",
+  "points": [
+    {
+      "name": "ssh 접속",
+      "text": "ssh pi@192.168.1.101은 그 컴퓨터의 22번 포트로 pi 계정으로 들어가요. 처음에는 호스트 열쇠 지문을 확인하고 known_hosts에 적어, 다음부터 다른 컴퓨터가 로봇인 척하면 경고해요."
+    },
+    {
+      "name": "접속 설정 파일",
+      "text": "~/.ssh/config에 Host(별명), HostName(주소), User, Port, IdentityFile을 적으면 ssh 별명만으로 접속해요. ssh -G 별명은 접속하지 않고 설정만 보여 줘요."
+    },
+    {
+      "name": "SSH 열쇠",
+      "text": "ssh-keygen이 개인 열쇠와 공개 열쇠(.pub)를 만들어요. 공개 열쇠를 로봇의 ~/.ssh/authorized_keys에 넣으면 비밀번호 없이 접속해요. 개인 열쇠는 절대 남에게 주거나 깃에 올리지 않아요."
+    },
+    {
+      "name": "안 될 때의 메시지",
+      "text": "Connection refused는 그 포트에서 받는 프로그램이 없음, timed out은 네트워크나 전원 문제, Could not resolve hostname은 이름 오타, Permission denied는 계정이나 열쇠 문제예요."
+    },
+    {
+      "name": "컨테이너와 DISPLAY",
+      "text": "로봇의 ROS 2는 컨테이너(작은 리눅스) 안에 있어서 docker exec -it -u ubuntu 컨테이너 /bin/zsh로 들어가요. 화면을 띄우는 프로그램은 DISPLAY를 VNC 화면 번호로 맞춰요."
+    },
+    {
+      "name": "같은 Wi-Fi",
+      "text": "192.168.x.x는 사설 주소라 PC와 로봇이 같은 네트워크에 있어야 닿아요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import socket\n\n\ndef check_port(host, port, timeout=3.0):\n    try:\n        with socket.create_connection((host, port), timeout=timeout):\n            return \"열림\"\n    except ConnectionRefusedError:\n        return \"닫힘\"\n    except (socket.timeout, TimeoutError):\n        return \"시간 초과\"\n\n\nfor name, port in {\"SSH\": 22, \"VNC\": 5900}.items():\n    print(name, check_port(\"192.168.1.101\", port))"
+  },
+  "mistakes": [
+    "개인 열쇠 파일을 USB나 메신저로 돌리거나 깃에 올리면 누구나 로봇에 들어올 수 있어요.",
+    "로봇을 다시 설치한 게 아닌데 호스트 열쇠 경고가 나오면 known_hosts를 바로 지우지 말고 이유부터 확인해요.",
+    "timeout을 1초처럼 너무 짧게 주면 닫힌 포트도 시간 초과로 보여요. 3초 정도 줘요."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "9.3.1-book-45-44",
+  "topic_code": "9.3.1",
+  "title": "라이다 스캔에서 방향별 거리 구하기",
+  "description": "LaserScan의 ranges는 angle_min부터 angle_increment씩 잰 거리 목록이에요. 빔 번호와 각도를 바꾸고, 못 잰 값(0.0, inf, 범위 밖)을 거른 뒤 부채꼴 안의 가장 가까운 거리를 구하는 함수를 완성하세요. None 네 곳을 고치면 돼요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import math\n\n\ndef angle_of(i, angle_min, increment):\n    return None                                   # 빈칸 1: i번째 빔의 각도\n\n\ndef index_of(deg, angle_min, increment, n):\n    return round((math.radians(deg) - angle_min) / increment) % None             # 빈칸 2: 한 바퀴를 넘으면 처음으로\n\n\ndef valid(r, range_min, range_max):\n    return None                                   # 빈칸 3: 쓸 수 있는 거리인가\n\n\ndef sector_min(ranges, center_deg, half_deg, angle_min, increment, range_min, range_max):\n    vals = []\n    for i, r in enumerate(ranges):\n        a = angle_of(i, angle_min, increment) - math.radians(center_deg)\n        if abs(math.atan2(math.sin(a), math.cos(a))) <= math.radians(half_deg) and valid(r, range_min, range_max):\n            vals.append(r)\n    return None                                   # 빈칸 4: 가장 가까운 거리, 없으면 무한대\n\n\nAMIN, INC, N = -math.pi, math.radians(1), 360        # -180도부터 1도씩 360개\nranges = [2.0] * N\nranges[180], ranges[181], ranges[178] = 0.0, float(\"inf\"), 0.6   # 앞쪽: 못 잰 값 두 개와 0.6 m\nranges[270] = 1.1                                                 # 왼쪽(90도)\nprint(\"앞 0도 번호:\", index_of(0, AMIN, INC, N), \"| 뒤 180도 번호:\", index_of(180, AMIN, INC, N))\nprint(\"90번 빔 각도:\", round(math.degrees(angle_of(90, AMIN, INC)), 1))\nprint(\"앞 ±15도 가장 가까운 거리:\", sector_min(ranges, 0, 15, AMIN, INC, 0.12, 12.0))\nprint(\"왼쪽 ±10도 가장 가까운 거리:\", sector_min(ranges, 90, 10, AMIN, INC, 0.12, 12.0))\n",
+  "expected_output": "앞 0도 번호: 180 | 뒤 180도 번호: 0\n90번 빔 각도: -90.0\n앞 ±15도 가장 가까운 거리: 0.6\n왼쪽 ±10도 가장 가까운 거리: 1.1",
+  "hints": [
+    "i번째 빔의 각도는 angle_min + i * increment예요.",
+    "빔은 0~n-1번뿐이라 % n으로 나머지를 구해요. 뒤(180도)는 계산하면 360이지만 0번이에요. 쓸 수 있는 거리는 range_min < r < range_max예요. 이 조건 하나로 0.0과 inf도 함께 빠져요.",
+    "return min(vals) if vals else math.inf"
+  ],
+  "prerequisites": [
+    "math 모듈",
+    "리스트와 조건"
+  ],
+  "next_use": "앞 부채꼴의 가장 가까운 거리로 속도를 줄이고 서는 노드를 만들어요. SLAM(9.4.1)은 같은 (거리, 각도)를 좌표로 바꿔 지도를 그려요."
+}

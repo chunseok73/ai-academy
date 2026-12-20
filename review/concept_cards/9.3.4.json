@@ -1,0 +1,36 @@
+{
+  "topic_code": "9.3.4",
+  "title": "배터리·부저·LED 제어하기",
+  "summary": "로봇 보드는 배터리 전압을 토픽으로 보내고, 부저와 LED는 명령 토픽으로 받아요. 값의 단위를 바꾸고, 평균으로 흔들림을 줄이고, 끝날 때는 꼭 꺼요.",
+  "points": [
+    {
+      "name": "토픽 찾기",
+      "text": "ros2 topic list -t | grep -iE \"battery|buzzer|led|rgb\"로 보드 토픽과 메시지 형식을 찾고 ros2 interface show로 칸을 봐요."
+    },
+    {
+      "name": "배터리",
+      "text": "전압은 mV 정수로 와요(8431 → 8.431 V). 최근 10개의 평균(deque(maxlen=10))으로 잡음을 줄이고 낮으면 경고해요. 평균은 조금 늦게 따라와요."
+    },
+    {
+      "name": "부저",
+      "text": "freq(Hz), on_time, off_time, repeat을 보내요. 명령 하나가 끝나는 시간은 (on_time + off_time) × repeat이에요."
+    },
+    {
+      "name": "RGB LED",
+      "text": "빨강·초록·파랑 밝기(0~255)를 섞어 색을 만들어요. RGBStates는 LED마다의 RGBState 배열이라 한 번에 여러 개를 바꿔요."
+    },
+    {
+      "name": "끝날 때 끄기",
+      "text": "반복이 정상으로 끝나도 Ctrl+C로 멈춰도 finally에서 LED와 부저를 꺼요. 그래야 프로그램이 끝난 뒤에 켜진 채로 남지 않아요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "from collections import deque\n\nrecent = deque(maxlen=5)\nfor mv in [7420, 7380, 6950, 7410, 6900, 6880, 6870, 6850, 6820]:\n    recent.append(mv / 1000)\n    avg = sum(recent) / len(recent)\n    state = \"경고\" if avg < 7.0 else \"정상\"\n    print(f\"{mv / 1000:.2f} V  평균 {avg:.2f} V  {state}\")",
+    "output": "7.42 V  평균 7.42 V  정상\n7.38 V  평균 7.40 V  정상\n6.95 V  평균 7.25 V  정상\n7.41 V  평균 7.29 V  정상\n6.90 V  평균 7.21 V  정상\n6.88 V  평균 7.10 V  정상\n6.87 V  평균 7.00 V  정상\n6.85 V  평균 6.98 V  경고\n6.82 V  평균 6.86 V  경고"
+  },
+  "mistakes": [
+    "전압 값 하나로 경고하면 경계 근처에서 경고가 켜졌다 꺼졌다 해요. 평균을 써요.",
+    "부저 명령을 끝나기 전에 계속 보내면 앞 소리가 끊겨요. 명령 하나가 끝날 시간을 계산해 간격을 둬요."
+  ]
+}

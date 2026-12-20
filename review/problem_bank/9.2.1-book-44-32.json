@@ -1,0 +1,20 @@
+{
+  "id": "9.2.1-book-44-32",
+  "topic_code": "9.2.1",
+  "title": "방향을 쿼터니언으로 바꿔 Nav2 명령 만들기",
+  "description": "바닥을 달리는 로봇의 방향(yaw, 도)을 Nav2가 받는 쿼터니언 z, w로 바꾸고, 다시 도로 되돌리는 함수를 완성하세요. None 세 곳을 고치면 돼요.\n\n- z = sin(yaw / 2), w = cos(yaw / 2) (yaw는 라디안)\n- yaw = 2 × atan2(z, w)",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import math\n\n\ndef yaw_to_quat(yaw_deg):\n    half = None                               # 빈칸 1: 라디안으로 바꾼 yaw의 절반\n    return round(None, 4), round(math.cos(half), 4)   # 빈칸 2: z\n\n\ndef quat_to_yaw(z, w):\n    return round(None, 1)   # 빈칸 3: 도로 바꾼 2 × atan2(z, w)\n\n\ndef goal_cmd(x, y, yaw_deg):\n    z, w = yaw_to_quat(yaw_deg)\n    return (\"ros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \"\n            f'\"{{pose: {{header: {{frame_id: map}}, pose: {{position: {{x: {x}, y: {y}}}, '\n            f'orientation: {{z: {z}, w: {w}}}}}}}}}\" --feedback')\n\n\nprint(yaw_to_quat(90), yaw_to_quat(180), yaw_to_quat(-45))\nprint(quat_to_yaw(0.7071, 0.7071), quat_to_yaw(-0.3827, 0.9239))\nprint(goal_cmd(1.2, 0.025, 2.8))\n",
+  "expected_output": "(0.7071, 0.7071) (1.0, 0.0) (-0.3827, 0.9239)\n90.0 -45.0\nros2 action send_goal /navigate_to_pose nav2_msgs/action/NavigateToPose \"{pose: {header: {frame_id: map}, pose: {position: {x: 1.2, y: 0.025}, orientation: {z: 0.0244, w: 0.9997}}}}\" --feedback",
+  "hints": [
+    "math.radians로 도를 라디안으로 바꾼 뒤 2로 나눠요.",
+    "z는 math.sin(half), w는 math.cos(half)예요. 90도는 (0.7071, 0.7071)이에요.",
+    "되돌릴 때는 math.degrees(2 * math.atan2(z, w))예요. atan2는 -180~180도 범위로 돌려줘요."
+  ],
+  "prerequisites": [
+    "math 모듈",
+    "f-string"
+  ],
+  "next_use": "tf2_echo로 잰 물체 앞 좌표(9.4.2)를 이 함수로 바꿔 send_goal 명령이나 파이썬 액션 클라이언트에 넣어요."
+}

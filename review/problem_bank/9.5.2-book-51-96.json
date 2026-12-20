@@ -1,0 +1,20 @@
+{
+  "id": "9.5.2-book-51-96",
+  "topic_code": "9.5.2",
+  "title": "인식한 상자를 픽셀로 바꾸고 집기 위치 맞추기",
+  "description": "YOLO나 비전 LLM이 알려 준 상자 좌표는 0~1 비율일 때도 있고 픽셀일 때도 있어요. 상자를 픽셀로 바꾸고, 가운데 점과 집기 기준점의 차이로 움직일 양을 구하는 함수를 완성하세요. None 세 곳을 고치면 돼요.\n\n- 상자는 [x1, y1, x2, y2]이고, 값이 모두 1.0 이하이면 비율이에요(가로 w, 세로 h를 곱해요).\n- 움직일 양 = (가운데 - 기준점) × P",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "PICK, P = (320, 240), 0.0008\n\n\ndef box_to_pixel(box, w, h):\n    if None:                                   # 빈칸 1: 비율 상자인가\n        return [round(box[0] * w), round(box[1] * h), round(box[2] * w), round(box[3] * h)]\n    return [round(v) for v in box]\n\n\ndef center(box):\n    return None                                # 빈칸 2: 가운데 (x, y), 정수\n\n\ndef move(c):\n    return None                                # 빈칸 3: x, y 움직일 양\n\n\nfor box in ([0.40, 0.55, 0.60, 0.80], [250.4, 300.6, 390.2, 420.9]):\n    px = box_to_pixel(box, 640, 480)\n    c = center(px)\n    print(px, \"가운데\", c, \"움직일 양\", move(c))\n",
+  "expected_output": "[256, 264, 384, 384] 가운데 (320, 324) 움직일 양 (0.0, 0.067)\n[250, 301, 390, 421] 가운데 (320, 361) 움직일 양 (0.0, 0.097)",
+  "hints": [
+    "상자의 네 값이 모두 1.0 이하면 비율이라 max(box) <= 1.0으로 확인해요.",
+    "가운데는 (x1 + x2) // 2, (y1 + y2) // 2예요.",
+    "움직일 양은 round((c[0] - PICK[0]) * P, 3), round((c[1] - PICK[1]) * P, 3)이에요."
+  ],
+  "prerequisites": [
+    "리스트 컴프리헨션",
+    "튜플"
+  ],
+  "next_use": "가운데가 기준점에 가까워질 때까지 이 양만큼 조금씩 다가가는 것이 집기 정렬이에요(9.5.3). 색으로 찾을 때는 LAB 색 범위로 마스크를 만들고 가장 큰 덩어리를 골라요."
+}

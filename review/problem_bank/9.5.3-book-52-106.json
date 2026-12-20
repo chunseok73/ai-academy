@@ -1,0 +1,20 @@
+{
+  "id": "9.5.3-book-52-106",
+  "topic_code": "9.5.3",
+  "title": "LLM이 만든 운반 계획 검사하기",
+  "description": "LLM이 만든 운반 계획(move → pick → move → place)을 로봇에 보내기 전에 차례대로 따라가 보며 검사하는 check(actions)를 완성하세요. parts는 이미 있어요.\n\n- 로봇은 origin에서 빈손으로 시작해요.\n- move(곳)은 그곳으로 가며 거리를 더해요(math.dist).\n- pick, place는 지금 그곳 앞일 때만 할 수 있어요. 이미 들고 있으면 pick, 든 것이 없으면 place를 할 수 없어요.\n- 틀린 곳을 만나면 (그 동작, 이유)를, 끝까지 맞으면 (None, 이동 횟수, 거리)를 돌려줘요. 이유는 \"모르는 동작\", \"모르는 곳\", \"곳 앞이 아님\", \"이미 들고 있음\", \"든 것이 없음\", 들고 끝나면 (\"끝\", \"곳를 든 채로 끝남\")이에요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import ast\nimport math\n\nPOSITIONS = {\"origin\": (0.0, 0.0), \"red cube\": (1.2, 0.0), \"red box\": (1.2, 0.8)}\n\n\ndef parts(call):\n    try:\n        node = ast.parse(call, mode=\"eval\").body\n    except SyntaxError:\n        return None\n    if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and len(node.args) == 1\n            and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str)):\n        return node.func.id, node.args[0].value\n    return None\n\n\ndef check(actions):\n    at, holding, moves, dist = \"origin\", None, 0, 0.0\n    # 여기에 작성하세요\n    return None, moves, round(dist, 2)\n\n\nplans = [\n    [\"move('red cube')\", \"pick('red cube')\", \"move('red box')\", \"place('red box')\"],\n    [\"pick('red cube')\", \"move('red box')\"],\n    [\"move('red cube')\", \"pick('red cube')\", \"move('blue box')\"],\n    [\"move('red cube')\", \"pick('red cube')\"],\n    [\"move('red box')\", \"place('red box')\"],\n]\nfor plan in plans:\n    print(check(plan))\n",
+  "expected_output": "(None, 2, 2.0)\n(\"pick('red cube')\", 'red cube 앞이 아님')\n(\"move('blue box')\", '모르는 곳')\n('끝', 'red cube를 든 채로 끝남')\n(\"place('red box')\", '든 것이 없음')",
+  "hints": [
+    "actions를 하나씩 parts로 풀어요. None이거나 이름이 move, pick, place가 아니면 (call, \"모르는 동작\")을 돌려줘요.",
+    "move면 dist += math.dist(POSITIONS[at], POSITIONS[where])로 거리를 더하고 at을 바꿔요. pick, place는 먼저 at != where인지 확인해요.",
+    "holding에 든 것을 기억해요. pick은 holding이 있으면 실패, place는 holding이 없으면 실패예요. 반복이 끝났는데 holding이 남아 있으면 들고 끝난 거예요."
+  ],
+  "prerequisites": [
+    "ast 모듈",
+    "상태를 변수로 기억하기"
+  ],
+  "next_use": "검사를 통과한 계획만 운반 노드에 보내고, 실패 이유는 음성으로 사람에게 알려 줘요. 시뮬레이터(9.5.4)로 먼저 돌려 보면 더 안전해요."
+}

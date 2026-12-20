@@ -1,0 +1,21 @@
+{
+  "id": "9.1.1-book-42-07",
+  "topic_code": "9.1.1",
+  "title": "팀 로봇 접속 설정 파일 쓰기",
+  "description": "~/.ssh/config에 별명 robot-a로 192.168.1.120의 pi 계정에 2222번 포트로, 열쇠 파일 ~/.ssh/study_robot_a를 써서 접속하는 설정을 적으려고 해요. 알맞은 것은 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "Host robot-a / HostName 192.168.1.120 / User pi / Port 2222 / IdentityFile ~/.ssh/study_robot_a",
+    "Host 192.168.1.120 / HostName robot-a / User pi / Port 2222 / IdentityFile ~/.ssh/study_robot_a.pub",
+    "Name robot-a / Address 192.168.1.120 / Login pi / Port 2222 / Key ~/.ssh/study_robot_a",
+    "Host robot-a / HostName 192.168.1.120 / User pi:2222 / IdentityFile ~/.ssh/study_robot_a"
+  ],
+  "answer": 1,
+  "explanation": "Host는 내가 부를 별명, HostName은 실제 주소, User는 계정, Port는 포트, IdentityFile은 개인 열쇠 파일이에요(공개 열쇠 .pub가 아니에요). 적어 두면 ssh robot-a만 쳐도 되고, ssh -G robot-a로 접속하지 않고 설정이 맞는지 확인할 수 있어요.",
+  "hints": [],
+  "prerequisites": [
+    "SSH 접속",
+    "포트와 주소"
+  ],
+  "next_use": "같은 별명이 VS Code Remote-SSH 목록에도 보여서, 로봇 안의 코드를 PC 편집기로 바로 고칠 수 있어요."
+}

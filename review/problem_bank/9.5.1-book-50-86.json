@@ -1,0 +1,20 @@
+{
+  "id": "9.5.1-book-50-86",
+  "topic_code": "9.5.1",
+  "title": "LLM 답에서 명령을 꺼내 속도로 바꾸기",
+  "description": "음성 명령을 LLM에 보내면 앞뒤에 설명이나 ```json 표시를 붙여 답하기도 해요. 답에서 JSON을 꺼내고, '앞으로 m미터', '왼쪽으로 deg도'를 [x, y, z, 시간] 속도 명령으로 바꾸는 함수를 완성하세요. None 세 곳을 고치면 돼요.\n\n- 첫 { 부터 마지막 } 까지를 꺼내 json.loads로, 안 되면 ast.literal_eval(작은따옴표 모양)로 읽어요.\n- 거리 = 속도 × 시간, 각도(rad) = 각속도 × 시간이에요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import ast\nimport json\nimport math\n\nSPEED = 0.2      # m/s\nTURN = 1.0       # rad/s\n\n\ndef take_json(text):\n    if \"{\" not in text:\n        return None\n    s = None                           # 빈칸 1: 첫 { 부터 마지막 } 까지\n    for read in (json.loads, ast.literal_eval):\n        try:\n            return read(s)\n        except (ValueError, SyntaxError):\n            pass\n    return None\n\n\ndef meters_to_vector(m):\n    return [SPEED, 0.0, 0.0, round(None, 2)]       # 빈칸 2: 몇 초 가야 할까\n\n\ndef degrees_to_vector(deg):\n    return [0.0, 0.0, TURN, round(None, 2)]    # 빈칸 3: 몇 초 돌아야 할까\n\n\nanswer = '알겠습니다! ```json\\n{\"action\": [\"forward(1)\", \"turn_left(90)\"], \"response\": \"앞으로 1미터 가서 왼쪽으로 돌게요\"}\\n```'\nd = take_json(answer)\nprint(d[\"action\"])\nprint(take_json(\"{'action': [], 'response': '안녕하세요'}\"))\nprint(take_json(\"죄송해요, 이해하지 못했어요\"))\nprint(meters_to_vector(1), degrees_to_vector(90))\n",
+  "expected_output": "['forward(1)', 'turn_left(90)']\n{'action': [], 'response': '안녕하세요'}\nNone\n[0.2, 0.0, 0.0, 5.0] [0.0, 0.0, 1.0, 1.57]",
+  "hints": [
+    "text.find(\"{\")는 첫 위치, text.rfind(\"}\")는 마지막 위치예요. 슬라이싱 끝은 그 위치 + 1이에요.",
+    "시간 = 거리 ÷ 속도라 m / SPEED예요. 1미터를 0.2 m/s로 가면 5초예요.",
+    "각도는 라디안으로 바꿔 math.radians(deg) / TURN이에요. 90도는 약 1.57초예요."
+  ],
+  "prerequisites": [
+    "json.loads",
+    "문자열 find와 슬라이싱"
+  ],
+  "next_use": "꺼낸 명령은 그대로 실행하지 않고, 허용한 동작 이름과 범위를 검사한 뒤에만 로봇에 보내요. eval은 아무 코드나 실행할 수 있어 쓰지 않아요."
+}

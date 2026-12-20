@@ -1,0 +1,20 @@
+{
+  "id": "9.2.2-book-44-33",
+  "topic_code": "9.2.2",
+  "title": "팔 명령 검사 함수 만들기",
+  "description": "LLM이나 화면이 만든 서보 명령을 로봇 팔에 보내기 전에 검사하는 guard(positions, duration)를 완성하세요. positions는 (서보 번호, 값) 목록이에요.\n\n- RANGES에 없는 번호는 빼고 \"id번호 뺌\"을 고친 내용에 적어요.\n- 범위 밖 값은 범위 끝으로 바꾸고 \"id번호 원래값→새값\"을 적어요.\n- duration이 MIN_DURATION보다 짧으면 늘리고 \"0.10초→0.5초\"처럼 적어요.\n- 남은 명령이 없으면 \"막음: 고친 내용\", 고친 것이 있으면 \"고침: 고친 내용 → 명령\", 없으면 \"통과: 명령\"을 돌려줘요. 명령은 \"id1=500, id10=300 (1.00초)\" 모양이에요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "RANGES = {1: (200, 800), 10: (200, 600)}     # 쓸 수 있는 서보 번호와 값 범위\nMIN_DURATION = 0.5                           # 이보다 빠른 동작은 시간을 늘림\n\n\ndef guard(positions, duration):\n    # 여기에 작성하세요\n    return \"\"\n\n\nprint(guard([(1, 500), (10, 300)], 1.0))\nprint(guard([(10, 900)], 0.1))\nprint(guard([(7, 500)], 1.0))\nprint(guard([(1, 150), (7, 400), (10, 600)], 0.3))\n",
+  "expected_output": "통과: id1=500, id10=300 (1.00초)\n고침: id10 900→600, 0.10초→0.5초 → id10=600 (0.50초)\n막음: id7 뺌\n고침: id1 150→200, id7 뺌, 0.30초→0.5초 → id1=200, id10=600 (0.50초)",
+  "hints": [
+    "fixes(고친 내용)와 out(보낼 명령) 두 목록을 만들고 positions를 하나씩 봐요. 없는 번호면 fixes에 적고 continue해요.",
+    "범위 안으로 넣기는 min(max(pos, lo), hi)예요. 바뀌었으면 fixes에 f\"id{sid} {pos}→{new}\"를 더해요.",
+    "명령 글은 \", \".join(f\"id{s}={p}\" for s, p in out) + f\" ({duration:.2f}초)\"이고, fixes가 있으면 \"고침: \" + \", \".join(fixes) + \" → \"를 앞에 붙여요."
+  ],
+  "prerequisites": [
+    "리스트와 튜플",
+    "min·max로 범위 자르기"
+  ],
+  "next_use": "이 검사를 ROS 2 노드의 구독 콜백 안에 넣으면 요청 토픽 → 검사 → 팔 토픽으로 이어지는 안전 장치가 돼요. 음성·LLM 명령(9.5.1)에도 같은 생각으로 허용 목록과 범위를 검사해요."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "9.4.2-book-49-77",
+  "topic_code": "9.4.2",
+  "title": "물체 앞 좌표 기록과 도착 확인하기",
+  "description": "tf2_echo로 잰 물체 앞 좌표를 기록 틀 한 줄로 만들고, 로봇이 그 자리에 도착했는지 확인하는 함수를 완성하세요. None 세 곳을 고치면 돼요.\n\n- 두 방향의 차이는 -180~180도로 나타내요. 179도와 -179도는 2도 차이예요.\n- 도착은 거리 ±5 cm, 방향 ±5도 안이에요. 기록은 [x, y, 0, 0, yaw], 지금 위치는 [x, y, yaw]예요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import math\n\n\ndef yaw_to_zw(yaw_deg):\n    half = math.radians(yaw_deg) / 2\n    return round(math.sin(half), 4), round(math.cos(half), 4)\n\n\ndef record(name, x, y, yaw_deg):\n    return f'\"{name}\": [{round(x, 3)}, {round(y, 3)}, 0.0, 0.0, {round(yaw_deg, 1)}],'\n\n\ndef angle_diff(a, b):\n    d = None                         # 빈칸 1: 0~360으로\n    return d - 360 if d > 180 else d\n\n\ndef close_enough(rec, now, xy_tol=0.05, yaw_tol=5.0):\n    dist = None                      # 빈칸 2: 두 점 사이 거리\n    return None                      # 빈칸 3: 거리와 방향 모두 허용 안인가\n\n\nprint(record(\"red cube\", 1.20412, 0.02531, 2.83))\nprint(angle_diff(179, -179), angle_diff(10, 350), angle_diff(90, 0))\nrec = [1.204, 0.025, 0.0, 0.0, 179.0]\nprint(close_enough(rec, [1.22, 0.05, -178.0]), close_enough(rec, [1.30, 0.025, 179.0]), close_enough(rec, [1.2, 0.03, 170.0]))\n",
+  "expected_output": "\"red cube\": [1.204, 0.025, 0.0, 0.0, 2.8],\n-2 20 90\nTrue False False",
+  "hints": [
+    "(a - b) % 360은 언제나 0 이상 360 미만이에요. 180보다 크면 360을 빼서 -180~180으로 만들어요.",
+    "두 점 사이 거리는 math.hypot(dx, dy)예요.",
+    "return dist <= xy_tol and abs(angle_diff(rec[4], now[2])) <= yaw_tol"
+  ],
+  "prerequisites": [
+    "% 나머지 연산",
+    "math.hypot"
+  ],
+  "next_use": "여러 물체 앞 좌표를 기록해 두고 파이썬 액션 클라이언트로 차례로 보내면 순찰이나 운반(9.5.3)이 돼요."
+}

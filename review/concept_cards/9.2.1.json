@@ -1,0 +1,40 @@
+{
+  "topic_code": "9.2.1",
+  "title": "이동 명령과 속도·방향 계산하기",
+  "summary": "cmd_vel은 로봇이 보는 방향 기준의 속도 명령이에요. 거리는 속도 × 시간, 각도는 각속도 × 시간으로 계산하고, 지도에서의 방향은 쿼터니언으로 주고받아요.",
+  "points": [
+    {
+      "name": "속도 × 시간",
+      "text": "0.5 m/s로 2초면 1 m, 0.5 rad/s로 3.1초면 약 1.57 rad(90도)예요. 각도 단위는 라디안이고 한 바퀴가 2π예요."
+    },
+    {
+      "name": "부호와 기준",
+      "text": "ROS는 왼쪽이 +예요. cmd_vel의 x는 로봇 앞, y는 로봇 왼쪽이라, 로봇이 돌면 같은 '앞으로'가 지도에서 다른 방향이 돼요."
+    },
+    {
+      "name": "시간 × 속도의 한계",
+      "text": "시간과 속도로만 정한 이동은 오차가 쌓이고 도중에 고칠 수 없어요. 미끄러짐까지 더해지면 실제 로봇은 더 틀어져요."
+    },
+    {
+      "name": "안전 한계",
+      "text": "LLM이나 화면이 만든 숫자는 틀릴 수 있어서, 로봇에 보내기 직전에 속도와 시간을 범위 안으로 잘라요."
+    },
+    {
+      "name": "쿼터니언과 yaw",
+      "text": "tf2_echo가 보여 주는 방향 중 바닥 로봇은 yaw만 바뀌어요. z = sin(yaw/2), w = cos(yaw/2)이고 되돌릴 때는 2 × atan2(z, w)예요."
+    },
+    {
+      "name": "위치를 보며 가기",
+      "text": "남은 거리와 방향 차이를 계속 다시 계산해 속도를 정하면(비례 제어), 밀려도 고치며 목표에 멈춰요. Nav2가 이렇게 움직여요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import math\n\nSPEED, TURN = 0.2, 1.0\n\n\ndef plan(commands):\n    out, heading, x, y = [], 0.0, 0.0, 0.0\n    for kind, value in commands:\n        if kind == \"forward\":\n            t = value / SPEED\n            x += value * math.cos(heading)\n            y += value * math.sin(heading)\n        else:\n            t = math.radians(abs(value)) / TURN\n            heading += math.radians(value)\n        out.append(f\"{kind}({value}) -> {t:.2f}초\")\n    print(\"\\n\".join(out))\n    print(f\"끝 위치 ({x:.2f}, {y:.2f}), 방향 {math.degrees(heading):.0f}도\")\n\n\nplan([(\"forward\", 1.0), (\"turn\", 90), (\"forward\", 0.5)])",
+    "output": "forward(1.0) -> 5.00초\nturn(90) -> 1.57초\nforward(0.5) -> 2.50초\n끝 위치 (1.00, 0.50), 방향 90도"
+  },
+  "mistakes": [
+    "각도를 도로 넣어야 할 곳에 라디안을, 라디안 자리에 도를 넣으면 57배 차이가 나요.",
+    "왼쪽과 오른쪽의 부호를 바꿔 넣으면 반대로 돌아요. 왼쪽이 +예요."
+  ]
+}

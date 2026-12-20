@@ -1,0 +1,20 @@
+{
+  "id": "9.5.1-book-50-87",
+  "topic_code": "9.5.1",
+  "title": "LLM이 만든 동작 명령 검사하기",
+  "description": "LLM이 \"forward(1)\" 같은 동작 글을 만들었어요. 로봇에 보내기 전에 검사하는 check_call(call)을 완성하세요. eval로 실행하지 않고 ast로 모양만 읽어요.\n\n- 파이썬 식으로 읽을 수 없거나, 이름(값) 모양이 아니면 \"모양이 틀림\"\n- 이름이 LIMIT에 없으면 \"모르는 동작\"\n- 인자가 숫자 하나가 아니면 \"모양이 틀림\"\n- 값이 0보다 크고 LIMIT 이하가 아니면 \"범위 밖\"\n- 모두 통과하면 \"실행\"",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import ast\n\nLIMIT = {\"forward\": 2.0, \"back\": 2.0, \"turn_left\": 360.0, \"turn_right\": 360.0}\n\n\ndef check_call(call):\n    # 여기에 작성하세요\n    return \"실행\"\n\n\nfor call in [\"forward(1)\", \"turn_left(90)\", \"forward(5)\", \"jump(1)\", \"forward(-1)\",\n             \"__import__('os').system('rm -rf /')\", \"turn_right(x)\", \"forward(1\"]:\n    print(f\"{call:40} {check_call(call)}\")\n",
+  "expected_output": "forward(1)                               실행\nturn_left(90)                            실행\nforward(5)                               범위 밖\njump(1)                                  모르는 동작\nforward(-1)                              모양이 틀림\n__import__('os').system('rm -rf /')      모양이 틀림\nturn_right(x)                            모양이 틀림\nforward(1                                모양이 틀림",
+  "hints": [
+    "ast.parse(call, mode=\"eval\").body로 식을 읽고, SyntaxError면 \"모양이 틀림\"이에요.",
+    "isinstance(node, ast.Call)이고 isinstance(node.func, ast.Name)이어야 이름(값) 모양이에요. 이름은 node.func.id예요.",
+    "인자는 node.args 목록이에요. 길이가 1이고 ast.Constant이며 값의 type이 int나 float인지 본 뒤, 0 < 값 <= LIMIT[name]을 확인해요."
+  ],
+  "prerequisites": [
+    "ast 모듈",
+    "isinstance"
+  ],
+  "next_use": "LLM의 답은 그럴듯해도 틀리거나 위험할 수 있어요. 허용 목록, 모양, 범위를 코드가 마지막에 검사하는 것이 로봇 안전의 기본이에요."
+}

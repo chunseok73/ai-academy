@@ -1,0 +1,20 @@
+{
+  "id": "9.4.1-book-48-69",
+  "topic_code": "9.4.1",
+  "title": "지도 좌표와 칸 번호 바꾸기",
+  "description": "SLAM으로 만든 지도는 pgm 그림과 yaml 설정(칸 크기 resolution, 왼쪽 아래 모서리 origin)으로 저장돼요. 지도 좌표(m)와 그림의 (행, 열)을 서로 바꾸고, 칸 값으로 벽인지 판단하는 함수를 완성하세요. None 네 곳을 고치면 돼요.\n\n- 그림의 행은 위에서부터 세지만 지도의 y는 위로 갈수록 커져요.\n- 칸 값이 어두울수록 벽일 확률이 높아요: p = (255 - 값) / 255",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import math\n\n\ndef map_size(width, height, resolution):\n    return round(None, 2), round(height * resolution, 2)   # 빈칸 1\n\n\ndef world_to_cell(x, y, origin, resolution, height):\n    col = int(math.floor((x - origin[0]) / resolution))\n    row = None                      # 빈칸 2: 위에서부터 센 행\n    return row, col\n\n\ndef cell_to_world(row, col, origin, resolution, height):\n    x = None                        # 빈칸 3: 그 칸 가운데의 x\n    y = origin[1] + (height - 1 - row + 0.5) * resolution\n    return round(x, 3), round(y, 3)\n\n\ndef cell_state(value, occupied_thresh=0.65, free_thresh=0.25):\n    p = None                        # 빈칸 4: 벽일 확률\n    if p > occupied_thresh:\n        return \"벽\"\n    if p < free_thresh:\n        return \"빈 곳\"\n    return \"모름\"\n\n\norigin, res, w, h = (-1.0, -0.5, 0.0), 0.05, 60, 40\nprint(\"지도 크기:\", map_size(w, h, res), \"m\")\nprint(\"(1.2, 0.025) -> 칸\", world_to_cell(1.2, 0.025, origin, res, h))\nprint(\"칸 (29, 44) 가운데 ->\", cell_to_world(29, 44, origin, res, h))\nprint([cell_state(v) for v in (0, 254, 128)])\n",
+  "expected_output": "지도 크기: (3.0, 2.0) m\n(1.2, 0.025) -> 칸 (29, 44)\n칸 (29, 44) 가운데 -> (1.225, 0.025)\n['벽', '빈 곳', '모름']",
+  "hints": [
+    "실제 크기는 칸 수 × 칸 크기예요. 열은 (x - origin x) ÷ 칸 크기를 내림한 값이에요.",
+    "행은 아래에서 센 번호를 뒤집어야 해서 height - 1 - int(math.floor((y - origin[1]) / resolution))예요.",
+    "칸 가운데는 번호에 0.5를 더해 x = origin[0] + (col + 0.5) * resolution이에요. 벽일 확률은 (255 - value) / 255예요."
+  ],
+  "prerequisites": [
+    "math.floor",
+    "튜플 돌려주기"
+  ],
+  "next_use": "목표 좌표가 지도의 빈 곳인지 이 함수로 먼저 확인한 뒤 Nav2(9.4.2)에 보내면, 벽 안이라 ABORTED되는 일을 줄여요."
+}

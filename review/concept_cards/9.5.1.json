@@ -1,0 +1,40 @@
+{
+  "topic_code": "9.5.1",
+  "title": "음성으로 명령하고 LLM 답 검사하기",
+  "summary": "음성 비서는 웨이크워드 → 듣기(VAD) → 말을 글로(ASR) → LLM 해석 → 검사 → 움직이기 → 대답하기(TTS) 순서로 돌아요. LLM의 답은 그대로 실행하지 않고 꼭 검사해요.",
+  "points": [
+    {
+      "name": "TTS와 ASR",
+      "text": "TTS는 글을 말(WAV)로, ASR(Whisper)은 말을 글로 바꿔요. ASR 결과는 글자 오류율(CER)로 얼마나 맞는지 재요."
+    },
+    {
+      "name": "앞 단계의 실수",
+      "text": "ASR이 잘못 들으면 LLM은 틀린 글을 그럴듯하게 해석해요. 각 단계의 결과를 찍어 어디서 틀렸는지 봐요."
+    },
+    {
+      "name": "계산은 파이썬이",
+      "text": "LLM은 계산과 방향을 자주 틀려요. LLM은 'forward(1)'처럼 동작 이름과 값만 고르고, 속도·시간 계산은 파이썬이 해요."
+    },
+    {
+      "name": "JSON 꺼내기",
+      "text": "LLM은 앞뒤에 설명이나 ```json을 붙이기도 해서, 첫 { 부터 마지막 } 까지 꺼내 json.loads나 ast.literal_eval로 읽어요."
+    },
+    {
+      "name": "허용 목록과 범위",
+      "text": "ast로 '이름(숫자)' 모양인지, 이름이 허용 목록에 있는지, 값이 범위 안인지 확인한 뒤에만 실행해요. eval은 아무 코드나 실행할 수 있어 쓰지 않아요."
+    },
+    {
+      "name": "귀·뇌·입·다리 나누기",
+      "text": "뇌(LLM)는 /agent_process/result에 JSON 글만 보내고, 다리(이동 노드)가 받아 일해요. 나눠 두면 사람이 ros2 topic pub으로 뇌 대신 시험할 수 있어요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import ast\nimport json\n\nLIMIT = {\"forward\": 2.0, \"turn_left\": 360.0}\nanswer = '네! {\"action\": [\"forward(1)\", \"turn_left(90)\", \"forward(9)\", \"dance()\"], \"response\": \"갈게요\"}'\n\nd = json.loads(answer[answer.find(\"{\"): answer.rfind(\"}\") + 1])\nfor call in d[\"action\"]:\n    node = ast.parse(call, mode=\"eval\").body\n    name = node.func.id\n    args = [a.value for a in node.args]\n    ok = name in LIMIT and len(args) == 1 and 0 < args[0] <= LIMIT[name]\n    print(f\"{call:15} {'실행' if ok else '막음'}\")",
+    "output": "forward(1)      실행\nturn_left(90)   실행\nforward(9)      막음\ndance()         막음"
+  },
+  "mistakes": [
+    "LLM 답을 eval로 실행하면 __import__('os').system(...) 같은 코드도 그대로 실행돼요.",
+    "LLM이 만든 속도·각도 숫자를 그대로 쓰면 방향이 반대이거나 너무 빠를 수 있어요."
+  ]
+}

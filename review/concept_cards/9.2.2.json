@@ -1,0 +1,40 @@
+{
+  "topic_code": "9.2.2",
+  "title": "서보와 그리퍼 제어하기",
+  "summary": "로봇 팔은 서보마다 번호와 값(눈금)으로 움직여요. 여러 서보를 한 명령에 넣어 같은 시간 동안 함께 움직이고, 범위·속도·비상 정지로 고장을 막아요.",
+  "points": [
+    {
+      "name": "메시지 빌드",
+      "text": "서보 명령 메시지 패키지는 작업 공간의 src에 넣고 colcon build로 빌드한 뒤 source install/setup.bash로 써요."
+    },
+    {
+      "name": "명령의 모양",
+      "text": "ServosPosition의 position 배열에 (id, position)을 여러 개 넣고 duration을 줘요. 넣지 않은 서보는 그대로예요."
+    },
+    {
+      "name": "값은 각도가 아니에요",
+      "text": "서보 값은 서보마다 정해진 눈금이에요. 위치 칸은 uint16이라 음수나 소수는 보낼 수 없어요."
+    },
+    {
+      "name": "duration",
+      "text": "같은 거리도 duration이 짧으면 빠르게 움직여요. 너무 짧으면 흔들리거나 부딪쳐요."
+    },
+    {
+      "name": "도착 확인",
+      "text": "명령을 보내고 목표의 ±3 안에 들어올 때까지 위치를 받으며 기다린 뒤 다음 동작을 해요. 기다림에는 최대 시간을 둬요."
+    },
+    {
+      "name": "고장 방지",
+      "text": "범위 밖 값은 범위 끝으로 줄이고, 너무 빠른 동작은 시간을 늘리고, 없는 번호는 무시하고, 비상 정지와 처음 자세를 준비해요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "RANGES = {1: (200, 800), 10: (200, 600)}   # 1번 베이스, 10번 그리퍼\nOPEN, CLOSE = 200, 600\n\n\ndef clamp(sid, pos):\n    lo, hi = RANGES[sid]\n    return min(max(pos, lo), hi)\n\n\nsteps = [(\"그리퍼 열기\", {10: OPEN}, 0.5), (\"베이스 왼쪽\", {1: 900}, 0.8), (\"그리퍼 닫기\", {10: CLOSE}, 0.5)]\nfor name, cmd, duration in steps:\n    safe = {sid: clamp(sid, pos) for sid, pos in cmd.items()}\n    print(f\"{name}: {safe} ({duration}초)\")",
+    "output": "그리퍼 열기: {10: 200} (0.5초)\n베이스 왼쪽: {1: 800} (0.8초)\n그리퍼 닫기: {10: 600} (0.5초)"
+  },
+  "mistakes": [
+    "LLM이 만든 값을 검사 없이 팔에 보내면 관절이 범위 밖으로 돌아 부품이 부러질 수 있어요.",
+    "기다림에 최대 시간이 없으면 팔이 걸렸을 때 프로그램이 영원히 멈춰요."
+  ]
+}

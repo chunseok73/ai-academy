@@ -1,0 +1,21 @@
+{
+  "id": "9.1.3-book-43-20",
+  "topic_code": "9.1.3",
+  "title": "파이썬 발행 노드로 직진 후 정지",
+  "description": "turtlesim 거북이를 1초 동안 앞으로 가게 한 뒤 멈추려고 해요. RATE = 10일 때 알맞은 코드는 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "go = Twist(); go.linear.x = 1.0 을 0.1초 간격으로 RATE번 보낸 뒤, 모든 값이 0인 Twist()를 몇 번 보낸다",
+    "go = Twist(); go.angular.z = 1.0 을 한 번 보내고 끝낸다",
+    "go = Twist(); go.linear.x = 1.0 을 한 번 보내면 1초 뒤 스스로 멈추므로 정지 메시지는 필요 없다",
+    "go = Twist(); go.linear.y = 1.0 을 RATE번 보낸 뒤 프로그램을 끝낸다"
+  ],
+  "answer": 1,
+  "explanation": "앞으로 가는 속도는 linear.x(m/s), 제자리 회전은 angular.z(rad/s)예요. 로봇은 마지막 명령을 잠시 따르므로 정지 메시지(모든 값 0)를 따로 보내야 확실히 서요. 받는 노드가 연결되기 전에 보낸 메시지는 사라질 수 있어 get_subscription_count()로 연결을 기다린 뒤 보내요.",
+  "hints": [],
+  "prerequisites": [
+    "for 반복",
+    "클래스와 속성"
+  ],
+  "next_use": "같은 cmd_vel 명령을 진짜 로봇에도 보내요. 속도와 시간으로 거리를 계산하는 방법은 9.2.1에서 이어져요."
+}

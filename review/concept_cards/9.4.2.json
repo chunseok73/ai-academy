@@ -1,0 +1,39 @@
+{
+  "topic_code": "9.4.2",
+  "title": "Nav2로 목표 좌표에 가기",
+  "summary": "Nav2는 지도 위 목표 좌표로 길을 찾아 이동하는 ROS 2 도구예요. 먼저 로봇이 지도의 어디에 있는지 알려 주고, 물체 앞 좌표를 재서 기록한 뒤 액션으로 보내요.",
+  "points": [
+    {
+      "name": "켜고 준비 확인",
+      "text": "launch 파일로 map_server와 Nav2를 켜고, /navigate_to_pose 액션 서버가 있는지 확인해요."
+    },
+    {
+      "name": "2D Pose Estimate",
+      "text": "RViz에서 로봇의 위치와 방향을 찍어 /initialpose를 보내야 map → odom이 정해지고 이동할 수 있어요."
+    },
+    {
+      "name": "좌표 재기와 기록",
+      "text": "물체 앞에 로봇을 두고 tf2_echo map base_footprint로 x, y와 yaw를 읽어 \"이름\": [x, y, 0.0, 0.0, yaw] 모양으로 기록해요."
+    },
+    {
+      "name": "send_goal",
+      "text": "ros2 action send_goal /navigate_to_pose ... \"{pose: {header: {frame_id: map}, pose: {position: {x, y}, orientation: {z, w}}}}\" --feedback으로 보내요. 결과 상태 4는 성공, 6은 실패(ABORTED)예요."
+    },
+    {
+      "name": "파이썬으로 차례로",
+      "text": "ActionClient로 wait_for_server → send_goal_async → 받아들였는지 확인 → get_result_async 순서로 여러 곳을 차례로 가요."
+    },
+    {
+      "name": "잘 안 될 때",
+      "text": "Nav2는 벽과 물체를 로봇 크기만큼 두껍게 보므로 그 안의 목표는 갈 수 없어요. 위치 추정이 틀렸으면 2D Pose Estimate부터 다시 해요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import rclpy\nfrom geometry_msgs.msg import PoseStamped\nfrom nav2_msgs.action import NavigateToPose\nfrom rclpy.action import ActionClient\n\nrclpy.init()\nnode = rclpy.create_node(\"go_once\")\nclient = ActionClient(node, NavigateToPose, \"/navigate_to_pose\")\nclient.wait_for_server()\n\ngoal = NavigateToPose.Goal()\ngoal.pose = PoseStamped()\ngoal.pose.header.frame_id = \"map\"\ngoal.pose.pose.position.x, goal.pose.pose.position.y = 1.204, 0.025\ngoal.pose.pose.orientation.z, goal.pose.pose.orientation.w = 0.0244, 0.9997   # yaw 2.8도\n\nfuture = client.send_goal_async(goal)\nrclpy.spin_until_future_complete(node, future)\nresult = future.result().get_result_async()\nrclpy.spin_until_future_complete(node, result)\nprint(\"상태:\", result.result().status)   # 4이면 성공"
+  },
+  "mistakes": [
+    "2D Pose Estimate를 하지 않고 목표를 보내면 map 좌표가 없어 움직이지 않아요.",
+    "도착 확인에서 179도와 -179도를 358도 차이로 계산하면 도착했는데도 실패로 봐요. 차이는 -180~180으로 맞춰요."
+  ]
+}

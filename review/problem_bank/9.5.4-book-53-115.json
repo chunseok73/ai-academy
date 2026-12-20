@@ -1,0 +1,20 @@
+{
+  "id": "9.5.4-book-53-115",
+  "topic_code": "9.5.4",
+  "title": "로봇 없이 움직임 계산하기",
+  "description": "시뮬레이터는 시간을 dt로 잘게 나눠 위치를 계산해요. cmd_vel(로봇 기준 vx, vy, wz)로 dt초 움직인 뒤의 위치와, 메카넘 바퀴 네 개의 회전 속도를 계산하는 함수를 완성하세요. None 세 곳을 고치면 돼요.\n\n- 조각 동안의 방향은 시작 방향과 끝 방향의 가운데(mid)로 봐요.\n- 로봇 기준 속도를 지도 기준으로 돌리면 x 증가 = (cos(mid)·vx − sin(mid)·vy)·dt, y 증가 = (sin(mid)·vx + cos(mid)·vy)·dt예요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "from math import atan2, cos, sin, pi\n\nR = 0.0325      # 바퀴 반지름(m)\nL = 0.141       # 가운데에서 앞뒤 바퀴까지 + 좌우 바퀴까지(m)\n\n\ndef my_step(pose, vx, vy, wz, dt):\n    x, y, h = pose\n    mid = None                     # 빈칸 1: 이 조각 동안의 가운데 방향\n    x += (cos(mid) * vx - sin(mid) * vy) * dt\n    y += None                      # 빈칸 2\n    h = None                       # 빈칸 3: 회전 속도 × 시간만큼 바뀐 방향\n    return (x, y, atan2(sin(h), cos(h)))\n\n\ndef my_wheels(vx, vy, wz):\n    lf = (vx - vy - L * wz) / R\n    rf = (vx + vy + L * wz) / R\n    lb = (vx + vy - L * wz) / R\n    rb = (vx - vy + L * wz) / R\n    return (lf, rf, lb, rb)\n\n\npose = (0.0, 0.0, 0.0)\nfor _ in range(10):                         # 0.1 m/s로 1초 직진\n    pose = my_step(pose, 0.1, 0.0, 0.0, 0.1)\nprint(\"직진:\", tuple(round(v, 3) for v in pose))\npose = (0.0, 0.0, 0.0)\nfor _ in range(31):                         # 0.5 rad/s로 3.1초 왼쪽 회전\n    pose = my_step(pose, 0.0, 0.0, 0.5, 0.1)\nprint(\"회전:\", round(pose[2] * 180 / pi, 1), \"도\")\nprint(\"옆걸음 바퀴:\", tuple(round(w, 2) for w in my_wheels(0.0, 0.1, 0.0)))\n",
+  "expected_output": "직진: (0.1, 0.0, 0.0)\n회전: 88.8 도\n옆걸음 바퀴: (-3.08, 3.08, 3.08, -3.08)",
+  "hints": [
+    "가운데 방향은 h + wz * dt / 2예요. 조각을 시작할 때 방향만 쓰면 도는 동안 바깥으로 벗어나요.",
+    "y 증가는 (sin(mid) * vx + cos(mid) * vy) * dt예요.",
+    "방향은 h + wz * dt만큼 바뀌고, atan2(sin(h), cos(h))로 -π~π 안으로 다시 맞춰요."
+  ],
+  "prerequisites": [
+    "math.sin·cos",
+    "for 반복으로 누적"
+  ],
+  "next_use": "같은 계산으로 LLM이 만든 명령을 로봇에 보내기 전에 미리 돌려 보면, 벽에 부딪히거나 범위를 넘는 명령을 걸러 낼 수 있어요."
+}

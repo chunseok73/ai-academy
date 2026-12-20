@@ -1,0 +1,20 @@
+{
+  "id": "9.3.3-book-46-52",
+  "topic_code": "9.3.3",
+  "title": "소리 크기와 WAV 크기 계산하기",
+  "description": "마이크로 녹음한 소리는 숫자예요. 1초의 바이트 수, WAV 파일 크기, 소리 크기와 데시벨, 장치 이름을 계산하는 함수를 완성하세요. None 네 곳을 고치면 돼요.\n\n- S16_LE는 값 하나가 16비트(2바이트)이고 -32768~32767이에요.\n- WAV 파일은 머리 44바이트 + 소리예요.\n- 크기는 |값| ÷ 32768의 평균, 데시벨은 20 × log10(크기)예요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import math\n\n\ndef bytes_per_second(rate, bits, channels):\n    return None                     # 빈칸 1: 1초에 재는 횟수 × 값 하나의 바이트 × 채널\n\n\ndef wav_size(seconds, rate, bits, channels):\n    return 44 + round(seconds * bytes_per_second(rate, bits, channels))\n\n\ndef level(samples):\n    return None                     # 빈칸 2: |값| / 32768 의 평균\n\n\ndef to_db(x):\n    return None if x > 0 else -math.inf   # 빈칸 3: 데시벨\n\n\ndef device_name(card, device, plug=True):\n    return (\"plughw\" if plug else \"hw\") + None                           # 빈칸 4: \":카드,장치\"\n\n\nprint(bytes_per_second(16000, 16, 1), \"바이트/초\")\nprint(wav_size(3, 16000, 16, 1), \"바이트\")\nlv = level([200, -180, 220, -210])\nprint(round(lv, 5), round(to_db(lv), 1), \"dB\")\nprint(to_db(0))\nprint(device_name(2, 0), device_name(2, 0, plug=False))\n",
+  "expected_output": "32000 바이트/초\n96044 바이트\n0.00618 -44.2 dB\n-inf\nplughw:2,0 hw:2,0",
+  "hints": [
+    "bits // 8로 비트를 바이트로 바꿔요. 16000 Hz, 16비트, 모노는 1초에 32000바이트예요.",
+    "크기는 sum(abs(v) for v in samples) / len(samples) / 32768, 데시벨은 20 * math.log10(x)예요.",
+    "장치 이름은 \"plughw:2,0\" 모양이라 f\":{card},{device}\"를 붙여요."
+  ],
+  "prerequisites": [
+    "math.log10",
+    "f-string"
+  ],
+  "next_use": "0.1초마다 이 크기를 재서 기준(threshold)보다 큰 구간만 음성 인식에 보내면 말 구간 찾기(VAD)가 돼요(9.5.1)."
+}

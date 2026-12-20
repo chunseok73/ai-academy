@@ -1,0 +1,20 @@
+{
+  "id": "9.5.3-book-52-105",
+  "topic_code": "9.5.3",
+  "title": "집기 정렬과 운반에 쓰는 작은 함수",
+  "description": "물체를 집을 때는 화면의 픽셀 차이로 속도를 정하고, 차이가 충분히 작게 몇 번 이어지면 멈춰요. 운반 목표는 홀수 번째에 집고 짝수 번째에 놓아요. None 세 곳을 고쳐 완성하세요.\n\n- 속도 = P × 차이이고, -V_MAX~V_MAX로 잘라요.\n- 최근 hold개의 차이가 모두 d_y 안이면 멈춰요(값이 hold개보다 적으면 멈추지 않아요).",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "V_MAX = 0.1\n\n\ndef speed(err, P=0.0008):\n    return None                                    # 빈칸 1: 범위로 자른 속도\n\n\ndef should_stop(errs, d_y=15, hold=3):\n    last = errs[-hold:]\n    return None                                    # 빈칸 2\n\n\ndef goal_job(n):\n    return None                                    # 빈칸 3: 홀수면 pick, 짝수면 place\n\n\nprint([round(speed(e), 4) for e in (50, -200, 300)])\nprint(should_stop([40, 12, -8, 5]), should_stop([10, 20, 3]), should_stop([3, 2]))\nprint([goal_job(n) for n in range(1, 5)])\n",
+  "expected_output": "[0.04, -0.1, 0.1]\nTrue False False\n['pick', 'place', 'pick', 'place']",
+  "hints": [
+    "P * err를 max(-V_MAX, min(V_MAX, ...))로 감싸면 범위 안으로 잘려요.",
+    "errs[-hold:]는 마지막 hold개예요. 개수가 hold인지와 all(abs(e) <= d_y for e in last)를 함께 봐요.",
+    "n % 2 == 1이면 홀수예요."
+  ],
+  "prerequisites": [
+    "min·max",
+    "all과 제너레이터"
+  ],
+  "next_use": "한 번 작게 맞은 것으로 멈추면 흔들림 때문에 빗나가요. 여러 번 연속으로 맞을 때 멈추는 방법은 센서 값으로 판단하는 로봇 코드 어디에나 써요."
+}
