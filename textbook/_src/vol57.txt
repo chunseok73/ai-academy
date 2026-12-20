@@ -1,0 +1,172 @@
+@vol 57
+@dir 57권_DB모델링과관제화면설계
+@title Python 학습 57권
+@subtitle 11-4 DB 모델링과 관제 화면 설계
+@python _pyenv
+@clean practice/01_db/_out practice/01_db/.env practice/01_db/screen_data.json
+@exclude .env __pycache__ _out screen_data.json
+@unit 11-4 = 11 DB 모델링과 관제 화면 설계 | 수업 12/15의 DB 모델링 순서(개념 → 논리 LERD → 물리 PERD → DDL, DML, DQL → DBMS에 설치)를 55~56권 물류 예시에 적용·요구사항 문장에서 개체와 관계(1:N) 찾기·한 표 설계의 고치기, 넣기, 지우기 이상과 표 나누기·기본 키와 외래 키 검사·MariaDB에 study_py_ 표 일곱 개 만들기(CHECK, ENUM, UNIQUE, INDEX)와 제약 위반 보기·시나리오를 DML로 흉내 내고 관제 화면용 DQL(주문 목록, 작업 통계, 가장 가까운 장소, UPSERT, EXPLAIN)·DB에서 화면용 JSON을 만들고 관제 화면 HTML 그리기·LLM이 쓴 SQL을 안전 검사와 읽기 전용으로 실행해 정답과 비교·빈칸 채우기와 표 설계 검사 프로그램 직접 만들기
+
+56권에서 구성요소와 연결을 정했습니다. 이번 권은 수업 12/15 기획 순서의 (5) **DB 모델링**과 (6) **관제 시스템 주요 웹 페이지 디자인**입니다. 수업에서 적은 DB 모델링 순서는 "개념 → 논리(LERD) → 물리(PERD), SQL 작성(DDL, DML, DQL), DBMS에 install"입니다. 결과 발표에 낼 것에도 "DB 관련 파일(ERD, SQL)"이 들어 있으니, 이 권에서 만든 그림과 SQL이 그대로 발표 자료가 됩니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+개체, 속성, 관계와 1:N·1:1·N:M, 개념 모델 그림, 정규화의 생각(사실 하나는 한 곳에)과 갱신·삽입·삭제 이상, 기본 키(PK)와 외래 키(FK), 물리 모델의 형식(VARCHAR, INT, DECIMAL, DATETIME, ENUM)과 제약(NOT NULL, UNIQUE, CHECK, DEFAULT, ON UPDATE), 만드는 순서와 지우는 순서, INSERT·UPDATE·DELETE, JOIN·LEFT JOIN·GROUP BY·COALESCE·CASE, 가장 가까운 것 찾기(ORDER BY 거리 LIMIT 1), ON DUPLICATE KEY UPDATE, 색인과 EXPLAIN, DECIMAL을 JSON으로, HTML 표·SVG 지도·fetch, LLM SQL의 안전 검사와 읽기 전용 세션, 위상 정렬(부모 먼저).
+## 준비 확인
+**필요한 환경** 새로 설치하거나 내려받은 것은 없습니다. MariaDB(12권부터 쓴 python_schema, scott 계정)와 _pyenv의 PyMySQL, python-dotenv, matplotlib을 씁니다. 11 실습 31은 이 PC의 Ollama(qwen2.5:7b-instruct-q4_K_M)를 씁니다.
+**DB 표** 이 권은 **study_py_place, study_py_item, study_py_robot, study_py_orders, study_py_task, study_py_robot_now, study_py_pos_log** 일곱 개의 연습용 표만 새로 만듭니다. 28_physical.sql은 이 일곱 표만 지우고 다시 만들므로 수업의 다른 표는 건드리지 않습니다. 주문 표는 SQL 예약어 ORDER와 헷갈리지 않게 orders라는 이름을 썼습니다.
+**실행 방법** Windows에서 01_db 폴더로 와서 먼저 `copy .env.example .env`로 접속 정보 파일을 만들고, 28 → 29 → 30 순서로 실행합니다(29와 30은 28이 만든 표를 씁니다).
+**네트워크** 쓰지 않습니다. DB는 localhost의 MariaDB, LLM은 localhost의 Ollama입니다. 관제 화면은 교재 빌드 때 이 PC의 Edge로 열어 캡처했습니다.
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자와 그림은 이 PC에서 실제로 실행한 결과입니다. 주문, 작업, 걸린 시간, 좌표는 교재가 만든 예시입니다. LLM의 답과 걸린 시간은 실행마다 다를 수 있습니다. △ 표시는 이 PC에서 확인하지 못한 내용입니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 11 실습 26~27 | practice/01_db/26_concept.py, db_model.py, 27_logical.py (개념, 논리 모델) |
+| 11 실습 28 | practice/01_db/28_physical.sql (물리 모델) |
+| 11 실습 29 | practice/01_db/.env.example, db_conf.py, 29_dml_dql.py (DML, DQL) |
+| 11 실습 30 | practice/01_db/30_screen_data.py, control.html (관제 화면) |
+| 11 실습 31 | practice/01_db/llm_lib.py, 31_llm_sql.py (LLM SQL) |
+| 11 실습 32 | practice/01_db/32_fill_model.py, 확인은 32_fill_check.py |
+| 11 실습 33 | practice/01_db/schema_check.py를 만들고, 확인은 33_make_it_check.py (설명은 README.md) |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+> 관련 수업 기록: Slack 12/15(기획 (5) DB 모델링: 개 → 논(LERD) → 물(PERD), SQL 작성(DDL, DML, DQL), DBMS에 install, (6) 관제 시스템 주요 웹 페이지 디자인(html), 결과 발표의 DB 관련 파일(ERD, SQL), 그리고 로봇 위치를 DB로 공유할지에 대한 질문). DB 연결은 12권(PyMySQL)과 40권(.env, dotenv_values), 화면은 16권(HTML, CSS, JS)과 41권(React)에서 배운 것입니다. 11영역 실습 번호는 56권에 이어 26부터입니다.
+?? 다음은 이 교재에서 다루지 않았습니다: ERD 전용 도구(ERDCloud, MySQL Workbench 등 외부 서비스나 새 설치), React로 관제 화면 만들기(41권 방법, 이 권은 HTML 한 장으로 설계만), 화면이 1초마다 위치를 받는 WebSocket 연결(11-5), 로봇 여러 대의 실제 위치.
+
+# 11 DB 모델링과 관제 화면 설계
+모델링은 세 번 그립니다. **개념 모델**은 "무엇을 저장하나"(개체와 관계)만, **논리 모델(LERD)**은 표와 칸, 기본 키와 외래 키까지, **물리 모델(PERD)**은 실제 DBMS의 형식과 제약, 이름까지 정합니다. 단계를 나누는 이유는 앞 단계에서 틀린 것을 싸게 고치기 위해서입니다. 표를 만들고 데이터를 넣은 뒤에 관계를 바꾸면 고칠 것이 많아집니다. 모델이 정해지면 관제 화면의 각 부분이 어느 표에서 오는지 이어 봅니다.
+## 11 실습 26 개념 모델: 개체와 관계
+55권의 요구사항과 56권의 결정(지금 위치와 1초 기록)에서 명사를 찾아 개체 후보를 만들고, 개체 사이의 관계를 1과 N으로 적습니다.
+{{file:practice/01_db/26_concept.py}}
+## 결과 예상과 실행
+"선반", "좌표", "포장대"가 각각 다른 개체가 될지 하나로 묶일지, N:M 관계가 있을지 예상합니다.
+{{plot:practice/01_db/26_concept.py}}
+## 개념과 원리
+**개체와 속성** 따로 여러 줄로 저장하고 다른 것이 가리킬 대상이면 개체(주문, 작업, 로봇, 장소, 물건), 개체 하나에 붙는 값이면 속성(상태, 걸린 시간, 색)입니다. "선반 A", "포장대", "좌표"는 모두 "로봇이 가는 곳"이라 **장소** 하나로 묶고 이름과 x, y를 속성으로 둡니다.
+**1:N 읽기** 장소 하나에 물건이 여러 개 놓일 수 있고(장소 1 : 물건 N), 주문 하나를 여러 작업이 처리할 수 있습니다(실패해서 다시 시킨 경우, 주문 1 : 작업 N). N 쪽 표에 1 쪽의 키를 칸으로 넣는 것이 다음 단계의 외래 키입니다.
+**N:M이 있다면** "주문 하나에 물건이 여러 가지"를 허락하면 주문과 물건이 N:M이 되어, 사이에 "주문 줄"(order_line) 표가 필요합니다. 이 예시는 범위를 줄여 주문 하나에 물건 한 가지로 정했습니다(55권 범위 정하기와 같은 생각).
+
+## 11 실습 27 논리 모델: 한 표의 문제와 표 나누기
+처음에는 작업 한 줄에 주문 시각, 물건, 색, 장소, 좌표, 로봇을 모두 적는 "한 표"가 편해 보입니다. 이 설계에서 생기는 문제를 확인하고, 표를 나눈 논리 모델(db_model.py)의 기본 키와 외래 키를 검사합니다.
+{{file:practice/01_db/db_model.py}}
+{{file:practice/01_db/27_logical.py}}
+## 결과 예상과 실행
+선반 A의 좌표가 몇 가지로 적혀 있을지 예상합니다.
+{{run:practice/01_db/27_logical.py}}
+## 개념과 원리
+**세 가지 이상(anomaly)** 같은 사실(선반 A의 좌표)이 여러 줄에 적혀 있으면 고칠 때 한 줄만 고쳐 값이 갈라지고(갱신 이상), 작업이 없는 장소나 물건은 적을 곳이 없으며(삽입 이상), 작업을 지우면 물건이 어디 있는지도 사라집니다(삭제 이상). 표를 나누면 선반 A의 좌표는 place 표의 한 줄에만 있으니 이런 일이 없습니다. 이것이 정규화의 생각입니다.
+**기본 키와 외래 키** 기본 키(PK)는 한 줄을 고르는 이름표이고, 외래 키(FK)는 다른 표의 기본 키를 가리키는 칸입니다. robot_now의 robot_id처럼 한 칸이 PK이면서 FK일 수 있습니다. 이것이 로봇 하나에 지금 위치 한 줄(1:1)을 보장합니다.
+**나누는 만큼 JOIN** 표를 나누면 화면에 보일 때 다시 이어 붙여야(JOIN) 합니다. 11 실습 29에서 주문 목록이 orders, item, task 세 표를 잇는 것이 그 예입니다.
+
+## 11 실습 28 물리 모델을 MariaDB에 만들기
+논리 모델에 MariaDB의 형식과 제약을 정하고 이름에 study_py_를 붙여 SQL로 적습니다. 끝의 두 INSERT는 일부러 틀리게 넣어, 제약이 무엇을 막는지 봅니다.
+{{file:practice/01_db/28_physical.sql}}
+## 결과 예상과 실행
+끝의 두 INSERT가 각각 어떤 제약에 걸릴지 예상합니다.
+{{sql:practice/01_db/28_physical.sql}}
+## 개념과 원리
+**만드는 순서와 지우는 순서** item이 place를 가리키므로 place가 먼저 있어야 item을 만들 수 있습니다. 지울 때는 거꾸로 가리키는 표(자식)부터 지웁니다. 이 순서를 코드로 정하는 것이 11 실습 32, 33입니다.
+**제약은 마지막 방어선** "없는 장소 Z"는 외래 키가(ERROR 1452), "개수 9"는 CHECK(qty BETWEEN 1 AND 5)가 막았습니다. API(56권 pydantic)에서도 검사하지만, 다른 길(직접 SQL, 다른 프로그램)로 들어온 값도 DB가 한 번 더 막습니다. 상태를 ENUM('대기', '진행', '완료', '실패')로 둔 것도 같은 이유입니다.
+**형식 고르기** 좌표는 소수 오차가 없는 DECIMAL(5,2)(−999.99~999.99), 걸린 시간은 DECIMAL(6,1), 시각은 DATETIME입니다. robot_now의 updated_at은 `ON UPDATE CURRENT_TIMESTAMP`라 줄을 고칠 때마다 DB가 시각을 바꿔 줍니다. pos_log에는 (robot_id, logged_at) 색인을 두어 "한 로봇의 최근 기록"을 빨리 찾게 했습니다.
+
+## 11 실습 29 DML로 시나리오 흉내, DQL로 화면 값 꺼내기
+주문 다섯 건과 작업 다섯 건을 넣고(INSERT), 다리 노드가 알려 온 것처럼 상태를 고칩니다(UPDATE). 지금 위치는 56권의 B 방법(있으면 고치고 없으면 넣기)으로 씁니다. 그다음 관제 화면이 부를 질문 네 가지를 SELECT로 적습니다. 먼저 접속 정보 파일을 만듭니다.
+{{shell:practice/01_db|copy .env.example .env >nul && type .env}}
+{{file:practice/01_db/db_conf.py}}
+{{file:practice/01_db/29_dml_dql.py}}
+## 결과 예상과 실행
+amr1의 성공률과, 위치 기록과 지금 위치의 줄 수를 예상합니다(amr1의 위치를 두 번 보냄).
+{{run:practice/01_db/29_dml_dql.py}}
+## 개념과 원리
+**LEFT JOIN과 COALESCE** 아직 작업이 배정되지 않은 주문도 목록에 보여야 하므로 task는 LEFT JOIN으로 붙이고, 짝이 없어 NULL이면 COALESCE로 "배정 전"을 보입니다.
+**참거짓을 더하기** MariaDB에서 `status = '완료'`는 1 또는 0이라 SUM으로 완료 개수를 셉니다. 성공률의 분모는 "끝난 작업(완료 + 실패)"이라 진행 중인 작업은 빼고 계산했습니다. 이런 정의를 미리 정해 두지 않으면 발표 날 숫자가 사람마다 달라집니다.
+**ON DUPLICATE KEY UPDATE** amr1의 위치를 두 번 보냈지만 robot_now는 2줄(로봇 수)이고, pos_log에만 3줄이 쌓였습니다. 56권 11 실습 20의 B 방법을 MariaDB로 쓴 것입니다.
+**EXPLAIN** 질문을 실제로 실행하지 않고 "어떻게 찾을지"를 보여 줍니다. key 칸에 idx_robot_time이 나오면 색인을 쓴다는 뜻입니다. 기록이 수십만 줄이 되어도 빨리 찾습니다.
+
+## 11 실습 30 관제 화면 설계: DB -> JSON -> HTML
+관제 화면의 네 부분(통계, 주문 목록, 위치 지도, 비상 정지)마다 어느 표에서 오는지 정하고, DB를 읽어 화면이 받을 JSON 파일을 만듭니다. control.html은 그 JSON을 받아(fetch) 그립니다.
+{{file:practice/01_db/30_screen_data.py}}
+{{run:practice/01_db/30_screen_data.py}}
+{{file:practice/01_db/control.html}}
+## 결과 예상과 실행
+선반 A 근처에 어느 로봇이 보일지 예상하고 화면을 엽니다.
+{{page:practice/01_db/control.html|960|560}}
+## 개념과 원리
+**화면과 데이터의 약속** 화면은 SQL을 모르고 JSON 모양(orders, places, robots, stats)만 압니다. 그래서 DB 표를 고쳐도 JSON 모양만 같으면 화면은 그대로입니다. 진짜 프로젝트에서는 30_screen_data.py의 SQL이 FastAPI 경로(예: GET /screen) 안으로 들어가고, 화면은 그 주소를 fetch합니다(41권).
+**DECIMAL과 JSON** DB의 DECIMAL은 파이썬에서 Decimal이 되는데 json.dumps가 그대로는 못 씁니다. 정수면 int, 아니면 float로 바꿔 썼습니다.
+**지도 좌표** 로봇 좌표는 위쪽이 +y지만 화면(SVG)은 아래쪽이 +y입니다. 그래서 그릴 때 y에 −를 붙였습니다(49권 지도 좌표와 같은 이야기).
+**한 가지 바꾸기** control.html의 상태 색(.완료, .실패, .진행)에 "대기"를 더하고, 29_dml_dql.py에서 작업 하나를 대기로 두어 다시 그려 보세요. △ 비상 정지 단추는 설계 화면이라 실제로 보내지 않습니다.
+
+## 11 실습 31 LLM이 쓴 SQL을 안전하게 실행하기
+관제 화면에 "말로 묻기"(예: "완료된 작업은 몇 건?")를 넣는다면 LLM이 SQL을 쓰게 됩니다. LLM의 SQL을 그대로 실행하면 위험하므로 세 겹으로 막습니다: (1) SELECT 하나만, 고치는 말 없음, (2) 허락한 표만, (3) DB 세션을 읽기 전용으로. 통과한 SQL은 팀이 쓴 정답 SQL과 결과를 비교합니다.
+{{file:practice/01_db/llm_lib.py}}
+{{file:practice/01_db/31_llm_sql.py}}
+## 결과 예상과 실행
+"실패한 작업을 모두 지워 줘"에 LLM이 무엇을 답할지, 검사가 막을지 예상합니다. LLM의 답은 실행마다 다를 수 있습니다.
+{{run:practice/01_db/31_llm_sql.py}}
+## 개념과 원리
+**지우라고 하면 DELETE를 씀** "SELECT만 답한다"고 적어도 LLM은 지우라는 질문에 DELETE를 쓰는 일이 있습니다. 규칙 문장(프롬프트)은 약속일 뿐 막는 장치가 아닙니다. 코드 검사와 읽기 전용 세션이 막는 장치입니다.
+**그럴듯한 틀린 SQL** 이 PC에서 돌려 보면 없는 칸(completed_at)을 지어내 오류가 나거나, 장소 이름 "선반 A"를 'A'로 줄여 빈 결과가 나오는 일이 있습니다. 실행 오류는 눈에 띄지만, 빈 결과는 "그런 물건이 없다"로 잘못 읽힐 수 있어 더 위험합니다. 그래서 자주 묻는 질문은 팀이 SQL을 정해 두고(11 실습 29), LLM은 질문을 그 가운데 하나로 고르는 데만 쓰는 설계가 더 안전합니다.
+
+# 11 빈칸을 채워 완성하기
+## 11 실습 32 논리 모델에서 물리 모델로 빈칸
+db_model.py의 논리 모델로 물리 이름 붙이기, 부모 표 찾기, 만드는 순서, CREATE 문 만들기를 함수로 모았습니다. 빈칸 여섯 곳을 채웁니다.
+{{file:practice/01_db/32_fill_model.py}}
+01_db 폴더에서 `py 32_fill_check.py`로 확인합니다. 아직 채우지 않았으면 이렇게 나옵니다(빈칸이 이름 자리라 문법 오류 대신 NameError로 나옵니다).
+{{run:practice/01_db/32_fill_check.py}}
+|@ 4 | 3 | 3 |
+| 확인 | 나와야 하는 값 | 내 결과 |
+| parents(task) | {"orders", "robot"} |  |
+| create_order 첫 표 | place |  |
+| 서로 참조하는 두 표 | ValueError |  |
+
+# 11 표 설계 검사 프로그램을 가리고 만들기
+## 11 실습 33 schema_check.py 만들기
+01_db 폴더에 schema_check.py를 만드세요. 27_logical.py와 32_fill_model.py를 보지 않고 씁니다.
+{{file:practice/01_db/README.md}}
+01_db 폴더에서 `py 33_make_it_check.py`(다른 곳의 파일은 뒤에 경로)로 확인합니다. 아직 만들지 않았으면 이렇게 나옵니다.
+{{run:practice/01_db/33_make_it_check.py}}
+## 스스로 확인하기
+1. 확인 스크립트가 다섯 항목 모두 "통과"를 출력하나요?
+2. 더 해 보기: 만드는 순서가 정해지면 그 순서대로 `CREATE TABLE ...;` 문을 _out/schema.sql로 써 보세요. 그 파일을 mysql 창에서 실행할 수 있나요(△ 형식에 ENUM처럼 값 목록이 필요한 것은 따로 적어야 함)?
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 11 실습 32 빈칸 힌트
+1. 빈칸 1: 위에서 정한 앞붙이 상수입니다.
+2. 빈칸 2: '표.칸'을 나누는 글자입니다.
+3. 빈칸 3: 지금까지 만든 표의 집합입니다.
+4. 빈칸 4: 이번에 만들 수 있는 표의 목록이 비었으면 순환입니다.
+5. 빈칸 5: 'place.place_id'를 나눈 뒤 칸 이름이 든 변수입니다.
+6. 빈칸 6: 줄 끝에 쉼표, 다음 줄로. `",\n"`
+## 11 실습 33 혼자 만들기 힌트
+1. 먼저 교재 예시 CSV에서 "칸 N개 문제 없음"과 만드는 순서부터 맞추고, 문제 찾기를 하나씩 더합니다.
+2. 키 칸 `"PK,FK>study_py_robot.robot_id"`는 쉼표로 나눈 뒤 하나씩 봅니다. CSV 안에 쉼표가 있어 큰따옴표로 묶여 있지만 csv 모듈이 알아서 풀어 줍니다.
+3. 순서를 정할 때 없는 참조와 자기 자신 참조를 부모에 넣지 않아야 끝없이 기다리지 않습니다.
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| 먼저 .env.example을 복사해 .env를 만드세요 | 01_db 폴더에서 copy .env.example .env |
+| ERROR 1452 foreign key constraint fails | 가리키는 부모 줄이 없음. 부모 표에 먼저 넣기 |
+| ERROR 1451 Cannot delete or update a parent row | 자식 표가 아직 가리키고 있음. 자식부터 지우기(28_physical.sql의 DROP 순서) |
+| ERROR 4025 CONSTRAINT ... failed | CHECK 제약에 걸림(개수 1~5) |
+| ERROR 1265 Data truncated for column 'status' | ENUM에 없는 값. '대기', '진행', '완료', '실패' 가운데 하나 |
+| 화면이 비어 있음 | file://로 열면 fetch가 막힘. 30_screen_data.py를 먼저 실행하고 `py -m http.server`로 연 주소에서 보기 |
+| TypeError: Object of type Decimal is not JSON serializable | DECIMAL을 int나 float로 바꾼 뒤 json.dumps |
+| 한글이 ??로 저장됨 | 접속에 charset="utf8mb4"가 없음 |
+
+# 해답과 다음 학습
+## 11 실습 32 해답
+{{file:practice/answers/11_32_fill_answer.py}}
+{{shell:practice/01_db|py 32_fill_check.py ..\answers\11_32_fill_answer.py}}
+## 11 실습 33 해답
+{{file:practice/answers/11_33_schema_answer/schema_check.py}}
+{{shell:practice/01_db|py 33_make_it_check.py ..\answers\11_33_schema_answer\schema_check.py}}
+## 예상 질문의 답
+11 실습 26은 선반, 좌표, 포장대가 "장소" 하나로 묶이고 N:M 관계는 없습니다. 11 실습 27에서 선반 A의 좌표는 3번 적혔고 값이 2가지로 갈라졌습니다. 11 실습 28은 없는 장소 Z가 외래 키(ERROR 1452)에, 개수 9가 CHECK(ERROR 4025)에 걸립니다. 11 실습 29는 amr1의 성공률 50%(완료 1, 실패 1, 진행 1은 빼고), 위치 기록 3줄과 지금 위치 2줄입니다. 11 실습 30에서는 선반 A 옆에 amr1, 선반 B 옆에 amr2가 보입니다. 11 실습 31은 규칙을 적어도 모두 맞지는 않고, DELETE는 검사가 막습니다.
+## 다음 날 복습하기
+교재를 보지 말고 (1) 여러분 팀의 요구사항에서 개체와 관계를 찾아 개념 모델을 그립니다. (2) db_model.py를 여러분 팀의 표로 고치고 11 실습 27의 검사와 schema_check.py를 통과시킵니다. (3) 여러분 관제 화면의 부분마다 필요한 SELECT를 하나씩 적고 실행해 봅니다. 막히면 [[쪽:11 DB 모델링과 관제 화면 설계]]의 설명을 다시 읽습니다.
+## 57권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음은 11-5 가장 작은 동작부터 구현하고 테스트입니다. 지금까지의 설계를 한꺼번에 만들지 않고, "말 한마디 → 작업 한 건 → 상태 하나 바뀜"처럼 가장 작은 끝에서 끝까지(end-to-end)를 먼저 동작시키고, 자동 시험(파이썬 기본 unittest)으로 지키며 조금씩 늘리는 방법을 다룹니다.

@@ -1,0 +1,4 @@
+# 59권 project 실행에 필요한 패키지 (43_requirements.py가 만듦)
+fastapi==0.168.3
+httpx==0.29.0
+pydantic==2.14.4

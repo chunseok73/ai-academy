@@ -1,0 +1,169 @@
+@vol 59
+@dir 59권_실행환경과재현방법
+@title Python 학습 59권
+@subtitle 11-6 실행 환경과 재현 방법 정리
+@python _pyenv
+@clean practice/01_repro/_out
+@exclude .env __pycache__ _out
+@unit 11-6 = 11 실행 환경과 재현 방법 정리 | 내 PC의 실행 환경을 ENVIRONMENT.md와 env.json으로 기록(운영체제, 파이썬, 패키지 버전, 포트, Ollama 모델, 개인 경로와 컴퓨터 이름은 빼기)·코드의 import에서 거꾸로 requirements.txt 만들기(ast, sys.stdlib_module_names, packages_distributions, 숨은 의존 httpx)·빈 가상환경과 깨끗한 복사본으로 재현 시험(-E -s, 거의 빈 환경 변수)·장소 좌표를 positions.json 설정으로 빼고 쿼터니언과 방향(yaw) 검사, Nav2 목표 명령 만들기·돌려 보며 만드는 실행 안내서 RUN.md·LLM README 초안을 절과 명령으로 검사하기·빈칸 채우기와 두 PC 환경 비교기 직접 만들기
+
+58권에서 가장 작은 동작을 처음부터 끝까지 잇고 자동 시험으로 지켰습니다. 그런데 그 시험이 **내 PC에서만** 통과한다면, 팀원이 받아서 돌리거나 면접관이 Git 주소를 열었을 때, 또는 1년 뒤의 내가 다시 열었을 때 첫 줄에서 막힙니다. 이 권은 "다른 사람이 같은 결과를 낼 수 있게" 실행 환경을 기록하고, 설치 목록과 설정, 실행 순서를 정리하고, 그것이 정말 되는지 **깨끗한 곳에서 다시 돌려 보는** 방법을 다룹니다. 수업 12/15 일정의 결과 발표에 Git 주소를 내는 것도 이 일을 전제로 합니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+재현(reproducibility)의 뜻, platform과 importlib.metadata.version으로 환경 기록, JSON으로 저장해 프로그램이 비교하기, 개인 정보(사용자 폴더, 컴퓨터 이름)가 문서에 들어가지 않게 assert로 막기, ast로 import 찾기, sys.stdlib_module_names, packages_distributions(import 이름과 설치 이름이 다른 경우), 숨은 의존, 버전 고정(==), venv.create(with_pip=False), subprocess와 -E -s, 깨끗한 복사(shutil.copytree와 ignore_patterns), 설정 파일로 빼기(positions.json), 쿼터니언과 yaw, 실행 안내서를 단계 목록에서 만들기, LLM 초안을 정규식으로 검사하기.
+## 준비 확인
+**필요한 환경** 새로 설치하거나 내려받은 것은 없습니다. _pyenv의 FastAPI, pydantic, httpx와 파이썬 기본 platform, importlib.metadata, ast, venv, subprocess, shutil, json, math, re를 씁니다. 11 실습 47은 이 PC의 Ollama(qwen2.5:7b-instruct-q4_K_M)를 씁니다.
+**실행 방법** Windows에서 01_repro 폴더로 와서 `py 42_env_report.py`처럼 실행합니다. project 폴더는 58권의 mvp 패키지와 시험을 가져온 "남에게 건넬 프로젝트"입니다.
+**네트워크** 인터넷은 쓰지 않습니다. `pip install`은 안내서에 적기만 하고 돌리지 않습니다. 11 실습 42는 이 PC의 Ollama 모델 목록(localhost)과 포트 두 개만 봅니다.
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자는 이 PC에서 실제로 실행한 결과입니다. 버전 번호는 이 PC의 것이라 여러분의 PC와 다를 수 있습니다. env_other.json은 비교 연습을 위해 교재가 만든 가상의 다른 PC입니다. LLM의 답과 걸린 시간은 실행마다 다를 수 있습니다. △ 표시는 이 PC에서 확인하지 못한 내용입니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 11 실습 42 | practice/01_repro/42_env_report.py (환경 기록) |
+| 11 실습 43 | practice/01_repro/43_requirements.py, project/requirements.txt (설치 목록) |
+| 11 실습 44 | practice/01_repro/44_clean_check.py, project/run_demo.py (재현 시험) |
+| 11 실습 45 | practice/01_repro/45_positions.py, project/positions.json (좌표 설정) |
+| 11 실습 46 | practice/01_repro/46_run_book.py (실행 안내서) |
+| 11 실습 47 | practice/01_repro/llm_lib.py, 47_llm_readme.py (LLM README 초안 검사) |
+| 11 실습 48 | practice/01_repro/48_fill_reqs.py, 확인은 48_fill_check.py |
+| 11 실습 49 | practice/01_repro/env_diff.py를 만들고, 확인은 49_make_it_check.py (설명은 README.md, 예제는 env_other.json) |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+> 관련 수업 기록: Slack 12/01(Nav2에 ros2 action send_goal로 목표 좌표와 방향(쿼터니언 z, w)을 보낸 명령 일곱 개. 이 권은 좌표 숫자만 빌려 이 교재의 장소 이름을 붙였습니다), 12/03("수정 후 재런치", py_compile로 먼저 확인), 12/08(Windows에서 개발 환경을 맞추는 과정과 ".env 설정 파일 수정 금지"), 12/15(구현 뒤 결과 발표에 Git 주소를 내는 일정). 11영역 실습 번호는 58권에 이어 42부터입니다.
+?? 다음은 이 교재에서 다루지 않았습니다: 로봇(Raspberry Pi, ROS 2 Humble, Nav2)의 환경 기록과 좌표로 실제 이동하기(로봇 없음), pip install로 새 가상환경을 처음부터 채우기(인터넷에서 내려받으므로 돌리지 않음), Docker 같은 컨테이너(설치하지 않음), GitHub에 올리는 일(계정이 필요).
+
+# 11 실행 환경과 재현 방법 정리
+재현한다는 것은 "다른 사람이, 다른 PC에서, 문서만 보고 같은 결과를 낸다"는 뜻입니다. 이를 위해 네 가지를 남깁니다. (1) 어떤 환경에서 돌았는지(환경 기록), (2) 무엇을 설치해야 하는지(설치 목록), (3) 무엇을 설정해야 하는지(설정 예시), (4) 어떤 순서로 무엇을 치면 무엇이 나와야 하는지(실행 안내). 그리고 남긴 문서가 맞는지 깨끗한 곳에서 직접 확인합니다.
+## 11 실습 42 실행 환경 기록
+운영체제, 파이썬 버전, 프로젝트가 쓰는 패키지의 버전, 기다리는 서버의 포트, Ollama 모델 목록을 ENVIRONMENT.md(사람이 읽음)와 env.json(프로그램이 읽음)으로 남깁니다. 사용자 폴더 경로나 컴퓨터 이름이 들어가면 저장하지 않도록 assert로 막았습니다.
+{{file:practice/01_repro/42_env_report.py}}
+## 결과 예상과 실행
+가상환경 사용이 True와 False 중 무엇으로 나올지, PyMySQL 버전이 있을지 예상합니다.
+{{run:practice/01_repro/42_env_report.py}}
+## 개념과 원리
+**버전은 이름보다 중요** "FastAPI를 씀"과 "FastAPI 0.168.3을 씀"은 다릅니다. 라이브러리는 판이 바뀌며 함수 이름이나 기본값이 바뀌므로, 안 될 때 가장 먼저 비교할 것이 버전입니다. importlib.metadata.version은 설치 이름(PyMySQL, python-dotenv)으로 묻습니다.
+**개인 정보는 기록하지 않음** platform.node()(컴퓨터 이름)나 Path.home()(사용자 폴더)은 디버깅에 쓸모없고 공개 저장소에 올라가면 곤란합니다. 그래서 글에 들어갔는지 마지막에 검사합니다. 버전과 포트만으로 충분합니다.
+**두 가지 모양** 같은 내용을 마크다운과 JSON 두 가지로 남깁니다. 사람은 ENVIRONMENT.md를 읽고, 11 실습 49의 비교기는 env.json을 읽습니다.
+
+## 11 실습 43 설치 목록 requirements.txt 만들기
+`pip freeze`는 가상환경에 깔린 것을 모두 적어 버립니다. 이 교재의 _pyenv에는 그동안 배운 수십 개가 깔려 있어, 그대로 적으면 받는 사람이 필요 없는 것까지 설치합니다. 그래서 프로젝트 코드가 **실제로 import하는 것**에서 거꾸로 찾고, 지금 버전으로 고정합니다.
+{{file:practice/01_repro/43_requirements.py}}
+## 결과 예상과 실행
+코드에 import httpx가 없는데 requirements.txt에 httpx가 들어갈지 예상합니다.
+{{run:practice/01_repro/43_requirements.py}}
+## 개념과 원리
+**세 종류** 파이썬에 들어 있는 모듈(json, sqlite3, unittest)은 설치하지 않습니다. 프로젝트 안의 폴더(mvp)도 설치하지 않습니다. 남은 것만 설치 목록에 넣습니다. sys.stdlib_module_names가 파이썬에 들어 있는 모듈 이름의 목록입니다.
+**import 이름과 설치 이름** `import dotenv`는 `pip install python-dotenv`, `import pymysql`은 `pip install PyMySQL`입니다. packages_distributions()가 이 짝을 알려 줍니다.
+**숨은 의존** fastapi.testclient는 안에서 httpx를 import하지만 fastapi를 설치해도 httpx가 따라오지 않습니다. 코드만 읽어서는 찾을 수 없으므로 아래 11 실습 44처럼 깨끗한 곳에서 돌려 봐야 드러납니다. 찾았으면 이유와 함께 목록에 적습니다.
+**==로 고정** `fastapi==0.168.3`처럼 적으면 받는 사람이 같은 판을 설치합니다. 고정하지 않으면 몇 달 뒤 새 판이 깔리면서 "되던 것이 안 되는" 일이 생깁니다.
+
+## 11 실습 44 재현 시험: 빈 가상환경과 깨끗한 복사본
+문서를 썼으면 맞는지 확인합니다. (1) 패키지가 하나도 없는 빈 가상환경에서 requirements.txt의 이름을 import해 보고, (2) project 폴더를 __pycache__와 .env 없이 다른 폴더로 복사해, 환경 변수를 거의 비운 채 시험과 데모를 돌립니다.
+{{file:practice/01_repro/project/run_demo.py}}
+{{file:practice/01_repro/44_clean_check.py}}
+## 결과 예상과 실행
+빈 가상환경에서 세 패키지가 "있음"으로 나올지, 깨끗한 복사본의 시험이 통과할지 예상합니다.
+{{run:practice/01_repro/44_clean_check.py}}
+## 개념과 원리
+**빈 가상환경** venv.create(with_pip=False)는 인터넷 없이 1초 만에 만들어집니다. 여기서 "없음"이 나온 것이 곧 받는 사람이 설치해야 할 목록이고, requirements.txt와 같아야 합니다. 파이썬 기본 모듈은 빈 가상환경에서도 import됩니다.
+**깨끗한 복사본** 내 폴더에는 .env, __pycache__, 예전 실행이 남긴 파일이 있어 "어쩌다 되는" 일이 생깁니다. 깃에 올릴 파일만 다른 곳에 복사해 돌리면 받는 사람의 처음 상태와 비슷해집니다.
+**-E와 -s** -E는 PYTHONPATH처럼 PYTHON으로 시작하는 환경 변수를 무시하고, -s는 사용자 폴더에 따로 깐 패키지를 무시합니다. 둘을 켜고도 돌면 "내 PC에만 있는 설정" 덕분에 돌던 것이 아닙니다. (-I는 실행한 파일의 폴더까지 import 경로에서 빼서 run_demo.py가 mvp를 못 찾으므로 여기서는 쓰지 않습니다.)
+
+## 11 실습 45 장소 좌표를 설정 파일로
+수업 12/01에는 장소마다 `ros2 action send_goal` 명령에 좌표를 직접 적어 보냈습니다. 지도를 다시 만들면 좌표가 모두 바뀌므로, 장소 이름과 좌표를 positions.json으로 빼고 명령은 이 파일에서 만들게 합니다. 저장하기 전에 쿼터니언이 올바른지와 검사기의 장소 이름이 모두 좌표를 가졌는지 확인합니다.
+{{file:practice/01_repro/45_positions.py}}
+## 결과 예상과 실행
+일곱 곳 가운데 로봇이 거의 반대쪽(180도 가까이)을 바라보는 곳이 있을지 예상합니다.
+{{run:practice/01_repro/45_positions.py}}
+{{file:practice/01_repro/project/positions.json}}
+## 개념과 원리
+**바닥 로봇의 쿼터니언** 바닥에서만 도는 로봇은 쿼터니언의 x, y가 0이고 z = sin(yaw/2), w = cos(yaw/2)입니다. 그래서 z²+w²는 1이어야 하고, yaw = 2·atan2(z, w)로 되돌릴 수 있습니다. 사람이 고치기 쉽도록 설정 파일에는 도(degree)로 적고, 명령을 만들 때 쿼터니언으로 바꿉니다.
+**설정과 코드의 경계** 바뀌는 값(좌표, 주소, 모델 이름)은 설정 파일에, 바뀌지 않는 규칙(검사, 계산)은 코드에 둡니다. 지도가 바뀌면 positions.json만 고치고, 고친 뒤 이 스크립트로 다시 검사합니다. 비밀이 아닌 설정은 깃에 올려도 되고, 비밀(.env)은 예시 파일만 올립니다.
+**이름 맞추기** 검사기(mvp/checker.py)가 아는 장소 다섯 곳이 모두 좌표를 가졌는지 봅니다. "대기 1, 2"처럼 좌표만 있는 곳은 사람 명령으로는 갈 수 없는 곳이라는 뜻이므로, 일부러 그런 것인지 팀에서 정합니다.
+?? 만든 send_goal 명령은 로봇이 없어 이 PC에서 보내 보지 않았습니다.
+
+## 11 실습 46 돌려 보며 만드는 실행 안내서
+RUN.md를 손으로 쓰면 코드가 바뀐 뒤 명령이 낡습니다. 단계 목록(제목, 명령, 필요한 파일, 기대하는 출력)에서 안내서를 만들고, 돌릴 수 있는 단계는 실제로 돌려 "확인함"을 붙입니다. 돌리지 않은 단계에는 이유를 적습니다.
+{{file:practice/01_repro/46_run_book.py}}
+## 결과 예상과 실행
+여섯 단계 가운데 몇 개가 "확인함"이 될지 예상합니다.
+{{run:practice/01_repro/46_run_book.py}}
+## 개념과 원리
+**확인한 것과 안 한 것을 구분** 안내서에 날짜와 "확인함/안 돌림(이유)"을 함께 적으면, 읽는 사람이 어디부터 의심해야 할지 압니다. 교재의 ✔와 △ 표시와 같은 생각입니다.
+**기대하는 출력** 명령만 적으면 받는 사람은 성공했는지 모릅니다. "마지막 줄에 OK", "작업 1 ... 완료"처럼 무엇이 나와야 하는지까지 적습니다.
+**한 가지 바꾸기** STEPS의 데모 명령을 `py run_demo2.py`로 바꿔 실행하고 어떻게 표시되는지 본 뒤 되돌립니다.
+
+## 11 실습 47 LLM에게 README 초안 맡기고 검사하기
+README는 LLM이 빨리 써 주지만, 없는 명령(`python main.py`, `pip install mvp`)을 지어내기 쉽습니다. 프로젝트의 사실(폴더, 설치 목록, 실제 명령)을 함께 주고 쓰게 한 뒤, 필요한 절이 있는지와 코드 블록의 명령이 실제 명령 목록에 있는지 확인합니다.
+{{file:practice/01_repro/47_llm_readme.py}}
+## 결과 예상과 실행
+LLM이 실제 명령 여섯 개 가운데 몇 개를 그대로 쓸지, 지어낸 명령이 있을지 예상합니다. LLM의 답은 실행마다 다를 수 있습니다.
+{{run:practice/01_repro/47_llm_readme.py}}
+## 개념과 원리
+**사실을 주고, 결과를 검사** 사실 없이 "README 써 줘"라고 하면 그럴듯한 일반 README가 나옵니다. 사실을 주면 훨씬 맞게 쓰지만, 그래도 검사는 사람이 정한 규칙(절 목록, 명령 목록)으로 프로그램이 합니다. 11 실습 46의 STEPS와 같은 명령 목록을 쓰면 안내서와 README가 서로 어긋나지 않습니다.
+**검사가 못 보는 것** 이 검사는 명령과 절 제목만 봅니다. 설명 문장에 틀린 사실(예: "MariaDB가 꼭 필요함")이 있어도 통과합니다. 초안은 반드시 사람이 끝까지 읽고 고칩니다.
+
+# 11 빈칸을 채워 완성하기
+## 11 실습 48 설치 목록 만들기 빈칸
+11 실습 43의 핵심을 함수 세 개로 나누고 빈칸 여섯 곳으로 가렸습니다. 확인 스크립트는 상대 import와 점이 들어간 이름이 섞인 작은 예제 글로 시험합니다.
+{{file:practice/01_repro/48_fill_reqs.py}}
+01_repro 폴더에서 `py 48_fill_check.py`로 확인합니다. 아직 채우지 않았으면 이렇게 나옵니다.
+{{run:practice/01_repro/48_fill_check.py}}
+|@ 4 | 3 | 3 |
+| 확인 | 나와야 하는 값 | 내 결과 |
+| import os.path의 이름 | os |  |
+| from . import store | 빠짐 |  |
+| 시험 수 | 6/6 통과 |  |
+
+# 11 환경 비교기를 직접 만들기
+## 11 실습 49 env_diff.py 만들기
+"제 PC에서는 되는데요"라는 말이 나오면, 두 PC의 env.json을 나란히 놓고 다른 곳만 봅니다. 그 비교기를 직접 만듭니다.
+{{file:practice/01_repro/README.md}}
+{{file:practice/01_repro/env_other.json}}
+01_repro 폴더에서 `py 49_make_it_check.py`(다른 곳의 파일은 뒤에 경로)로 확인합니다. 아직 만들지 않았으면 이렇게 나옵니다.
+{{run:practice/01_repro/49_make_it_check.py}}
+## 스스로 확인하기
+1. 확인 스크립트가 여섯 항목 모두 "통과"를 출력하나요?
+2. 비교 결과 가운데 이 프로젝트(project)를 돌리는 데 문제가 되는 것은 무엇이고 상관없는 것은 무엇일까요? requirements.txt에 있는 패키지와 그렇지 않은 패키지로 나눠 보세요.
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 11 실습 48 빈칸 힌트
+1. 빈칸 1: 글을 문법 나무로 바꾸는 ast의 함수입니다.
+2. 빈칸 2: 'os.path'를 점으로 나눈 첫 조각입니다.
+3. 빈칸 3: 상대 import는 level이 1 이상입니다.
+4. 빈칸 4: 파이썬 3.10부터 sys에 들어 있는, 기본 모듈 이름들의 집합입니다.
+5. 빈칸 5: 집합에 들어 있는지 묻는 연산자입니다.
+6. 빈칸 6: 설치 목록에 넣을 종류의 이름입니다.
+## 11 실습 49 혼자 만들기 힌트
+1. os와 python 두 개는 반복문 하나로, packages와 ports 두 개도 반복문 하나로 처리하면 짧아집니다.
+2. 이름 전체는 두 dict의 키를 합친 집합을 정렬해 얻습니다.
+3. 없는 값은 get(이름, "없음")으로 꺼내면, 규칙 2("없음"은 없는 것과 같음)가 저절로 됩니다.
+4. 직접 실행 부분은 `if __name__ == "__main__":` 아래에 둬야 확인 스크립트가 import할 때 표를 찍지 않습니다.
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| 받은 사람이 ModuleNotFoundError: No module named 'httpx' | 숨은 의존. requirements.txt에 이유와 함께 추가하고 빈 가상환경으로 다시 확인 |
+| pip install이 버전을 못 찾음 | 파이썬 판이 너무 낮거나 높음. ENVIRONMENT.md의 파이썬 버전을 README 첫머리에 적기 |
+| 내 PC에서는 되는데 복사본에서 안 됨 | .env, 예전 _out 파일, PYTHONPATH에 기댐. 44처럼 깨끗한 복사본과 -E -s로 확인 |
+| 로봇이 엉뚱한 방향을 봄 | 쿼터니언 z, w를 바꿔 적었거나 도와 라디안을 섞음. 45로 z²+w²와 yaw를 검사 |
+| 지도를 새로 만든 뒤 로봇이 다른 곳으로 감 | 좌표가 옛 지도 기준. positions.json을 새 지도에서 다시 재기 |
+| 공개 저장소에 컴퓨터 이름이나 사용자 폴더가 보임 | 환경 기록이나 로그에 경로가 들어감. 저장 전에 assert로 검사 |
+| README의 명령이 안 됨 | 손으로 쓴 안내가 낡음. 46처럼 단계 목록에서 만들고 돌려 확인 |
+
+# 해답과 다음 학습
+## 11 실습 48 해답
+{{file:practice/answers/11_48_fill_answer.py}}
+{{shell:practice/01_repro|py 48_fill_check.py ..\answers\11_48_fill_answer.py}}
+## 11 실습 49 해답
+{{file:practice/answers/11_49_envdiff_answer/env_diff.py}}
+{{shell:practice/01_repro|py 49_make_it_check.py ..\answers\11_49_envdiff_answer\env_diff.py}}
+## 예상 질문의 답
+11 실습 42는 _pyenv로 돌리므로 가상환경 사용이 True이고 PyMySQL 버전이 나옵니다. 11 실습 43에서 httpx는 코드에 import가 없지만 숨은 의존으로 들어갑니다. 11 실습 44의 빈 가상환경에서는 세 패키지가 모두 "없음"이고, 깨끗한 복사본에서는 시험과 데모가 모두 통과합니다. 11 실습 45에서 "대기 1"이 약 173도로 거의 반대쪽을 봅니다. 11 실습 46은 시험과 데모 두 단계가 "확인함"입니다. 11 실습 47은 실행마다 다를 수 있습니다.
+## 다음 날 복습하기
+교재를 보지 말고 (1) 여러분 팀 프로젝트 폴더에서 42와 43을 돌려 ENVIRONMENT.md와 requirements.txt를 만듭니다. (2) 팀원 한 명에게 env.json을 받아 49의 비교기로 다른 곳을 찾습니다. (3) 프로젝트를 깨끗한 폴더에 복사해 README의 명령만 보고 시험을 돌려 봅니다. 막히면 [[쪽:11 실행 환경과 재현 방법 정리]]의 설명을 다시 읽습니다.
+## 59권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음은 11영역의 마지막 11-7 발표, 시연, 영상, 포트폴리오입니다. 만든 것을 남에게 보여 주는 단계로, 아키텍처 그림과 ERD, 시연 순서와 시간, 시연이 실패할 때의 대비, 발표 자료와 포트폴리오에 넣을 내용을 파이썬으로 정리하고 점검합니다.
