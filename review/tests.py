@@ -291,7 +291,7 @@ class StudyGuidePageAndHintTests(TestCase):
         )
         out = StringIO()
         call_command("import_problem_bank", "--apply", "--offering-id", str(self.offering.pk), stdout=out)
-        self.assertIn("단계 학습 도움 2개", out.getvalue())
+        self.assertIn("단계 학습 도움 3개", out.getvalue())
         self.exercise = Exercise.objects.get(guidance__source_id=self.PROBLEM_ID)
         self.user = get_user_model().objects.create_user("staff", password="pw", is_staff=True)
         self.client.force_login(self.user)
@@ -366,4 +366,16 @@ class StudyGuidePageAndHintTests(TestCase):
         code = leap.starter_code + "cond_a = year % 4 == 0 and year % 100 != 0\n"
         with mock.patch("review.views.urllib.request.urlopen", side_effect=urllib.error.URLError("off")):
             result = self.client.post(reverse("review:request_hint", args=[leap.pk]), {"code": code}).json()
+        self.assertEqual(result["step"], 3)
+
+    def test_loop_pilot_trace_and_next_step(self):
+        from unittest import mock
+        import urllib.error
+        from .models import Exercise
+        loop = Exercise.objects.get(guidance__source_id="1.3.2-book-03-23")
+        page = self.client.get(reverse("review:lesson_detail", args=[loop.lesson_id]))
+        self.assertContains(page, "반복 회차별 변수 변화")
+        code = loop.starter_code + "total = 0\nfor s in scores:\n    total += s\n"
+        with mock.patch("review.views.urllib.request.urlopen", side_effect=urllib.error.URLError("off")):
+            result = self.client.post(reverse("review:request_hint", args=[loop.pk]), {"code": code}).json()
         self.assertEqual(result["step"], 3)
