@@ -1,0 +1,21 @@
+{
+  "id": "8.5.1-book-40-51",
+  "topic_code": "8.5.1",
+  "title": "SQLAlchemy로 할 일 하나 저장하기",
+  "description": "POST /todos가 받은 TodoIn 본문을 DB 표에 저장하고, DB가 정한 id까지 담아 돌려주려고 해요. create_todo 함수 안의 순서대로 놓으세요.",
+  "kind": "order",
+  "items": [
+    "item = Todo(**data.model_dump())",
+    "db.add(item)",
+    "db.commit()",
+    "db.refresh(item)",
+    "return item"
+  ],
+  "explanation": "Pydantic 객체를 model_dump()로 dict로 바꾸고, 그 dict로 ORM 객체를 만들어요. 세션에 add하고 commit할 때 INSERT가 실행돼요. refresh는 DB가 정한 id(AUTO_INCREMENT)나 기본값을 다시 읽어 와요. response_model에 from_attributes=True를 두면 ORM 객체를 그대로 돌려줘도 응답 모델로 바뀌어요.",
+  "hints": [],
+  "prerequisites": [
+    "클래스와 객체",
+    "SQL INSERT"
+  ],
+  "next_use": "고치기는 객체의 속성을 바꾸고 commit, 지우기는 db.delete(item)과 commit이에요. 화면(8.5.3)은 이 응답의 id로 상세 페이지 주소를 만들어요."
+}

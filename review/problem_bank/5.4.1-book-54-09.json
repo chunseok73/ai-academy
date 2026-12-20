@@ -1,0 +1,20 @@
+{
+  "id": "5.4.1-book-54-09",
+  "topic_code": "5.4.1",
+  "title": "팀 투표를 모아 주제 순위 내기",
+  "description": "팀원들이 주제마다 기준 세 개(시연, 기간, 포트폴리오)에 1~5점을 준 CSV가 있어요. read_totals(text)를 완성하세요.\n\n- 줄마다 세 기준의 점수 × 가중치를 더한 총점을 {주제: [팀원 총점, ...]}에 모아요.\n- 점수 칸이 숫자가 아니거나 1~5가 아니면 \"건너뜀: 팀원 이름, 주제 이름\"을 출력하고 그 줄은 빼요.\n\n순위를 출력하는 아래 코드는 그대로 두세요.",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import csv\nimport io\nimport statistics\n\nWEIGHTS = {\"시연\": 0.4, \"기간\": 0.3, \"포트폴리오\": 0.3}\nCSV_TEXT = \"\"\"팀원,주제,시연,기간,포트폴리오\nA,물류,5,4,4\nB,물류,4,4,5\nC,물류,5,5,3\nA,주방/서빙,4,3,5\nB,주방/서빙,4,4,x\nC,주방/서빙,3,4,5\nA,요양보호,2,2,5\nB,요양보호,3,2,5\n\"\"\"\n\n\ndef read_totals(text):\n    totals = {}\n    for row in csv.DictReader(io.StringIO(text)):\n        pass                                   # 여기에 작성하세요\n    return totals\n\n\ntotals = read_totals(CSV_TEXT)\navg = {t: statistics.mean(v) for t, v in totals.items()}\nfor rank, (topic, mean) in enumerate(sorted(avg.items(), key=lambda kv: -kv[1]), 1):\n    print(f\"{rank}위 {topic} {mean:.2f} ({len(totals[topic])}명)\")\n",
+  "expected_output": "건너뜀: 팀원 B, 주제 주방/서빙\n1위 물류 4.37 (3명)\n2위 주방/서빙 3.95 (2명)\n3위 요양보호 3.10 (2명)",
+  "hints": [
+    "DictReader의 row는 {\"팀원\": \"A\", \"주제\": \"물류\", \"시연\": \"5\", ...} 사전이에요. 값은 모두 글자예요.",
+    "세 기준의 값을 values 목록으로 꺼내고, all(v.isdigit() and 1 <= int(v) <= 5 for v in values)가 아니면 출력하고 continue해요.",
+    "총점은 sum(int(v) * w for v, w in zip(values, WEIGHTS.values())), 모을 때는 totals.setdefault(row[\"주제\"], []).append(total)이에요."
+  ],
+  "prerequisites": [
+    "csv.DictReader",
+    "dict.setdefault"
+  ],
+  "next_use": "팀원 총점의 표준편차(statistics.stdev)를 함께 보면 의견이 갈린 주제를 찾아 이유를 들어 볼 수 있어요."
+}

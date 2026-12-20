@@ -1,0 +1,20 @@
+{
+  "id": "5.4.1-book-54-08",
+  "topic_code": "5.4.1",
+  "title": "주제 점수와 작업일 계산하기",
+  "description": "프로젝트 기획에 쓰는 함수 세 개를 완성하세요. None 여섯 곳을 고치면 돼요.\n\n- team_mean(rows): 팀원 점수 표(행: 사람, 열: 기준)에서 기준별 평균 목록\n- weighted_total(scores, weights): 가중치 합이 1이 아니면 ValueError, 맞으면 점수 × 가중치의 합\n- workdays(start, end, holidays): 두 날을 포함해 토·일과 공휴일을 뺀 날 수",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "from datetime import date, timedelta\n\n\ndef team_mean(rows):\n    return [sum(col) / None for col in zip(*rows)]           # (1) 몇으로 나눠야 할까요?\n\n\ndef weighted_total(scores, weights):\n    if abs(sum(weights) - None) > 1e-9:                       # (2)\n        raise ValueError(\"가중치의 합이 1이 아님\")\n    return sum(s * w for s, w in None)                        # (3) 두 목록을 짝지어요\n\n\ndef workdays(start, end, holidays=()):\n    count, d = 0, start\n    while d < end:                                            # (4) end 날도 포함해야 해요\n        if d.weekday() < None and d not in holidays:          # (5) 월 0 ... 금 4, 토 5\n            count += 1\n        d += None                                             # (6) 하루씩\n    return count\n\n\nrows = [[4, 3, 5], [5, 3, 4], [3, 4, 4]]\nmeans = team_mean(rows)\nprint([round(m, 2) for m in means])\nprint(round(weighted_total(means, [0.3, 0.3, 0.4]), 2))\ntry:\n    weighted_total(means, [0.5, 0.5, 0.5])\nexcept ValueError as e:\n    print(\"오류:\", e)\nprint(workdays(date(2026, 12, 23), date(2027, 1, 29), {date(2026, 12, 25), date(2027, 1, 1)}))\n",
+  "expected_output": "[4.0, 3.33, 4.33]\n3.93\n오류: 가중치의 합이 1이 아님\n26",
+  "hints": [
+    "zip(*rows)는 표를 열 단위로 묶어요. 열 하나(col)의 평균은 sum(col) / len(col)이에요.",
+    "가중치는 더해서 1이어야 해요. 점수와 가중치는 zip(scores, weights)로 짝지어요. 소수 계산은 오차가 있어서 == 대신 abs(...) > 1e-9로 비교해요.",
+    "end 날도 세려면 d <= end, 평일은 weekday() < 5, 하루 뒤는 d += timedelta(days=1)이에요."
+  ],
+  "prerequisites": [
+    "zip과 리스트 컴프리헨션",
+    "datetime.date"
+  ],
+  "next_use": "기준별 점수와 가중치로 주제를 고르고, 작업일 수로 주별 목표를 거꾸로 세어 기획서(5.4.1)의 일정을 만들어요."
+}

@@ -1,0 +1,40 @@
+{
+  "topic_code": "8.5.2",
+  "title": "schemas·CRUD·routes로 API 나누기",
+  "summary": "FastAPI 백엔드는 요청·응답의 모양(schemas), DB 일(crud), 주소(routes)를 파일로 나눠요. 각 파일이 한 가지 일만 해서 고치기 쉬워요.",
+  "points": [
+    {
+      "name": "경로와 쿼리 매개변수",
+      "text": "/reboards/{idx}의 {idx}는 경로 매개변수, 틀에 없는 limit, name은 ?limit=2처럼 쿼리 매개변수예요. Query(10, ge=1, le=50)으로 범위 검사를 붙여요."
+    },
+    {
+      "name": "등록 순서",
+      "text": "FastAPI는 등록한 순서대로 주소를 맞춰 봐요. /reboards/search 같은 고정 주소를 /reboards/{idx}보다 먼저 등록해요."
+    },
+    {
+      "name": "요청 검사와 422",
+      "text": "본문은 BaseModel로 받고 Field(..., min_length=1, max_length=20)으로 검사해요. 걸리면 함수가 불리기 전에 422와 함께 어느 칸이 왜 틀렸는지 detail로 알려 줘요."
+    },
+    {
+      "name": "응답 모델과 상태 코드",
+      "text": "response_model=ReboardOut은 모델에 있는 칸만 내보내서 password 같은 칸이 새지 않아요. 만들기는 201, 본문 없는 성공은 204, 없는 자료는 HTTPException(404)이에요."
+    },
+    {
+      "name": "APIRouter와 Depends",
+      "text": "APIRouter(prefix=\"/reboards\", tags=[...])로 주소를 묶고 main.py에서 include_router로 모아요. Depends(get_db)는 함수를 부르기 전에 세션을 넣어 줘요."
+    },
+    {
+      "name": "DB 일과 HTTP 일 나누기",
+      "text": "crud 함수는 찾지 못하면 None을 돌려주고, 404로 바꾸는 일은 routes가 해요. CORS 설정은 main.py에서 해요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "from fastapi import APIRouter, Depends, HTTPException\nfrom pydantic import BaseModel, ConfigDict, Field\nfrom sqlalchemy.orm import Session\n\n\nclass ReboardIn(BaseModel):\n    name: str = Field(..., min_length=1, max_length=20)\n    subject: str = Field(..., min_length=1, max_length=100)\n\n\nclass ReboardOut(ReboardIn):\n    model_config = ConfigDict(from_attributes=True)\n    idx: int\n\n\nrouter = APIRouter(prefix=\"/reboards\", tags=[\"게시판\"])\n\n\n@router.get(\"/search\", response_model=list[ReboardOut])        # 고정 주소를 먼저\ndef search(name: str, db: Session = Depends(get_db)):\n    return crud.search_by_name(db, name)\n\n\n@router.get(\"/{idx}\", response_model=ReboardOut)\ndef get_one(idx: int, db: Session = Depends(get_db)):\n    row = crud.get_reboard(db, idx)\n    if row is None:\n        raise HTTPException(status_code=404, detail=f\"reboard {idx} not found\")\n    return row\n\n\n@router.post(\"\", response_model=ReboardOut, status_code=201)\ndef create(data: ReboardIn, db: Session = Depends(get_db)):\n    return crud.create_reboard(db, data)"
+  },
+  "mistakes": [
+    "없는 자료에 return {\"error\": 404}를 쓰면 상태 코드는 200으로 나가요. raise HTTPException(status_code=404)을 써요.",
+    "DB 칸 길이(VARCHAR(20))보다 긴 값을 검사 없이 넣으면 DB 오류로 500이 나요. Field의 max_length를 표와 맞춰 422로 막아요.",
+    "주소 끝에 /를 붙여 부르면 307로 다른 주소로 보내져 POST 본문이 문제가 될 수 있어요. 주소를 정확히 맞춰요."
+  ]
+}

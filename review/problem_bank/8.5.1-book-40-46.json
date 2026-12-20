@@ -1,0 +1,21 @@
+{
+  "id": "8.5.1-book-40-46",
+  "topic_code": "8.5.1",
+  "title": "ORM 조건이 만드는 SQL",
+  "description": "Reboard 모델에서 이름이 '이순신'인 글을 번호 큰 순으로 읽으려고 해요. 알맞은 SQLAlchemy 코드는 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "db.query(Reboard).filter(Reboard.name == \"이순신\").order_by(Reboard.idx.desc()).all()",
+    "db.query(Reboard).filter(name = \"이순신\").order_by(\"idx desc\").all()",
+    "db.query(Reboard).where(Reboard.name is \"이순신\").sort(Reboard.idx).all()",
+    "[r for r in db.query(Reboard) if r.name == \"이순신\"].reverse()"
+  ],
+  "answer": 1,
+  "explanation": "ORM에서는 Reboard.name == \"이순신\"이 True/False가 아니라 WHERE 조건이 되고, SQLAlchemy가 SELECT ... WHERE name = %s ORDER BY idx DESC를 만들어 보내요. 마지막 줄처럼 모두 읽은 뒤 파이썬에서 거르면 표 전체를 가져와 느리고, reverse()는 None을 돌려줘요. 하나만 필요하면 first(), 번호로 찾을 때는 db.get(Reboard, idx)를 써요.",
+  "hints": [],
+  "prerequisites": [
+    "SQL WHERE와 ORDER BY",
+    "Django ORM"
+  ],
+  "next_use": "검색 주소(8.5.2)에서는 Reboard.subject.like(f\"%{keyword}%\")처럼 일부만 같은 글도 찾아요."
+}

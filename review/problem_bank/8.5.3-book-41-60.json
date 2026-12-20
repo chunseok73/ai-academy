@@ -1,0 +1,21 @@
+{
+  "id": "8.5.3-book-41-60",
+  "topic_code": "8.5.3",
+  "title": "fetch로 글 수정 요청 보내기",
+  "description": "React 화면에서 글 idx를 item 내용 전체로 바꾸는 updateItem(idx, item)을 만들어요. 알맞은 fetch 옵션은 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "{ method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item) }",
+    "{ method: 'GET', body: item }",
+    "{ method: 'PUT', body: item }",
+    "{ method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: String(item) }"
+  ],
+  "answer": 1,
+  "explanation": "수정은 PUT, 본문은 JSON 글자로 바꿔 보내야 해요. 객체를 그대로 body에 넣으면 '[object Object]'가 가고, Content-Type을 빼면 FastAPI가 JSON으로 읽지 못해 422가 나요. 응답이 오면 res.ok를 보고, 아니면 오류를 던져요.",
+  "hints": [],
+  "prerequisites": [
+    "fetch와 JSON",
+    "async/await"
+  ],
+  "next_use": "검색 주소를 만들 때는 검색어를 encodeURIComponent로 바꿔 &, #, + 같은 글자가 주소 기호로 읽히지 않게 해요."
+}

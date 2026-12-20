@@ -1,0 +1,21 @@
+{
+  "id": "8.5.2-book-40-50",
+  "topic_code": "8.5.2",
+  "title": "메모 API의 검사와 상태 코드",
+  "description": "메모 API를 만들어요. 제목은 1~10글자여야 하고, 없는 번호를 열면 404, 새 메모를 만들면 201로 답해야 해요. 알맞은 조합은 무엇일까요?",
+  "kind": "choice",
+  "choices": [
+    "title: str = Field(..., min_length=1, max_length=10) / 없으면 raise HTTPException(status_code=404, detail=...) / @app.post(\"/memos\", status_code=201)",
+    "title: str = \"\" / 없으면 return {\"error\": 404} / @app.post(\"/memos\")",
+    "title: str = Field(max_length=10) / 없으면 return None / @app.post(\"/memos\", response_code=201)",
+    "title: str / 없으면 raise ValueError(\"404\") / @app.put(\"/memos\", status_code=201)"
+  ],
+  "answer": 1,
+  "explanation": "Field(...)의 ...은 '꼭 있어야 함'이고 min_length, max_length로 글자 수를 검사해요. 검사에 걸리면 함수가 불리기 전에 422가 가요. 없는 자료는 HTTPException(status_code=404)을 raise해야 상태 코드가 404가 돼요. return {\"error\": 404}는 200으로 나가요. 새로 만들었다는 뜻의 201은 경로 데코레이터의 status_code로 정해요.",
+  "hints": [],
+  "prerequisites": [
+    "Pydantic BaseModel",
+    "HTTP 상태 코드"
+  ],
+  "next_use": "같은 검사와 상태 코드 규칙을 DB에 저장하는 할 일 API(8.5.1)에도 그대로 써요."
+}

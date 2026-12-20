@@ -1,0 +1,40 @@
+{
+  "topic_code": "8.5.1",
+  "title": "SQLAlchemy로 DB 연결하고 ORM으로 다루기",
+  "summary": "FastAPI 서버는 SQLAlchemy로 DB에 연결해요. 표를 파이썬 클래스(모델)로 적고, 파이썬 식으로 쓴 조건을 SQLAlchemy가 SQL로 바꿔 보내요.",
+  "points": [
+    {
+      "name": "engine과 세션",
+      "text": "create_engine(\"mysql+pymysql://사용자:비밀번호@호스트:포트/DB\")가 연결을 모아 두고, SessionLocal()로 만든 세션이 한 번의 작업 단위예요. 읽고 바꾸고 commit으로 확정한 뒤 close해요."
+    },
+    {
+      "name": "모델",
+      "text": "Base를 상속한 클래스에 __tablename__으로 표 이름, Column(Integer, primary_key=True)처럼 칸을 적어요."
+    },
+    {
+      "name": "조건이 SQL로",
+      "text": "db.query(Reboard).filter(Reboard.name == \"이순신\")의 ==는 True/False가 아니라 WHERE 조건이 돼요. like, order_by, first(), all()도 SQL로 바뀌어요."
+    },
+    {
+      "name": "CRUD",
+      "text": "쓰기는 객체를 만들어 db.add → db.commit → db.refresh(DB가 정한 id 읽기), 고치기는 속성을 바꾸고 commit, 지우기는 db.delete와 commit이에요."
+    },
+    {
+      "name": "요청마다 세션",
+      "text": "def get_db(): db = SessionLocal(); try: yield db; finally: db.close()를 Depends(get_db)로 받으면 요청이 끝날 때 세션이 닫혀요."
+    },
+    {
+      "name": "표 만들기",
+      "text": "Base.metadata.create_all(engine)은 표가 없을 때만 만들고, 있는 표의 칸은 바꾸지 않아요. 칸을 바꿀 때는 SQL이나 마이그레이션 도구(Alembic)를 써요."
+    }
+  ],
+  "example": {
+    "language": "python",
+    "code": "import os\nfrom sqlalchemy import Column, Integer, String, create_engine\nfrom sqlalchemy.orm import declarative_base, sessionmaker\n\nURL = (f\"mysql+pymysql://{os.getenv('DB_USER')}:{os.getenv('DB_PASS')}@{os.getenv('DB_HOST', 'localhost')}\"\n       f\":{os.getenv('DB_PORT', '3306')}/{os.getenv('DB_NAME')}?charset=utf8mb4\")\nengine = create_engine(URL, pool_pre_ping=True)\nSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)\nBase = declarative_base()\n\n\nclass Reboard(Base):\n    __tablename__ = \"study_py_reboard\"\n    idx = Column(Integer, primary_key=True, autoincrement=True)\n    name = Column(String(20), nullable=False)\n    subject = Column(String(100), nullable=False)\n\n\ndb = SessionLocal()\ntry:\n    rows = db.query(Reboard).filter(Reboard.name == \"이순신\").order_by(Reboard.idx.desc()).all()\n    print([r.subject for r in rows])\nfinally:\n    db.close()"
+  },
+  "mistakes": [
+    "commit을 빼먹으면 응답은 성공인데 DB에는 저장되지 않아요.",
+    "DB 주소에 비밀번호를 그대로 적어 출력하거나 깃에 올리지 않아요. .env에서 읽어요.",
+    "세션을 닫지 않으면 요청이 쌓일 때 연결이 모자라 서버가 멈춰요. get_db의 finally에서 닫아요."
+  ]
+}

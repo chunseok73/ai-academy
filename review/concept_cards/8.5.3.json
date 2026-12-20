@@ -1,0 +1,36 @@
+{
+  "topic_code": "8.5.3",
+  "title": "React 화면과 FastAPI 서버 연결하기",
+  "summary": "React 화면은 fetch로 FastAPI 서버를 불러 목록, 상세, 쓰기, 수정, 삭제를 해요. 서버를 부르는 함수를 api.js 한곳에 모으고, 응답과 오류를 state로 나눠 그려요.",
+  "points": [
+    {
+      "name": "api.js에 모으기",
+      "text": "주소(BASE)와 fetch를 한 파일에 모아 두면 서버 주소가 바뀌어도 한 곳만 고쳐요. 응답의 res.ok를 확인해 아니면 서버의 detail로 오류를 던져요."
+    },
+    {
+      "name": "404도 fetch에는 성공",
+      "text": "서버가 404, 422로라도 답하면 fetch는 성공이라 res.ok를 직접 봐야 해요. 서버가 꺼져 있으면 fetch가 TypeError로 실패해요."
+    },
+    {
+      "name": "useEffect로 받아 오기",
+      "text": "목록은 useEffect(…, [])에서 한 번 받아 와 state에 넣어요. 불러오는 중, 성공, 오류를 status state로 나눠 그리면 서버가 꺼져도 이유가 보여요."
+    },
+    {
+      "name": "쓰기와 수정",
+      "text": "POST, PUT은 method, headers의 'Content-Type': 'application/json', body: JSON.stringify(객체)로 보내요. 수정 폼은 원래 값을 제어 컴포넌트에 채운 뒤 보내요."
+    },
+    {
+      "name": "검색과 주소",
+      "text": "검색어는 주소의 ?name=…에 담아 useSearchParams로 읽고, 보낼 때 encodeURIComponent로 바꿔요. 새로 고쳐도 같은 결과가 나와요."
+    },
+    {
+      "name": "CORS와 AI 기능",
+      "text": "포트가 다르면 다른 출처라 서버의 CORSMiddleware가 허락해야 해요. AI 요약 같은 느린 기능은 버튼을 누를 때만 부르고, 실패(503)해도 게시판 화면은 그대로 쓰게 해요."
+    }
+  ],
+  "mistakes": [
+    "컴포넌트 함수 본문에서 바로 fetch하고 setState하면 그릴 때마다 요청해서 끝없이 반복돼요. useEffect 안에서 해요.",
+    "수정 폼에 defaultValue를 쓰면 응답이 늦게 올 때 빈칸으로 남아요. value와 onChange를 써요.",
+    "검색어를 그대로 주소에 붙이면 &나 #이 들어간 검색어가 잘려요."
+  ]
+}

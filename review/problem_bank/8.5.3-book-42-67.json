@@ -1,0 +1,21 @@
+{
+  "id": "8.5.3-book-42-67",
+  "topic_code": "8.5.3",
+  "title": "AI 기능이 실패해도 게시판은 살리기",
+  "description": "게시판 서버에 POST /ai/title/{idx}(글 제목 다듬기)를 붙였어요. 모델 서버가 꺼져 있으면 ai_engine.summarize가 AIError를 던져요. 이 주소는 어떻게 답하는 것이 알맞을까요?",
+  "kind": "choice",
+  "choices": [
+    "없는 글이면 404, AIError면 503(지금은 서비스할 수 없음)으로 답하고, 글 목록·상세 주소는 그대로 200으로 동작한다",
+    "AIError를 잡지 않아 500이 나게 두고, 게시판 서버 전체를 다시 켠다",
+    "AIError면 400(요청이 잘못됨)으로 답한다",
+    "AI 호출을 글 목록 주소 안에도 넣어 목록을 열 때마다 제목을 다듬는다"
+  ],
+  "answer": 1,
+  "explanation": "모델 서버가 꺼지거나 느린 것은 보낸 쪽 잘못(4xx)도, 코드의 실수(500)도 아니라 '지금은 서비스할 수 없음'이라 503이 맞아요. AI 호출을 버튼을 누를 때만 하는 주소에 따로 두면, AI가 실패해도 게시판의 핵심 기능은 그대로 돌아요(우아한 성능 저하). requests에는 항상 timeout을 줘요.",
+  "hints": [],
+  "prerequisites": [
+    "try/except",
+    "FastAPI HTTPException"
+  ],
+  "next_use": "화면에서는 요약 버튼의 상태를 idle, loading, ok, error로 나누고, 실패해도 '글 보기, 수정, 삭제는 그대로 돼요'를 보여 줘요."
+}
