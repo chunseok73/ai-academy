@@ -263,6 +263,12 @@ def step_progress(guide, code):
         signals = step.get("signals", [])
         written = bool(signals) and any(re.search(signal, text) for signal in signals)
         result.append({"number": number, "title": step["title"], "written": written, "step": step})
+    # 신호가 없는 단계(확인·탐색 단계)는 뒤의 단계를 쓰기 시작했으면 지나간 것으로 봅니다.
+    later_written = False
+    for item in reversed(result):
+        if not item["step"].get("signals") and later_written:
+            item["written"] = True
+        later_written = later_written or item["written"]
     return result
 
 

@@ -291,7 +291,7 @@ class StudyGuidePageAndHintTests(TestCase):
         )
         out = StringIO()
         call_command("import_problem_bank", "--apply", "--offering-id", str(self.offering.pk), stdout=out)
-        self.assertIn("단계 학습 도움 3개", out.getvalue())
+        self.assertIn("단계 학습 도움 4개", out.getvalue())
         self.exercise = Exercise.objects.get(guidance__source_id=self.PROBLEM_ID)
         self.user = get_user_model().objects.create_user("staff", password="pw", is_staff=True)
         self.client.force_login(self.user)
@@ -379,3 +379,16 @@ class StudyGuidePageAndHintTests(TestCase):
         with mock.patch("review.views.urllib.request.urlopen", side_effect=urllib.error.URLError("off")):
             result = self.client.post(reverse("review:request_hint", args=[loop.pk]), {"code": code}).json()
         self.assertEqual(result["step"], 3)
+
+    def test_function_pilot_skips_check_step_after_later_work(self):
+        from unittest import mock
+        import urllib.error
+        from .models import Exercise
+        func = Exercise.objects.get(guidance__source_id="1.4.2-basic-01")
+        with mock.patch("review.views.urllib.request.urlopen", side_effect=urllib.error.URLError("off")):
+            url = reverse("review:request_hint", args=[func.pk])
+            start = self.client.post(url, {"code": func.starter_code}).json()
+            self.assertEqual(start["step"], 1)
+            self.assertIn("시작 코드를 그대로 실행해 보기", start["hint"])
+            code = func.starter_code.replace("pass", "message = f'{greeting}, {name}님'")
+            self.assertEqual(self.client.post(url, {"code": code}).json()["step"], 3)

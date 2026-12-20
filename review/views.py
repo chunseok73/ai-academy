@@ -17,7 +17,7 @@ from academy.models import Enrollment
 from .models import Lesson, Exercise, LearningProgress
 from .ollama import generate_practice, hint_model
 from .study_guide import (
-    error_summary, first_difference, first_reveal_text, implement_steps,
+    SECTION_TITLES, error_summary, first_difference, first_reveal_text, implement_steps,
     is_unchanged, load_styles, prepare_for_page, step_progress, style_for_topic,
 )
 
@@ -360,7 +360,12 @@ def tutor_hint(exercise, guide, situation, code, output, expected, is_sql):
     if situation == "not_started":
         lines.append("[지금 상황] 시작 코드에서 아직 바뀐 줄이 없어요.")
         if has_guide:
-            lines.append("[먼저 할 일] 아래 '03. 원본 데이터 및 현재 상태 확인'처럼 데이터를 먼저 출력해 보고, 고쳐야 할 점을 찾아보세요.")
+            inspect_title = next((section.get("title") or SECTION_TITLES["inspect"]
+                                  for section in guide.get("sections", []) if section.get("key") == "inspect"), None)
+            if inspect_title:
+                lines.append(f"[먼저 할 일] 아래 '{inspect_title}'처럼 지금 상태를 먼저 출력해 보고, 바꿔야 할 점을 찾아보세요.")
+            else:
+                lines.append("[먼저 할 일] 주어진 데이터와 변수를 먼저 출력해 지금 상태를 확인해 보세요.")
             more, step = next_step_lines(guide, code)
             lines += more
         elif is_sql:
