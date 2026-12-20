@@ -291,7 +291,7 @@ class StudyGuidePageAndHintTests(TestCase):
         )
         out = StringIO()
         call_command("import_problem_bank", "--apply", "--offering-id", str(self.offering.pk), stdout=out)
-        self.assertIn("단계 학습 도움 4개", out.getvalue())
+        self.assertIn("단계 학습 도움 5개", out.getvalue())
         self.exercise = Exercise.objects.get(guidance__source_id=self.PROBLEM_ID)
         self.user = get_user_model().objects.create_user("staff", password="pw", is_staff=True)
         self.client.force_login(self.user)
@@ -392,3 +392,20 @@ class StudyGuidePageAndHintTests(TestCase):
             self.assertIn("시작 코드를 그대로 실행해 보기", start["hint"])
             code = func.starter_code.replace("pass", "message = f'{greeting}, {name}님'")
             self.assertEqual(self.client.post(url, {"code": code}).json()["step"], 3)
+
+    def test_class_pilot_page_and_error_hint(self):
+        from unittest import mock
+        import urllib.error
+        from .models import Exercise
+        bank = Exercise.objects.get(guidance__source_id="1.4.3-basic-01")
+        page = self.client.get(reverse("review:lesson_detail", args=[bank.lesson_id]))
+        self.assertContains(page, "객체별 상태 변화")
+        error = ('Traceback (most recent call last):\n  File "<exec>", line 17, in <module>\n'
+                 '  File "<exec>", line 12, in show\nAttributeError: \'BankAccount\' object has no attribute \'balance\'\n')
+        with mock.patch("review.views.urllib.request.urlopen", side_effect=urllib.error.URLError("off")):
+            result = self.client.post(reverse("review:request_hint", args=[bank.pk]), {
+                "code": bank.starter_code, "execution_status": "error",
+                "execution_output": error, "execution_code": bank.starter_code}).json()
+        self.assertEqual(result["situation"], "error")
+        self.assertIn("12번째 줄", result["hint"])
+        self.assertIn("AttributeError", result["hint"])
