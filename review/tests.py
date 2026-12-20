@@ -291,7 +291,7 @@ class StudyGuidePageAndHintTests(TestCase):
         )
         out = StringIO()
         call_command("import_problem_bank", "--apply", "--offering-id", str(self.offering.pk), stdout=out)
-        self.assertIn("단계 학습 도움 5개", out.getvalue())
+        self.assertIn("단계 학습 도움 7개", out.getvalue())
         self.exercise = Exercise.objects.get(guidance__source_id=self.PROBLEM_ID)
         self.user = get_user_model().objects.create_user("staff", password="pw", is_staff=True)
         self.client.force_login(self.user)
@@ -409,3 +409,17 @@ class StudyGuidePageAndHintTests(TestCase):
         self.assertEqual(result["situation"], "error")
         self.assertIn("12번째 줄", result["hint"])
         self.assertIn("AttributeError", result["hint"])
+
+    def test_numpy_and_ml_pilots_point_to_fix_steps(self):
+        from unittest import mock
+        import urllib.error
+        from .models import Exercise
+        with mock.patch("review.views.urllib.request.urlopen", side_effect=urllib.error.URLError("off")):
+            arr = Exercise.objects.get(guidance__source_id="3.1.2-book-12-16")
+            code = arr.starter_code + "scores = np.array([[1, 2], [3, 4]])\nprint(scores[1])\n"
+            result = self.client.post(reverse("review:request_hint", args=[arr.pk]), {"code": code}).json()
+            self.assertEqual(result["step"], 3)
+            ml = Exercise.objects.get(guidance__source_id="6.2.3-book-27-33")
+            code = ml.starter_code.replace("tp / (tp + tn)", "tp / (tp + fp)")
+            result = self.client.post(reverse("review:request_hint", args=[ml.pk]), {"code": code}).json()
+            self.assertEqual(result["step"], 4)
