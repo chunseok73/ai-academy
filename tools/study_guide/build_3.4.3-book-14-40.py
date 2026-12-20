@@ -5,58 +5,13 @@
 
   python tools/study_guide/build_3.4.3-book-14-40.py
 """
-import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from runner import load_problem, run_guide  # noqa: E402
-from review.study_guide import check_guide, guide_path  # noqa: E402
+from blocks import build_and_save, code, items, note, reveal, step, table, text  # noqa: E402
 
 PROBLEM_ID = "3.4.3-book-14-40"
-
-
-def text(value):
-    return {"type": "text", "text": value}
-
-
-def note(value, tone="tip"):
-    return {"type": "note", "tone": tone, "text": value}
-
-
-def items(*values, ordered=False):
-    block = {"type": "list", "items": list(values)}
-    if ordered:
-        block["ordered"] = True
-    return block
-
-
-def code(source, language="python", run=None, caption=None):
-    block = {"type": "code", "language": language, "code": source.strip("\n")}
-    if run:
-        block["run"] = run
-        block["output"] = ""
-    if caption:
-        block["caption"] = caption
-    return block
-
-
-def table(headers, rows, caption=None):
-    block = {"type": "table", "headers": headers, "rows": rows}
-    if caption:
-        block["caption"] = caption
-    return block
-
-
-def reveal(kind, *blocks, label=None):
-    item = {"kind": kind, "blocks": list(blocks)}
-    if label:
-        item["label"] = label
-    return item
-
-
-def step(title, signals, *reveals):
-    return {"title": title, "signals": signals, "reveals": list(reveals)}
 
 
 # ---------------------------------------------------------------------------
@@ -595,25 +550,11 @@ print(round(df["Duration"].corr(df["Calories"]), 2))
 
 
 def build():
-    problem = load_problem(PROBLEM_ID)
-    guide = {
-        "problem_id": PROBLEM_ID,
-        "style": ["pandas_sql", "statistics"],
-        "runtime": "browser",
-        "verified_with": "Python 3.13, pandas 2.3.3, numpy 2.2.5 (사이트 실행기 Pyodide 0.29.3과 같은 버전)에서 실행해 확인했어요.",
-        "sections": [analysis, concepts, inspect, plan, implement, trace, verify, solution, summary, practice],
-    }
-    run_guide(guide, problem["starter_code"], fill=True)
-    expected = problem["expected_output"].rstrip()
-    # 최종 출력과 두 정답 코드가 문제의 예상 출력과 같은지 확인합니다.
-    for block in verify["blocks"] + solution["blocks"]:
-        if block.get("run") and block["output"] != expected:
-            raise SystemExit(f"예상 출력과 다른 결과\n{block['output']}")
-    check_guide("build", guide, problem_id=PROBLEM_ID)
-    path = guide_path(PROBLEM_ID)
-    path.parent.mkdir(exist_ok=True)
-    path.write_text(json.dumps(guide, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"저장: {path}")
+    build_and_save(
+        PROBLEM_ID, ["pandas_sql", "statistics"],
+        [analysis, concepts, inspect, plan, implement, trace, verify, solution, summary, practice],
+        must_match_expected=[block for block in verify["blocks"] + solution["blocks"] if block.get("run")],
+    )
 
 
 if __name__ == "__main__":

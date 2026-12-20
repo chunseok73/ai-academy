@@ -109,7 +109,7 @@ browser(사이트에서 바로), browser_extra(추가 라이브러리), local(�
 
 ## 5. 새 문제에 학습 도움 만들기
 
-1. `tools/study_guide/build_3.4.3-book-14-40.py`를 본떠 `build_<문제 ID>.py`를 만든다. 내용은 Python으로 쓰고, 코드 예시는 `run`을 붙여 실제로 실행한다.
+1. `tools/study_guide/build_3.4.3-book-14-40.py`(Pandas)나 `build_1.2.3-book-02-14.py`(조건문)를 본떠 `build_<문제 ID>.py`를 만든다. 블록 도우미는 `blocks.py`에 있다. 내용은 Python으로 쓰고, 코드 예시는 `run`을 붙여 실제로 실행한다.
 2. 사이트 실행기와 같은 환경에서 실행한다: Python 3.13, pandas 2.3.3, numpy 2.2.5 (Pyodide 0.29.3). 버전이 다르면 출력 모양(info, dtype 등)이 달라진다.
    `python tools/study_guide/build_<문제 ID>.py`
 3. 확인: `python tools/study_guide/verify.py` (저장된 결과와 지금 실행한 결과 비교), `python manage.py test review`.
@@ -120,7 +120,7 @@ browser(사이트에서 바로), browser_extra(추가 라이브러리), local(�
 | 순서 | 시범 대상 | 상태 |
 | --- | --- | --- |
 | 1 | Pandas 운동 기록 정리·집계 (3.4.3-book-14-40) | 적용 |
-| 2 | Python 조건문 | 대기 |
+| 2 | Python 조건문: 윤년 판별하기 (1.2.3-book-02-14) | 적용 |
 | 3 | Python 반복문 | 대기 |
 | 4 | 함수 | 대기 |
 | 5 | 클래스와 객체 | 대기 |

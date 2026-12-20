@@ -291,7 +291,7 @@ class StudyGuidePageAndHintTests(TestCase):
         )
         out = StringIO()
         call_command("import_problem_bank", "--apply", "--offering-id", str(self.offering.pk), stdout=out)
-        self.assertIn("단계 학습 도움 1개", out.getvalue())
+        self.assertIn("단계 학습 도움 2개", out.getvalue())
         self.exercise = Exercise.objects.get(guidance__source_id=self.PROBLEM_ID)
         self.user = get_user_model().objects.create_user("staff", password="pw", is_staff=True)
         self.client.force_login(self.user)
@@ -355,3 +355,15 @@ class StudyGuidePageAndHintTests(TestCase):
                 mock.patch("review.views.json.load", return_value={"message": {"content": "중복을 먼저 볼까요? ```df```"}}):
             result = self.post_hint(self.exercise.starter_code).json()
         self.assertEqual(result["ai"], "중복을 먼저 볼까요?")
+
+    def test_condition_pilot_points_to_next_step(self):
+        from unittest import mock
+        import urllib.error
+        from .models import Exercise
+        leap = Exercise.objects.get(guidance__source_id="1.2.3-book-02-14")
+        page = self.client.get(reverse("review:lesson_detail", args=[leap.lesson_id]))
+        self.assertContains(page, "조건 판단표")
+        code = leap.starter_code + "cond_a = year % 4 == 0 and year % 100 != 0\n"
+        with mock.patch("review.views.urllib.request.urlopen", side_effect=urllib.error.URLError("off")):
+            result = self.client.post(reverse("review:request_hint", args=[leap.pk]), {"code": code}).json()
+        self.assertEqual(result["step"], 3)
