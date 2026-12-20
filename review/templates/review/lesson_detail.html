@@ -57,6 +57,34 @@
         .quiz-order li span { display: inline-block; min-width: 60%; }
         .quiz-order button { padding: 4px 10px; }
         .quiz-explanation, .quiz form { margin-top: 16px; }
+        .study-guide { margin-top: 28px; padding-top: 16px; border-top: 3px solid #c9d6ec; }
+        .study-guide h3 { font-size: 19px; }
+        .study-guide h4 { margin: 0 0 6px; font-size: 15px; color: #472385; }
+        .guide-meta { margin: 0 0 12px; font-size: 14px; color: #475569; }
+        .guide-section { border: 1px solid #dce3ee; border-radius: 10px; margin: 10px 0; background: #fbfcfe; }
+        .guide-section > summary, .guide-step > summary { padding: 10px 14px; font-weight: 650; }
+        .guide-body { padding: 0 14px 12px; }
+        .guide-step { border: 1px solid #e3e8f1; border-radius: 8px; margin: 8px 0; background: #fff; }
+        .guide-reveal { padding: 10px 12px; margin: 8px 0; border-left: 3px solid #d8c7f8; background: #fcfaff; border-radius: 4px; }
+        .guide-reveal p, .guide-body > p { margin: 6px 0; }
+        .guide-note { padding: 8px 12px; border-radius: 6px; background: #eef4ff; }
+        .guide-warn { background: #fff4e5; }
+        .guide-table { overflow-x: auto; margin: 8px 0; }
+        .guide-table table { border-collapse: collapse; min-width: 100%; font-size: 14px; }
+        .guide-table caption { text-align: left; font-weight: 650; padding: 4px 0; }
+        .guide-table th, .guide-table td { border: 1px solid #dce3ee; padding: 6px 8px; text-align: left; vertical-align: top; }
+        .guide-table th { background: #f3f6fb; }
+        .guide-code { margin: 10px 0; }
+        .guide-code figcaption { font-size: 14px; font-weight: 650; color: #334155; margin-bottom: 4px; }
+        .guide-src, .guide-out { margin: 0; padding: 12px 14px; border-radius: 6px; overflow: auto; white-space: pre; font: 14px/1.55 Consolas, "IBM Plex Mono", monospace; }
+        .guide-src { background: #17191e; color: #e9edf4; }
+        .guide-lang-sql { background: #1d2433; }
+        .guide-lang-text { background: #f3f6fb; color: #182238; }
+        .guide-lang { display: block; margin-bottom: 6px; font: 600 12px system-ui, sans-serif; color: #9fb4d6; }
+        .guide-lang-text .guide-lang { color: #64748b; }
+        .guide-out { background: #141b28; color: #e6edf8; }
+        .guide-output-label { margin: 8px 0 4px; font-size: 13px; font-weight: 650; color: #135b38; }
+        .hint-step-link { margin-top: 8px; }
     </style>
 </head>
 <body>
@@ -104,7 +132,7 @@
             <div class="actions">
             <button type="button" onclick="runCode(this)" class="run-button">실행하기</button>
             <button type="submit">풀이 저장</button>
-            <button type="button" class="hint-button" data-url="{% url 'review:request_hint' exercise.id %}" onclick="getHint(this)">학습 힌트 받기 · 1단계</button>
+            <button type="button" class="hint-button" data-url="{% url 'review:request_hint' exercise.id %}" onclick="getHint(this)">{% if exercise.study_guide %}AI 학습 힌트{% else %}학습 힌트 받기 · 1단계{% endif %}</button>
             </div>
             <p class="hint" role="status" aria-live="polite"></p>
             {% if exercise.title == "일주일 걷기 기록 합계" %}
@@ -131,7 +159,9 @@ for step in steps:
                 </details>
             </div>
             {% endif %}
-{% if exercise.guidance.bank_hints %}
+{% if exercise.study_guide %}
+    {# 단계 학습 도움이 있는 문제는 실행 결과 아래에 펼쳐 보는 도움을 보여 줍니다. #}
+{% elif exercise.guidance.bank_hints %}
     <div class="guidance">
         <h3>단계별 복습 도움</h3>
         {% for hint in exercise.guidance.bank_hints %}
@@ -192,6 +222,7 @@ for step in steps:
             <p>현재 코드도 함께 저장돼요.</p>
         {% endif %}        
         </section>
+        {% if exercise.study_guide %}{% include "review/study_guide.html" with guide=exercise.study_guide %}{% endif %}
         {% else %}
             {% include "review/quiz_exercise.html" %}
         {% endif %}
@@ -407,6 +438,35 @@ for step in steps:
         });
     });
 
+    // 단계 학습 도움: 단계 안의 힌트를 하나씩 엽니다.
+    function refreshGuideButton(button) {
+        const next = button.parentElement.querySelector(".guide-reveal[hidden]");
+        if (next) {
+            button.hidden = false;
+            button.textContent = "다음 힌트 열기 · " + next.dataset.label;
+        } else {
+            button.hidden = true;
+        }
+    }
+    document.querySelectorAll(".guide-next").forEach((button) => {
+        refreshGuideButton(button);
+        button.addEventListener("click", () => {
+            const next = button.parentElement.querySelector(".guide-reveal[hidden]");
+            if (next) next.hidden = false;
+            refreshGuideButton(button);
+            if (!button.hidden) button.focus();
+        });
+    });
+    // AI 학습 힌트가 알려 준 단계를 펼치고 그 위치로 이동합니다.
+    function openGuideStep(exerciseId, number) {
+        const step = document.getElementById("guide-" + exerciseId + "-step-" + number);
+        if (!step) return;
+        step.closest(".guide-section").open = true;
+        step.open = true;
+        step.scrollIntoView({behavior: "smooth", block: "start"});
+        step.querySelector("summary").focus({preventScroll: true});
+    }
+
     // choice·short·order 문제는 브라우저에서 채점합니다.
     const tidy = (text) => text.trim().replace(/\s+/g, " ").toLowerCase();
     document.querySelectorAll(".quiz").forEach((quiz) => {
@@ -598,7 +658,7 @@ for step in steps:
             data.set("execution_code", "");
         }
         button.disabled = true;
-        output.textContent = "문법과 실행 결과를 확인하고 있어요…";
+        output.textContent = "지금 작성한 코드와 실행 결과를 살펴보고 있어요…";
         const timer = setTimeout(() => controller.abort(), 100000);
         try {
             const response = await fetch(button.dataset.url, {
@@ -613,7 +673,19 @@ for step in steps:
             if (!response.ok) throw new Error(result.error || "힌트 요청에 실패했어요.");
             if (article.hintVersion !== version) return;
             const label = {syntax: "[문법 검사] ", output_check: "[출력 확인] ", ai: "[AI 힌트 · 참고] "}[result.source] || "";
-            output.textContent = label + result.hint;
+            let message = label + (result.hint || "");
+            if (result.ai) message += (message ? "\n\n" : "") + "[AI 힌트 · 참고] " + result.ai;
+            if (result.ai_error) message += "\n\n" + result.ai_error;
+            output.textContent = message;
+            // 학습 도움이 있는 문제는 안내한 단계를 바로 펼칠 수 있게 버튼을 붙입니다.
+            if (result.step && document.getElementById("guide-" + article.id.replace("exercise-", "") + "-step-" + result.step)) {
+                const open = document.createElement("button");
+                open.type = "button";
+                open.className = "hint-step-link";
+                open.textContent = result.step + "단계 학습 도움 열기";
+                open.addEventListener("click", () => openGuideStep(article.id.replace("exercise-", ""), result.step));
+                output.append(document.createElement("br"), open);
+            }
         } catch (error) {
             if (article.hintVersion === version) {
                 output.textContent = error.name === "AbortError" ? "대기 시간이 초과됐어요. 다시 시도해주세요." : error.message;

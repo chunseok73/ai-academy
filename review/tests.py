@@ -193,3 +193,165 @@ class SaveCodeRedirectTests(TestCase):
     def test_page_has_exercise_anchor(self):
         response = self.client.get(reverse("review:lesson_detail", args=[self.lesson.pk]))
         self.assertContains(response, f'<article id="exercise-{self.exercise.pk}">')
+
+
+class StudyGuideTests(SimpleTestCase):
+    """단계 학습 도움 파일 형식과 AI 힌트 도우미를 확인합니다."""
+
+    def setUp(self):
+        from .study_guide import PROBLEM_GUIDE_DIR
+        self.guide_dir = PROBLEM_GUIDE_DIR
+
+    def test_every_guide_file_passes_checks(self):
+        from .study_guide import check_guide
+        files = sorted(self.guide_dir.glob("*.json"))
+        self.assertTrue(files)
+        for path in files:
+            with self.subTest(path.name):
+                self.assertFalse(path.read_bytes().startswith(b"\xef\xbb\xbf"))
+                self.assertTrue((BANK_DIR / path.name).exists(), "같은 ID의 문제 파일이 있어야 합니다")
+                check_guide(path.name, json.loads(path.read_text(encoding="utf-8")), problem_id=path.stem)
+
+    def minimal(self):
+        return {
+            "problem_id": "x", "style": ["loops"], "runtime": "browser",
+            "sections": [{"key": "implement", "steps": [{
+                "title": "1단계", "signals": ["for "],
+                "reveals": [{"kind": "think", "blocks": [{"type": "text", "text": "생각"}]}],
+            }]}],
+        }
+
+    def test_bad_guides_are_rejected(self):
+        from .study_guide import GuideError, check_guide
+        check_guide("ok", self.minimal())
+        broken = [
+            lambda g: g["sections"].insert(0, {"key": "practice", "blocks": [{"type": "text", "text": "x"}]}),
+            lambda g: g.update(style=["없는방식"]),
+            lambda g: g["sections"][0]["steps"][0]["reveals"][0]["blocks"].append(
+                {"type": "code", "code": "print(1)", "run": "shared"}),
+            lambda g: g["sections"][0]["steps"][0].update(signals=["(unclosed"]),
+            lambda g: g.update(sections=[{"key": "analysis", "blocks": [{"type": "text", "text": "x"}]}]),
+        ]
+        for number, breaker in enumerate(broken, 1):
+            guide = self.minimal()
+            breaker(guide)
+            with self.subTest(number), self.assertRaises(GuideError):
+                check_guide("bad", guide)
+
+    def test_every_topic_has_a_teaching_style(self):
+        from .study_guide import load_styles, style_for_topic
+        styles = load_styles()
+        curriculum = json.loads((BANK_DIR.parent / "curriculum_index.json").read_text(encoding="utf-8"))
+        for area in curriculum:
+            for unit in area["units"]:
+                for topic in unit["topics"]:
+                    with self.subTest(topic["code"]):
+                        self.assertIn(style_for_topic(topic["code"], styles), styles["styles"])
+        self.assertEqual(style_for_topic("3.4.3", styles), "pandas_sql")
+        self.assertEqual(style_for_topic("3.4.1", styles), "visualization")
+
+    def test_error_summary_reads_pyodide_traceback(self):
+        from .study_guide import error_summary
+        output = (
+            "PythonError: Traceback (most recent call last):\n"
+            '  File "/lib/python313.zip/_pyodide/_base.py", line 597, in eval_code_async\n'
+            '  File "<exec>", line 3, in <module>\n'
+            '  File "/lib/python3.13/site-packages/pandas/core/frame.py", line 4107, in __getitem__\n'
+            "KeyError: 'calories'\n"
+        )
+        summary = error_summary(output, "import pandas as pd\ndf = 1\nprint(df['calories'])\n")
+        self.assertEqual(summary["type"], "KeyError")
+        self.assertEqual(summary["line"], 3)
+        self.assertEqual(summary["source"], "print(df['calories'])")
+        self.assertIn("열 이름", summary["meaning"])
+
+    def test_step_progress_ignores_comments(self):
+        from .study_guide import step_progress
+        guide = json.loads((self.guide_dir / "3.4.3-book-14-40.json").read_text(encoding="utf-8"))
+        code = "# df = df.drop_duplicates()\ndf = df.drop_duplicates()\ndf = df.dropna(subset=['Date'])\n"
+        written = [item["written"] for item in step_progress(guide, code)]
+        self.assertEqual(written[:3], [True, True, False])
+        self.assertFalse(step_progress(guide, "# df.drop_duplicates()")[0]["written"])
+
+
+class StudyGuidePageAndHintTests(TestCase):
+    """시범 문제를 등록한 뒤 화면과 AI 학습 힌트가 단계 도움을 쓰는지 확인합니다."""
+    PROBLEM_ID = "3.4.3-book-14-40"
+
+    def setUp(self):
+        from datetime import date
+        from django.contrib.auth import get_user_model
+        from academy.models import Course, Offering
+        from .models import Exercise
+
+        course = Course.objects.create(code="AI", name="AI", description="x")
+        self.offering = Offering.objects.create(
+            course=course, name="1기", instructor_name="강사",
+            start_date=date(2026, 1, 1), end_date=date(2026, 12, 31),
+        )
+        out = StringIO()
+        call_command("import_problem_bank", "--apply", "--offering-id", str(self.offering.pk), stdout=out)
+        self.assertIn("단계 학습 도움 1개", out.getvalue())
+        self.exercise = Exercise.objects.get(guidance__source_id=self.PROBLEM_ID)
+        self.user = get_user_model().objects.create_user("staff", password="pw", is_staff=True)
+        self.client.force_login(self.user)
+
+    def test_import_again_is_unchanged(self):
+        out = StringIO()
+        call_command("import_problem_bank", "--apply", "--offering-id", str(self.offering.pk), stdout=out)
+        self.assertIn("새로 등록: 0개 / 수정: 0개", out.getvalue())
+        self.assertIn("study_guide", self.exercise.guidance)
+
+    def test_page_shows_guide_and_hides_answer_hints(self):
+        page = self.client.get(reverse("review:lesson_detail", args=[self.exercise.lesson_id]))
+        self.assertContains(page, "단계별 학습 도움")
+        self.assertContains(page, "1단계. 중복 데이터 확인 및 제거")
+        self.assertContains(page, f'id="guide-{self.exercise.pk}-step-7"')
+        self.assertContains(page, "실행 결과 (실제로 실행해 확인)")
+        self.assertContains(page, ">AI 학습 힌트</button>")
+        # 예전 힌트의 정답 코드 문장은 보이지 않아야 합니다.
+        self.assertNotContains(page, ".mean().round(1)이에요")
+        # 단계 안의 두 번째 힌트부터는 처음에 숨겨 둡니다.
+        self.assertContains(page, 'data-label="필요한 개념 알아보기" hidden')
+
+    def post_hint(self, code, status="not_run", output=""):
+        data = {"code": code, "execution_status": status, "execution_output": output,
+                "execution_code": code if status != "not_run" else ""}
+        return self.client.post(reverse("review:request_hint", args=[self.exercise.pk]), data)
+
+    def test_hint_without_ollama_still_guides(self):
+        from unittest import mock
+        import urllib.error
+        with mock.patch("review.views.urllib.request.urlopen", side_effect=urllib.error.URLError("off")):
+            result = self.post_hint(self.exercise.starter_code).json()
+            self.assertEqual(result["situation"], "not_started")
+            self.assertEqual(result["step"], 1)
+            self.assertIn("ai_error", result)
+
+            code = self.exercise.starter_code + "df = df.drop_duplicates()\ndf = df.dropna(subset=['Date'])\n"
+            result = self.post_hint(code).json()
+            self.assertEqual(result["situation"], "not_run")
+            self.assertEqual(result["step"], 3)
+            self.assertIn("3단계", result["hint"])
+
+            error = 'Traceback (most recent call last):\n  File "<exec>", line 12, in <module>\nKeyError: \'calories\'\n'
+            code = self.exercise.starter_code + "print(df['calories'])\n"
+            result = self.post_hint(code, "error", error).json()
+            self.assertEqual(result["situation"], "error")
+            self.assertIn("KeyError", result["hint"])
+
+            noisy = "확인용\n" + self.exercise.expected_output
+            result = self.post_hint(code, "success", noisy).json()
+            self.assertIn("확인용 print", result["hint"])
+
+            result = self.post_hint(code, "success", self.exercise.expected_output).json()
+            self.assertEqual(result["situation"], "correct")
+
+    def test_hint_with_ollama_adds_ai_text(self):
+        from unittest import mock
+        reply = mock.MagicMock()
+        reply.__enter__.return_value = reply
+        with mock.patch("review.views.urllib.request.urlopen", return_value=reply), \
+                mock.patch("review.views.json.load", return_value={"message": {"content": "중복을 먼저 볼까요? ```df```"}}):
+            result = self.post_hint(self.exercise.starter_code).json()
+        self.assertEqual(result["ai"], "중복을 먼저 볼까요?")

@@ -1,0 +1,37 @@
+{# 문제별 단계 학습 도움. guide는 review.study_guide.prepare_for_page()가 만든 값입니다. #}
+<section class="study-guide" aria-label="단계별 학습 도움" data-exercise="{{ exercise.id }}">
+    <h3>단계별 학습 도움</h3>
+    <p class="guide-meta">필요한 칸만 펼쳐 보세요. 구현 단계 안의 힌트는 하나씩 열려요.
+        {% if guide.runtime_text %}{{ guide.runtime_text }}{% endif %}
+        {% if guide.verified_with %}실행 결과는 {{ guide.verified_with }}{% endif %}</p>
+    {% for section in guide.sections %}
+    <details class="guide-section guide-{{ section.key }}" {% if section.key == "implement" %}open{% endif %}>
+        <summary>{{ section.title }}</summary>
+        <div class="guide-body">
+            {% include "review/study_guide_blocks.html" with blocks=section.blocks %}
+            {% for step in section.steps %}
+            <details class="guide-step" id="guide-{{ exercise.id }}-step-{{ step.number }}">
+                <summary>{{ step.title }}</summary>
+                <div class="guide-body">
+                    {% for reveal in step.reveals %}
+                    <div class="guide-reveal" data-label="{{ reveal.label }}" {% if not forloop.first %}hidden{% endif %}>
+                        <h4>힌트 {{ forloop.counter }} · {{ reveal.label }}</h4>
+                        {% include "review/study_guide_blocks.html" with blocks=reveal.blocks %}
+                    </div>
+                    {% endfor %}
+                    {% if step.reveals|length > 1 %}
+                    <button type="button" class="guide-next">다음 힌트 열기</button>
+                    {% endif %}
+                </div>
+            </details>
+            {% endfor %}
+        </div>
+    </details>
+    {% endfor %}
+    {% if exercise.guidance.prerequisites %}
+        <p><strong>다시 볼 기초:</strong> {{ exercise.guidance.prerequisites|join:", " }}</p>
+    {% endif %}
+    {% if exercise.guidance.next_use %}
+        <p><strong>다음에 어디에 쓰이나요?</strong> {{ exercise.guidance.next_use }}</p>
+    {% endif %}
+</section>

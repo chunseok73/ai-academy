@@ -7,6 +7,8 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
 
+from review.study_guide import PROBLEM_GUIDE_DIR, GuideError, load_guide
+
 
 REVIEW_DIR = Path(__file__).resolve().parents[2]
 BANK_DIR = REVIEW_DIR / "problem_bank"
@@ -15,6 +17,8 @@ INDEX_FILE = REVIEW_DIR / "curriculum_index.json"
 KINDS = ("code", "choice", "short", "order")
 TYPE_KEYS = ("kind", "language", "setup_sql", "choices", "answer",
              "answers", "items", "explanation")
+# 문제 파일과 따로 관리하는 단계 학습 도움(review/study_guides/problems/<문제 ID>.json)
+GUIDE_KEY = "study_guide"
 
 def check_problem(name, problem):
     """유형별 필수 항목을 검사하고 유형 이름을 돌려준다. kind가 없으면 code."""
@@ -115,11 +119,23 @@ class Command(BaseCommand):
             seen_ids.add(problem["id"])
             problems.append(problem)            
 
+            try:
+                guide = load_guide(problem["id"])
+            except (GuideError, json.JSONDecodeError) as error:
+                raise CommandError(f"{problem['id']} 학습 도움: {error}") from error
+            if guide is not None:
+                problem[GUIDE_KEY] = guide
+
             self.stdout.write(
                 f'{problem["topic_code"]} | {kind} | {problem["id"]} | {problem["title"]}'
+                + (" | 단계 학습 도움" if guide else "")
             )
 
-        self.stdout.write(self.style.SUCCESS(f"검사 완료: {len(files)}개"))
+        orphans = sorted(path.stem for path in PROBLEM_GUIDE_DIR.glob("*.json") if path.stem not in seen_ids)
+        if orphans:
+            raise CommandError(f"문제가 없는 학습 도움 파일: {orphans}")
+        guide_count = sum(1 for problem in problems if GUIDE_KEY in problem)
+        self.stdout.write(self.style.SUCCESS(f"검사 완료: {len(files)}개 (단계 학습 도움 {guide_count}개)"))
 
         if not options["apply"]:
             self.stdout.write("미리보기만 완료했습니다. DB는 변경하지 않았습니다.")
@@ -197,7 +213,7 @@ class Command(BaseCommand):
                         type_info[key] = problem[key]
 
                 old_guidance = dict(existing.guidance or {}) if existing else {}
-                for key in TYPE_KEYS:
+                for key in TYPE_KEYS + (GUIDE_KEY,):
                     old_guidance.pop(key, None)
 
                 values = {
@@ -212,6 +228,7 @@ class Command(BaseCommand):
                         "prerequisites": problem.get("prerequisites", []),
                         "next_use": problem.get("next_use", ""),
                         **type_info,
+                        **({GUIDE_KEY: problem[GUIDE_KEY]} if GUIDE_KEY in problem else {}),
                     },
                 }
                 if existing:

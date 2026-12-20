@@ -1,0 +1,30 @@
+{% for block in blocks %}
+{% if block.type == "text" %}
+    <p>{{ block.text }}</p>
+{% elif block.type == "note" %}
+    <p class="guide-note{% if block.tone == 'warn' %} guide-warn{% endif %}"><strong>{% if block.tone == "warn" %}주의{% else %}참고{% endif %}</strong> {{ block.text }}</p>
+{% elif block.type == "list" %}
+    {% if block.ordered %}<ol>{% else %}<ul>{% endif %}
+    {% for item in block.items %}<li>{{ item }}</li>{% endfor %}
+    {% if block.ordered %}</ol>{% else %}</ul>{% endif %}
+{% elif block.type == "table" %}
+    <div class="guide-table">
+        <table>
+            {% if block.caption %}<caption>{{ block.caption }}</caption>{% endif %}
+            <thead><tr>{% for header in block.headers %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
+            <tbody>
+                {% for row in block.rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% elif block.type == "code" %}
+    <figure class="guide-code">
+        {% if block.caption %}<figcaption>{{ block.caption }}</figcaption>{% endif %}
+        <pre class="guide-src guide-lang-{{ block.language|default:'python' }}"><span class="guide-lang">{% if block.language == "sql" %}SQL{% elif block.language == "text" %}출력 형식{% elif block.language == "bash" %}명령어{% else %}Python{% endif %}</span>{{ block.code }}</pre>
+        {% if block.output is not None and block.output != "" or block.run %}
+            <p class="guide-output-label">{% if block.run %}실행 결과 (실제로 실행해 확인){% else %}예상 결과 (실행해 확인하지 않음){% endif %}</p>
+            <pre class="guide-out">{{ block.output }}</pre>
+        {% endif %}
+    </figure>
+{% endif %}
+{% endfor %}
