@@ -1,0 +1,20 @@
+{
+  "id": "5.4.2-book-56-24",
+  "topic_code": "5.4.2",
+  "title": "주고받기 찾기와 연결의 양·시간 계산",
+  "description": "스윔레인 시나리오에서 담당이 바뀌는 곳(주고받기)을 찾고, 연결 표로 초당 흐르는 양과 정지 명령이 닿는 시간을 계산하는 함수를 완성하세요. None 다섯 곳을 고치면 돼요.\n\n- find_handoffs: 앞 단계와 다음 단계의 담당이 다르면 (앞 단계 번호(1부터), 앞 담당, 뒤 담당)\n- bytes_per_sec: 연결마다 크기 × 초당 횟수의 합\n- path_ms: 지나는 연결의 방식별 지연(LATENCY)을 더하고 로봇이 서는 시간 200ms를 더함\n- busiest: 초당 byte가 가장 큰 연결의 ID",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "STEPS = [(\"손님\", \"주문\"), (\"web\", \"목록 표시\"), (\"api\", \"작업 만들기\"),\n         (\"api\", \"계획 검사\"), (\"bridge\", \"목표 전달\"), (\"robot\", \"이동\"), (\"robot\", \"집기\")]\nLINKS = [  # (ID, 보내는 쪽, 받는 쪽, 방식, 내용, 크기 byte, 초당 횟수)\n    (\"L1\", \"web\", \"api\", \"REST\", \"주문\", 300, 0.1),\n    (\"L2\", \"api\", \"bridge\", \"WebSocket\", \"계획\", 500, 0.1),\n    (\"L3\", \"bridge\", \"robot\", \"ROS2\", \"목표\", 200, 1),\n    (\"L4\", \"robot\", \"bridge\", \"ROS2\", \"위치\", 120, 10),\n]\nLATENCY = {\"REST\": 50, \"WebSocket\": 20, \"ROS2\": 5}\n\n\ndef find_handoffs(steps):\n    out = []\n    for i in range(None):          # 빈칸 1: 마지막 단계는 뒤가 없어요\n        a, b = steps[i][0], steps[i + 1][0]\n        if None:          # 빈칸 2\n            out.append((i + 1, a, b))\n    return out\n\n\ndef bytes_per_sec(links):\n    return sum(None for l in links)   # 빈칸 3\n\n\ndef path_ms(ids, links, latency, robot_ms=200):\n    by_id = {l[0]: l for l in links}\n    return sum(latency[by_id[i][None]]   # 빈칸 4: 방식은 몇 번째 자리? for i in ids) + robot_ms\n\n\ndef busiest(links):\n    return max(links, key=None)[0]   # 빈칸 5\n\n\nfor h in find_handoffs(STEPS):\n    print(h)\nprint(\"초당 byte:\", bytes_per_sec(LINKS))\nprint(\"정지 명령 ms:\", path_ms([\"L1\", \"L2\", \"L3\"], LINKS, LATENCY))\nprint(\"가장 바쁜 연결:\", busiest(LINKS))\n",
+  "expected_output": "(1, '손님', 'web')\n(2, 'web', 'api')\n(4, 'api', 'bridge')\n(5, 'bridge', 'robot')\n초당 byte: 1480.0\n정지 명령 ms: 275\n가장 바쁜 연결: L4",
+  "hints": [
+    "i와 i + 1을 비교하므로 range(len(steps) - 1)까지예요. 담당이 다를 때(a != b) 주고받기예요.",
+    "크기는 l[5], 초당 횟수는 l[6]이에요. 방식(REST, WebSocket, ROS2)은 l[3]이에요.",
+    "max에 key=lambda l: l[5] * l[6]을 주면 그 값이 가장 큰 튜플이 나오고, [0]으로 ID만 꺼내요."
+  ],
+  "prerequisites": [
+    "튜플과 인덱스",
+    "max와 key"
+  ],
+  "next_use": "주고받기마다 연결이 하나씩 필요해요. 이 표가 DB 모델(5.4.2)과 API 약속, 시퀀스 그림의 바탕이 돼요."
+}

@@ -1,0 +1,20 @@
+{
+  "id": "5.4.3-book-60-56",
+  "topic_code": "5.4.3",
+  "title": "시연 영상 챕터 만들고 검사하기",
+  "description": "시연 순서표(이름, 걸리는 초)로 유튜브 설명란의 챕터를 만들고 규칙을 검사하는 함수를 완성하세요. None 여섯 곳을 고치면 돼요.\n\n유튜브 챕터 규칙: 첫 줄은 0:00, 챕터 3개 이상, 각 챕터 10초 이상.\n\n- mmss: 초 → '분:초'(초는 두 자리), 3600초 이상이면 '시:분:초'\n- chapters: 앞 챕터들의 시간을 더한 시각을 붙임\n- to_sec: '1:05'나 '1:02:03' → 초\n- problems: 규칙을 어긴 곳 목록",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "def mmss(sec):\n    h, rest = divmod(sec, 3600)\n    m, s = None   # 빈칸 1: 몫과 나머지를 한 번에\n    if h:\n        return f\"{h}:{m:02d}:{s:02d}\"\n    return f\"{m}:{s:None}\"   # 빈칸 2: 5초 -> '05'\n\n\ndef chapters(steps):\n    lines, t = [], 0\n    for name, sec in steps:\n        lines.append(f\"{mmss(t)} {name}\")\n        t None sec   # 빈칸 3: 다음 챕터의 시작\n    return lines\n\n\ndef to_sec(text):\n    total = 0\n    for part in text.split(\":\"):\n        total = total * None + int(part)   # 빈칸 4\n    return total\n\n\ndef problems(lines, video_sec):\n    out = []\n    starts = [to_sec(line.split()[0]) for line in lines]\n    if len(lines) < 3:\n        out.append(\"챕터가 3개보다 적음\")\n    if not starts or starts[0] None 0:   # 빈칸 5\n        out.append(\"첫 챕터가 0:00이 아님\")\n    ends = starts[1:] + [video_sec]\n    for line, a, b in zip(lines, starts, ends):\n        if b None a + 10:   # 빈칸 6: 10초보다 짧으면\n            out.append(f\"10초보다 짧음: {line}\")\n    return out\n\n\nsteps = [(\"소개\", 25), (\"주문 넣기\", 40), (\"로봇 이동과 집기\", 95), (\"결과와 통계\", 30)]\nlines = chapters(steps)\nfor line in lines:\n    print(line)\nprint(problems(lines, 190))\nprint(problems([\"0:05 시작\", \"0:12 시연\"], 60))\nprint(mmss(3725), to_sec(\"1:02:05\"))\n",
+  "expected_output": "0:00 소개\n0:25 주문 넣기\n1:05 로봇 이동과 집기\n2:40 결과와 통계\n[]\n['챕터가 3개보다 적음', '첫 챕터가 0:00이 아님', '10초보다 짧음: 0:05 시작']\n1:02:05 3725",
+  "hints": [
+    "divmod(rest, 60)은 (몫, 나머지)를 한 번에 줘요. :02d는 두 자리로, 모자라면 앞에 0을 채워요.",
+    "챕터 시각은 누적 합이라 t += sec예요. '1:02:03'은 앞에서부터 total * 60 + 다음 수를 되풀이해요.",
+    "첫 시작이 0이 아니면(!= 0) 규칙 위반이에요. 다음 챕터의 시작 b가 a + 10보다 작으면(<) 10초보다 짧아요."
+  ],
+  "prerequisites": [
+    "f-string 서식",
+    "divmod와 정수 나눗셈"
+  ],
+  "next_use": "같은 시연 순서표의 시간을 더해 발표 대본 시간도 재요. 한국어는 1분에 300자 안팎이라 대본 글자 수로 넘치는 장을 미리 찾아요."
+}

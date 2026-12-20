@@ -1,0 +1,20 @@
+{
+  "id": "5.4.3-book-58-40",
+  "topic_code": "5.4.3",
+  "title": "LLM 계획 검사기 다시 쓰기",
+  "description": "LLM이 만든 로봇 계획(dict 목록)을 실행하기 전에 검사하는 check_plan을 완성하세요. 문제가 없으면 빈 목록, 있으면 문제 문장 목록을 돌려줘요. None 다섯 곳을 고치면 돼요.\n\n- 비어 있거나 단계가 8개보다 많으면 그 문장 하나만\n- 단계 번호는 1부터, 모르는 동작·장소·색을 알림\n- 들고 있는데 또 집거나, 들고 있지 않은데 놓거나, 끝날 때 아직 들고 있으면 알림",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "ACTIONS = {\"move\", \"pick\", \"place\", \"say\"}\nPLACES = {\"선반 A\", \"선반 B\", \"포장대\"}\nCOLORS = {\"빨강\", \"초록\", \"파랑\"}\nMAX_STEPS = 8\n\n\ndef check_plan(steps):\n    if not isinstance(steps, list) or None:   # 빈칸 1: 비어 있으면\n        return [\"계획이 비어 있음\"]\n    if len(steps) > MAX_STEPS:\n        return [f\"단계가 {MAX_STEPS}개보다 많음\"]\n    problems = []\n    holding = False\n    for i, s in None:   # 빈칸 2: 번호를 1부터 함께\n        action, target = s.get(\"action\"), s.get(\"target\")\n        if action not in ACTIONS:\n            problems.append(f\"{i}단계: 모르는 동작 {action}\")\n        elif action == \"move\" and None:   # 빈칸 3\n            problems.append(f\"{i}단계: 모르는 장소 {target}\")\n        elif action == \"pick\":\n            if target not in COLORS:\n                problems.append(f\"{i}단계: 모르는 색 {target}\")\n            if holding:\n                problems.append(f\"{i}단계: 이미 들고 있는데 또 집음\")\n            holding = None   # 빈칸 4\n        elif action == \"place\":\n            if not holding:\n                problems.append(f\"{i}단계: 들고 있지 않은데 놓음\")\n            holding = False\n    if None:   # 빈칸 5\n        problems.append(\"끝날 때 아직 들고 있음\")\n    return problems\n\n\ngood = [{\"action\": \"move\", \"target\": \"선반 A\"}, {\"action\": \"pick\", \"target\": \"빨강\"},\n        {\"action\": \"move\", \"target\": \"포장대\"}, {\"action\": \"place\"}, {\"action\": \"say\", \"target\": \"완료\"}]\nbad = [{\"action\": \"move\", \"target\": \"선반 Z\"}, {\"action\": \"pick\", \"target\": \"노랑\"},\n       {\"action\": \"pick\", \"target\": \"파랑\"}, {\"action\": \"dance\"}]\nprint(check_plan(good))\nprint(check_plan([]))\nfor p in check_plan(bad):\n    print(p)\nprint(check_plan([{\"action\": \"say\", \"target\": \"안녕\"}] * 9))\n",
+  "expected_output": "[]\n['계획이 비어 있음']\n1단계: 모르는 장소 선반 Z\n2단계: 모르는 색 노랑\n3단계: 이미 들고 있는데 또 집음\n4단계: 모르는 동작 dance\n끝날 때 아직 들고 있음\n['단계가 8개보다 많음']",
+  "hints": [
+    "빈 목록은 거짓이라 not steps로 잡아요. enumerate(steps, 1)은 (1, 첫 단계)부터 줘요.",
+    "move의 target이 PLACES에 없으면(target not in PLACES) 모르는 장소예요.",
+    "pick 뒤에는 holding = True, place 뒤에는 False예요. 반복이 끝났는데 holding이 True면 아직 들고 있는 거예요."
+  ],
+  "prerequisites": [
+    "딕셔너리 get",
+    "enumerate"
+  ],
+  "next_use": "app은 어떤 planner인지 모르고 받기만 하므로(의존성 주입), 가짜 planner, LLM planner, 일부러 틀린 계획을 내는 planner를 꽂아 이 검사기를 시험해요."
+}

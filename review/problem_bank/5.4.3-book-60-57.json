@@ -1,0 +1,20 @@
+{
+  "id": "5.4.3-book-60-57",
+  "topic_code": "5.4.3",
+  "title": "공개하기 전에 비밀 값 찾기",
+  "description": "포트폴리오로 저장소를 공개하기 전에 비밀 값, 메일, IP가 남은 곳을 찾는 scan(files)를 완성하세요. files는 (경로, 글) 목록이에요.\n\n- 줄마다 RULES의 정규식을 모두 맞춰 보고, 하나라도 맞으면 (경로, 줄 번호(1부터), 종류)를 넣어요\n- IP 가운데 127.0.0.1과 0.0.0.0은 괜찮은 값이라 빼요\n- 돌려줄 때는 경로와 줄 순서로 정렬해요",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import re\n\nRULES = [\n    (\"비밀 값\", re.compile(r\"\\w*(key|token|secret|password)\\w*\\s*[=:]\\s*[\\\"']?([^\\\"'\\s]+)\", re.I)),\n    (\"메일\", re.compile(r\"[\\w.+-]+@[\\w-]+\\.[\\w.]+\")),\n    (\"IP\", re.compile(r\"\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b\")),\n]\nOK_IP = {\"127.0.0.1\", \"0.0.0.0\"}\n\n\ndef scan(files):\n    found = []\n    # 파일마다, 줄마다(번호는 1부터), 규칙마다 맞춰 보기\n\n    return sorted(found)\n\n\nFILES = [\n    (\"README.md\", \"# 물류 로봇\\n문의: team.robot@example.com\\n\"),\n    (\"config.ini\", \"[db]\\nhost = 10.0.0.7\\nport = 3306\\npassword = example-pass\\n\"),\n    (\"app.py\", \"import os\\nKEY = os.getenv('API_KEY')\\nrun(host='127.0.0.1')\\n\"),\n]\nrows = scan(FILES)\nfor path, no, kind in rows:\n    print(f\"{path}:{no}  {kind}\")\nprint(f\"찾은 곳 {len(rows)}개\" + (\" -> 고친 뒤 올리기\" if rows else \" -> 올려도 됨\"))\n",
+  "expected_output": "README.md:2  메일\napp.py:2  비밀 값\nconfig.ini:2  IP\nconfig.ini:4  비밀 값\n찾은 곳 4개 -> 고친 뒤 올리기",
+  "hints": [
+    "for no, line in enumerate(text.splitlines(), 1)로 줄 번호를 1부터 받아요.",
+    "rule.finditer(line)로 맞은 글을 모두 모으고, 종류가 IP면 OK_IP에 있는 것은 빼요.",
+    "남은 것이 하나라도 있으면 (path, no, kind)를 넣어요. KEY = os.getenv(...)처럼 값을 환경 변수에서 읽는 줄도 잡히니, 찾은 곳은 사람이 읽고 진짜 비밀인지 판단해요."
+  ],
+  "prerequisites": [
+    "정규 표현식",
+    "enumerate"
+  ],
+  "next_use": "찾은 곳은 .env로 옮기고 .env.example에는 빈 값만 남겨요. 실행 환경 기록에도 컴퓨터 이름과 사용자 폴더는 넣지 않아요."
+}

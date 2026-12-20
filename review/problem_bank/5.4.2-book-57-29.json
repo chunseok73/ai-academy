@@ -1,0 +1,21 @@
+{
+  "id": "5.4.2-book-57-29",
+  "topic_code": "5.4.2",
+  "title": "관제 화면에 보일 주문 목록과 성공률",
+  "description": "관제 화면의 주문 목록을 만들어요. 주문마다 주문 번호, 물건, 장소 이름, 작업 상태를 주문 번호 순으로 보이되, 아직 작업이 배정되지 않은 주문도 빠지지 않게 하고 상태 칸에는 '배정 전'을 보이세요. 실패해서 다시 시킨 주문은 작업이 두 줄이라 두 번 나와도 돼요.\n\n두 번째 문장으로 끝난 작업(완료 + 실패) 가운데 완료의 비율을 퍼센트(정수)로 구해 '성공률' 칸으로 보이세요.",
+  "kind": "code",
+  "language": "sql",
+  "setup_sql": "CREATE TABLE place (place_id TEXT PRIMARY KEY, name TEXT);\nCREATE TABLE orders (order_id INTEGER PRIMARY KEY, item TEXT, place_id TEXT REFERENCES place(place_id));\nCREATE TABLE task (task_id INTEGER PRIMARY KEY, order_id INTEGER REFERENCES orders(order_id), robot_id TEXT, status TEXT);\nINSERT INTO place VALUES ('A', '선반 A'), ('B', '선반 B'), ('P', '포장대');\nINSERT INTO orders VALUES (1, '빨강 큐브', 'A'), (2, '파랑 큐브', 'B'), (3, '초록 큐브', 'A'), (4, '빨강 큐브', 'B');\nINSERT INTO task VALUES (1, 1, 'amr1', '완료'), (2, 2, 'amr1', '실패'), (3, 2, 'amr2', '완료'), (4, 3, 'amr2', '진행');",
+  "starter_code": "-- 1. 주문 목록 (작업이 없는 주문도 보이게)\n\n-- 2. 성공률\n",
+  "expected_output": "order_id | item | place | status\n1 | 빨강 큐브 | 선반 A | 완료\n2 | 파랑 큐브 | 선반 B | 실패\n2 | 파랑 큐브 | 선반 B | 완료\n3 | 초록 큐브 | 선반 A | 진행\n4 | 빨강 큐브 | 선반 B | 배정 전\n\n성공률\n66",
+  "hints": [
+    "task를 JOIN으로 붙이면 작업이 없는 4번 주문이 사라져요. LEFT JOIN으로 붙이고 짝이 없어 생긴 NULL은 COALESCE(t.status, '배정 전')으로 바꿔요.",
+    "성공률의 분모는 끝난 작업만이라 WHERE status IN ('완료', '실패')로 진행 중인 작업을 빼요.",
+    "CASE WHEN status = '완료' THEN 1 ELSE 0 END를 SUM하면 완료 개수예요. 100을 먼저 곱해야 정수 나눗셈에서 0이 되지 않아요."
+  ],
+  "prerequisites": [
+    "LEFT JOIN",
+    "집계 함수와 CASE"
+  ],
+  "next_use": "이 결과를 JSON(orders, stats)으로 바꿔 관제 화면이 fetch해요. 화면은 SQL을 모르고 JSON 모양만 알아요."
+}

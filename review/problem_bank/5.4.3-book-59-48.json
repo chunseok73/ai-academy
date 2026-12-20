@@ -1,0 +1,20 @@
+{
+  "id": "5.4.3-book-59-48",
+  "topic_code": "5.4.3",
+  "title": "import를 읽어 설치 목록 만들기",
+  "description": "프로젝트 코드의 import를 읽어 '파이썬 기본', '프로젝트 안', '설치 필요'로 나누고, 설치할 것만 '이름==버전' 줄로 만드는 함수를 완성하세요. None 다섯 곳을 고치면 돼요.\n\n- imports_of: ast로 코드를 읽어 최상위 이름 집합('os.path' → 'os'), from . import 같은 상대 import는 뺌\n- classify: STDLIB에 있으면 파이썬 기본, local에 있으면 프로젝트 안, 아니면 설치 필요\n- requirements: 설치 필요한 것만 이름순",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "import ast\n\nSTDLIB = {\"os\", \"sys\", \"json\", \"sqlite3\", \"unittest\", \"math\", \"pathlib\", \"re\"}\nVERSIONS = {\"fastapi\": \"0.168.3\", \"pymysql\": \"1.1.1\", \"dotenv\": \"1.0.1\"}\n\n\ndef imports_of(source):\n    tree = ast.None(source)   # 빈칸 1: 글을 문법 나무로\n    names = set()\n    for node in ast.walk(tree):\n        if isinstance(node, ast.Import):\n            names |= {a.name.split(\".\")[None] for a in node.names}   # 빈칸 2\n        elif isinstance(node, ast.ImportFrom) and node.level == None:   # 빈칸 3: 상대 import가 아닐 때만\n            names.add(node.module.split(\".\")[0])\n    return names\n\n\ndef classify(names, local):\n    kinds = {}\n    for name in names:\n        if name in STDLIB:\n            kinds[name] = \"파이썬 기본\"\n        elif None:   # 빈칸 4\n            kinds[name] = \"프로젝트 안\"\n        else:\n            kinds[name] = \"설치 필요\"\n    return kinds\n\n\ndef requirements(kinds, versions):\n    return sorted(f\"{n}=={versions[n]}\" for n, k in kinds.items() if None)   # 빈칸 5\n\n\nSOURCE = \"\"\"\nimport os.path, json\nfrom fastapi import FastAPI\nfrom pymysql.cursors import DictCursor\nfrom dotenv import load_dotenv\nfrom mvp.checker import check_plan\nfrom . import helpers\n\"\"\"\nnames = imports_of(SOURCE)\nprint(sorted(names))\nkinds = classify(names, {\"mvp\"})\nfor n in sorted(kinds):\n    print(n, kinds[n])\nprint(requirements(kinds, VERSIONS))\n",
+  "expected_output": "['dotenv', 'fastapi', 'json', 'mvp', 'os', 'pymysql']\ndotenv 설치 필요\nfastapi 설치 필요\njson 파이썬 기본\nmvp 프로젝트 안\nos 파이썬 기본\npymysql 설치 필요\n['dotenv==1.0.1', 'fastapi==0.168.3', 'pymysql==1.1.1']",
+  "hints": [
+    "ast.parse가 코드를 문법 나무로 바꾸고, ast.walk로 모든 마디를 돌아요. 'os.path'.split('.')[0]은 'os'예요.",
+    "from . import helpers는 level이 1이라 level == 0일 때만 이름을 모아요.",
+    "local에 있으면 프로젝트 안 폴더예요. 마지막은 종류가 '설치 필요'인 것만 남겨요."
+  ],
+  "prerequisites": [
+    "모듈과 import",
+    "집합과 컴프리헨션"
+  ],
+  "next_use": "import 이름과 설치 이름이 다른 경우(dotenv → python-dotenv, pymysql → PyMySQL)가 있어 requirements.txt에는 설치 이름을 써요. 실제 PC에서는 sys.stdlib_module_names가 파이썬 기본 목록이에요."
+}

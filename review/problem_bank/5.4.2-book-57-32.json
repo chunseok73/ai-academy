@@ -1,0 +1,20 @@
+{
+  "id": "5.4.2-book-57-32",
+  "topic_code": "5.4.2",
+  "title": "외래 키를 보고 표를 만드는 순서 정하기",
+  "description": "논리 모델(표마다 (칸, 형식, 키) 목록)에서 실제 표 이름을 붙이고, 외래 키를 읽어 부모 표가 먼저 오는 CREATE 순서를 정하는 함수를 완성하세요. None 네 곳을 고치면 돼요.\n\n- physical: 이름 앞에 study_py_를 붙이되 이미 붙어 있으면 그대로\n- parents: 키 칸의 'FK>place.place_id'에서 'place'를 모은 집합 (키가 'PK,FK>...'처럼 쉼표로 여러 개일 수 있어요)\n- create_order: 부모가 모두 만들어진 표만 이름순으로 넣기를 되풀이하고, 더 넣을 표가 없으면 ValueError",
+  "kind": "code",
+  "language": "python",
+  "starter_code": "PREFIX = \"study_py_\"\nMODEL = {\n    \"place\": [(\"place_id\", \"VARCHAR(10)\", \"PK\"), (\"name\", \"VARCHAR(20)\", \"\")],\n    \"item\": [(\"item_id\", \"INT\", \"PK\"), (\"place_id\", \"VARCHAR(10)\", \"FK>place.place_id\")],\n    \"robot\": [(\"robot_id\", \"VARCHAR(10)\", \"PK\")],\n    \"orders\": [(\"order_id\", \"INT\", \"PK\"), (\"item_id\", \"INT\", \"FK>item.item_id\")],\n    \"task\": [(\"task_id\", \"INT\", \"PK\"), (\"order_id\", \"INT\", \"FK>orders.order_id\"),\n             (\"robot_id\", \"VARCHAR(10)\", \"FK>robot.robot_id\")],\n    \"robot_now\": [(\"robot_id\", \"VARCHAR(10)\", \"PK,FK>robot.robot_id\")],\n}\n\n\ndef physical(name):\n    return name if None else PREFIX + name   # 빈칸 1\n\n\ndef parents(cols):\n    out = set()\n    for name, typ, key in cols:\n        for k in key.split(\",\"):\n            if k.startswith(\"FK>\"):\n                out.add(None)   # 빈칸 2: 'FK>place.place_id' -> 'place'\n    return out\n\n\ndef create_order(model):\n    done, order = set(), []\n    while len(order) < len(model):\n        ready = [t for t in model if t not in done and None]   # 빈칸 3: 부모가 모두 만들어졌으면\n        if None:   # 빈칸 4: 더 만들 수 있는 표가 없으면\n            raise ValueError(\"서로 참조하는 표가 있음\")\n        for t in sorted(ready):\n            done.add(t)\n            order.append(t)\n    return order\n\n\nprint(physical(\"task\"), physical(\"study_py_task\"))\nprint(sorted(parents(MODEL[\"task\"])), sorted(parents(MODEL[\"robot_now\"])))\nprint(create_order(MODEL))\ntry:\n    create_order({\"a\": [(\"x\", \"INT\", \"FK>b.y\")], \"b\": [(\"y\", \"INT\", \"FK>a.x\")]})\nexcept ValueError as e:\n    print(\"오류:\", e)\n",
+  "expected_output": "study_py_task study_py_task\n['orders', 'robot'] ['robot']\n['place', 'robot', 'item', 'robot_now', 'orders', 'task']\n오류: 서로 참조하는 표가 있음",
+  "hints": [
+    "str.startswith(PREFIX)로 이미 붙었는지 봐요. 'FK>' 세 글자를 [3:]으로 떼고 '.'으로 나눈 첫 조각이 표 이름이에요.",
+    "집합끼리 <=는 '부분집합인가'예요. parents(model[t]) <= done이면 부모가 모두 만들어진 거예요.",
+    "ready가 비었는데 아직 남은 표가 있으면 서로 가리키는 순환이라 ValueError를 내요."
+  ],
+  "prerequisites": [
+    "집합 연산",
+    "while 반복"
+  ],
+  "next_use": "만드는 순서를 거꾸로 하면 지우는 순서(자식부터)예요. 같은 MODEL로 CREATE TABLE 문과 FOREIGN KEY 줄을 만들 수 있어요."
+}
