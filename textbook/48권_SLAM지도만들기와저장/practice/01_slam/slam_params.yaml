@@ -1,0 +1,16 @@
+# 48권 · slam_toolbox 설정 (설치된 mapper_params_online_async.yaml에서 아래 값만 바꿈)
+# 수업 로봇의 slam 패키지 config/ 폴더에 있는 것과 같은 종류의 파일
+slam_toolbox:
+  ros__parameters:
+    odom_frame: odom                # 바퀴로 계산한 위치의 기준
+    map_frame: map                  # 지도의 기준 (SLAM이 만듦)
+    base_frame: base_footprint      # 로봇 중심
+    scan_topic: /scan               # 라이다 토픽 (수업 로봇은 /scan_raw)
+    mode: mapping                   # 지도 만들기 (localization은 있는 지도에서 위치만 찾기)
+    resolution: 0.05                # 칸 하나 5 cm
+    max_laser_range: 6.0            # 이보다 먼 거리는 지도에 쓰지 않음
+    map_update_interval: 1.0        # /map을 1초마다 새로 알림 (기본 5초)
+    minimum_travel_distance: 0.2    # 0.2 m 가거나
+    minimum_travel_heading: 0.3     # 0.3 rad 돌 때마다 라이다 한 장을 지도에 더함 (기본 0.5, 0.5)
+    do_loop_closing: true           # 처음 자리에 돌아오면 그동안의 어긋남을 고침
+    use_sim_time: false

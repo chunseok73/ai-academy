@@ -1,0 +1,184 @@
+@vol 52
+@dir 52권_LLM지시로집기와운반
+@title Python 학습 52권
+@subtitle 10-14 LLM 지시로 집기와 운반
+@python _pyenv
+@clean practice/01_transport/_out
+@exclude __pycache__ _out
+@unit 10-14 = 10 LLM 지시로 집고 운반하기 | 집기 정렬(색 추적, P·d_y·집기 기준점, 수업 12/02·12/03에 고친 값)·집기 부품만 따로(수업 12/01 automatic_pick의 pick·place·set_box 서비스와 action_finish, 빨간 상자가 함께 보일 때)·좌표로 보내 집고 놓기(수업 12/02 soo_pose_now와 /nav_goal, origin 복귀)·LLM 답 모양으로 운반 시키기(수업 12/03 /agent_process/result, 아무데서나와 지도에서, 막히는 답)·고치기 전의 대답 보내기(TypeError로 멈추는 스레드)·운반 LLM 시험(역할 글 두 가지, 수업 문장)·말로 시켜서 운반까지·빈칸 채우기와 계획 검사기 직접 만들기
+
+이번 권은 **10-14 LLM 지시로 집기와 운반** 한 단원입니다. 로봇 프로젝트의 마지막 모습은 "빨간 큐브를 빨간 상자에 넣어"라고 말하면 로봇이 큐브 앞으로 가서 집고, 상자 앞으로 가서 놓는 것입니다. 수업 12/01에는 팔 부품(automatic_pick)만 따로 켜서 사람이 화면에서 큐브를 마우스로 끌어 지정하고 집기·놓기를 해 보았고, 12/02에는 Nav2 좌표(position_dict)로 이동한 뒤 집고 놓는 navigation_transport를 돌렸으며, 12/03에는 색 범위·속도·집기 기준점을 고치고, LLM 답(`/agent_process/result`)으로 운반 전체를 시험했습니다. 이 권은 49권의 연습용 Nav2, 50권의 LLM 답 검사, 51권의 색 찾기를 모아 **연습용 automatic_pick 노드와 운반 노드**를 만들고, 수업과 같은 명령으로 같은 순서를 따라갑니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+운반 작업의 단계(듣기, LLM, 이동, 집기, 놓기, 대답), launch가 다른 launch를 부르는 구조, automatic_pick의 동작 순서(set_box → 가운데 색 채취 → 색 추적으로 바퀴가 접근·정렬 → 팔 동작 → action_finish), std_srvs/srv/Trigger와 Empty, 서비스 정의(SetBox), 성공 신호만 있고 실패 신호가 없을 때, 비례 제어(P)와 늦게 오는 영상·바로 서지 못하는 바퀴, 멈춤 범위(d_y), 집기 기준점(화면 픽셀)과 팔이 닿는 거리, 같은 색이 둘일 때, TF로 지금 위치 읽기(map → base_footprint), yaw와 쿼터니언 z·w, /nav_goal(PoseStamped)과 /navigate_to_pose 액션, 목표 상태(2, 4, 5, 6), /agent_process/result와 /tts_node/tts_text, 일을 받는 함수와 일을 하는 스레드 나누기, 메시지 타입 오류(TypeError)와 죽는 스레드, LLM 역할 글의 예시(아무데서나, 지도에서), 낱말 검사와 순서 검사.
+## 준비 확인
+**필요한 환경** 새로 설치하거나 내려받은 것은 없습니다. 49권의 연습용 Nav2(fake_robot, fake_nav, 수업 지도 map_01), 51권의 color_lib, 50권처럼 이 PC의 Ollama(qwen2.5:7b-instruct-q4_K_M)를 씁니다. 10 실습 99~102, 104는 WSL Ubuntu-22.04의 ROS 2 Humble을 쓰고, 연습용 서비스 패키지 study_transport_msgs는 처음 실행할 때 자동으로 빌드됩니다(47권과 같음, 작업 공간 ~/study_ws).
+**실행 방법** 10 실습 98, 103, 105~106은 Windows에서 01_transport 폴더로 와서 `py 98_pick_sim.py`처럼 실행합니다. 10 실습 99~102는 44권처럼 Ubuntu-22.04 창에서 `source ros_env.sh`를 한 뒤 "$ " 뒤의 명령을 입력합니다. 10 실습 104는 LLM에 묻는 부분을 Windows에서 실행하고 그 답을 Ubuntu 창에서 보냅니다. 이 권의 ROS_DOMAIN_ID는 52입니다.
+**네트워크** 쓰지 않습니다. LLM은 localhost의 Ollama이고, ROS 2는 ROS_LOCALHOST_ONLY=1입니다.
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자와 그림은 이 PC에서 실제로 실행한 결과입니다. 연습용 로봇이 움직인 시간과 도착 위치, LLM의 답은 실행마다 조금 다를 수 있습니다. △ 표시는 이 PC에서 확인하지 못한 내용입니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 10 실습 98 | practice/01_transport/pick_sim.py, 98_pick_sim.py (집기 정렬 모형) |
+| 10 실습 99~102 | practice/01_transport (연습용 automatic_pick, 운반 노드, 연습용 Nav2) |
+| 10 실습 103~104 | practice/01_transport (운반 LLM 역할 글, 말로 시켜서 운반) |
+| 10 실습 105 | practice/01_transport/105_fill_transport.py, 확인은 105_fill_check.py |
+| 10 실습 106 | practice/01_transport/my_plan.py를 만들고, 확인은 106_make_it_check.py (설명은 README.md) |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+> 관련 수업 기록: Slack 12/01(position_dict와 send_goal 명령, LLM_PROMPT에 더한 규칙 세 줄과 한국어 예, pick&place: automatic_pick.launch.py, 서비스 pick·place·set_box·set_target_color·init_finish, 토픽 action_finish, 수동 pick과 수동 place, automatic_pick_roi.yaml, 속도 줄이기), 12/02(순서 SLAM > Nav2 > pick&place > 명령어 이동 pick&place > 말 이동, navigation_transport.launch.py, 18초 재전송 주석 처리, soo_pose_now.py 두 판, teleop 키보드로 위치 재기, /nav_goal로 운반 시도와 주의, origin 복귀, 고친 값 정리), 12/03(카메라 커버, lab_config red 범위, P 0.0015 → 0.0008, d_y 10 → 15, pick_stop_pixel_coordinate [291, 97] → [320, 240], vllm 상자 좌표 고치기, tts_text_pub에 String 보내기, config.py의 키 확인, 실행 순서와 준비 확인, md5sum으로 지도 확인, /navigate_to_pose/_action/status, text로 시험, LLM_PROMPT 두 가지, 말로 시험한 문장). 10영역 실습 번호는 51권에 이어 98부터이고 해답 파일은 10_NN_입니다.
+?? 다음은 실행하지 않았습니다(로봇이 필요하거나 외부 서비스·키가 필요함): 실제 로봇의 카메라·팔·바퀴, 수업 automatic_pick·navigation_transport·vllm_navigation_transport 노드와 launch, VNC의 image 창에서 마우스로 끌기, rqt_image_view, RViz의 2D Pose Estimate 클릭, teleop_twist_keyboard로 로봇 움직이기, 진짜 Nav2(경로 계획기, AMCL), OpenAI의 LLM·VLLM(gpt-4o-mini, gpt-4.1)과 config.py의 API 키, 말로 명령하기(마이크, 50권 참고). 연습용 automatic_pick은 바퀴를 움직이지 않고 모형으로 계산만 합니다.
+
+# 10 LLM 지시로 집고 운반하기
+운반 작업은 지금까지 배운 것을 차례로 이은 것입니다. **귀와 뇌**(50권: 말 → 글 → LLM이 `move('red cube')`, `pick('red cube')` 같은 할 일 목록으로), **다리**(49권: Nav2로 그 자리까지), **눈과 손**(51권: 카메라로 물체를 찾아 다가가 집고 놓기). 수업 로봇은 이것을 launch 세 겹으로 켭니다: `vllm_navigation_transport.launch.py`(LLM 답 받기) → `navigation_transport.launch.py`(Nav2와 /nav_goal) → `automatic_pick.launch.py`(카메라·팔·바퀴). 이 권도 같은 순서로, 안쪽(집기)부터 하나씩 켜 보고 바깥으로 넓혀 갑니다.
+## 10 실습 98 집기 정렬: P, d_y, 집기 기준점
+수업 12/01 automatic_pick의 동작 순서는 "set_box → 박스 가운데 색 채취 → **색 추적으로 바퀴가 접근·정렬** → 팔 동작 → action_finish"입니다. 12/02~12/03에는 집기가 자꾸 빗나가서 세 값을 고쳤습니다: 따라가기 P(0.0015 → 0.0008), 멈춤 범위 d_y(10 → 15), 집기 기준점(291, 97 → 320, 240). 바퀴가 다가가는 모습을 간단한 모형(pick_sim.py)으로 만들어 다섯 경우를 비교합니다.
+{{file:practice/01_transport/pick_sim.py}}
+{{file:practice/01_transport/98_pick_sim.py}}
+## 결과 예상과 실행
+원래 값으로는 왜 못 잡을지, P만 고치면 잡을지 예상합니다.
+{{plot:practice/01_transport/98_pick_sim.py}}
+## 개념과 원리
+**기준점은 "어디까지 다가갈지"** 카메라가 앞을 내려다보므로 물체가 가까울수록 화면 아래(y가 큼)에 보입니다. 기준점 y가 97이면 물체가 화면 위쪽에 있을 때, 곧 아직 멀 때(약 0.6 m) 멈춥니다. 수업 기록의 "기준점이 화면 위쪽이라 멀리서 집어 빗나감"이 이것입니다. 320, 240(화면 가운데)으로 바꾸면 팔이 닿는 거리에서 멈춥니다.
+**P는 "얼마나 세게"** 속도 = P × (기준 y − 보이는 y)입니다. P가 크면 빨리 다가가지만, 영상이 조금 늦게 오고 바퀴도 바로 서지 못해서 멈추라고 할 때 이미 기준점을 지나칩니다(모형에서 0.365 m, 3.5 cm 지나침). 수업 기록의 "다가가는 속도가 빨라 기준점을 지나침"입니다. P를 줄이면 조금 늦게 도착하지만 정확히 섭니다.
+**d_y는 "어디까지 같다고 볼지"** 픽셀 값은 늘 조금씩 흔들리므로 정확히 같아질 수는 없고, 차이가 d_y 안이면 도착으로 봅니다. 이 모형에서는 10과 15의 차이가 작았습니다(조금 일찍 멈춤). 흔들림이 큰 실제 로봇에서는 범위가 좁으면 "범위 안"이 이어지지 못해 오래 멈추지 못할 수 있습니다(△).
+?? 이 모형의 숫자(늦게 오는 영상 4장, 바퀴 반응 0.6초, 팔이 닿는 0.38~0.42 m)는 교재가 정한 값입니다. 수업 로봇의 값은 재지 못했습니다. 수업 12/01에는 속도를 줄이려고 직진 한계를 0.1에서 0.05로, 회전 한계를 1.0에서 0.5로 바꾸는 방법도 알려 주었습니다.
+**한 가지 바꾸기** pick_sim.py의 LATENCY를 0으로 바꿔 P 0.0015도 잡을 수 있는지 보세요. 늦게 오는 영상이 지나침의 큰 원인입니다.
+
+## 10 실습 99 집기 부품만 따로 켜기
+수업 12/01은 VLLM 대신 사람이 목표를 정하고 automatic_pick만 켜서 집기·놓기를 시험했습니다. 연습용 automatic_pick(fake_pick.py)은 수업 노드와 같은 이름의 서비스와 토픽을 내고, 수업에서 마우스로 끌던 상자는 set_box 서비스로 직접 줍니다. 수업과 같은 순서로 실행한 뒤, 고치기 전의 값과 "집는 곳에서 빨간 상자도 보일 때"도 해 봅니다.
+{{file:practice/01_transport/study_transport_msgs/srv/SetBox.srv}}
+{{file:practice/01_transport/fake_pick.py}}
+{{file:practice/01_transport/99_pick_parts.py}}
+## 결과 예상과 실행
+빨간 상자가 함께 보일 때 노드가 무엇을 따라갈지 예상합니다.
+{{run:practice/01_transport/99_pick_parts.py}}
+## 개념과 원리
+**서비스 세 개, 토픽 하나** pick·place(Trigger)는 "시작"만 알리고 바로 대답합니다. 실제 일은 set_box로 상자를 받은 뒤 시작되어 몇 초 걸리므로, 끝났다는 것은 따로 action_finish 토픽(Bool)으로 알립니다. 오래 걸리는 일을 서비스 안에서 기다리면 그동안 노드가 다른 일을 못 하므로, 연습용 노드도 받은 즉시 대답하고 일은 따로(스레드) 합니다.
+**실패 신호가 없다** 수업 노드는 성공했을 때만 `data: true`를 보내고 실패는 알리지 않습니다(수업 기록 "성공 시에만 data: true, 실패신호 없음 > 계속대기"). 그래서 기다리는 쪽은 **시간 제한**을 두어야 합니다. 이 실습은 `timeout 10`으로 기다리다가 끝났습니다(124는 timeout이 끝낸 표시).
+**가운데 색, 가장 큰 덩어리** set_box는 상자의 **가운데 점 한 곳의 색**만 채취하고, 그다음은 그 색의 가장 큰 덩어리를 따라갑니다(51권 10 실습 89). 그래서 큐브를 정확히 지정해도 화면에 더 큰 빨간 상자가 보이면 상자를 따라갑니다. 수업 12/02의 "pick 지점에서 카메라에 빨간 물체는 큐브 1개만 보여야 함"이 이 까닭입니다.
+?? 수업 automatic_pick에는 set_target_color(SetPoint) 서비스도 있지만 이 교재는 만들지 않았습니다.
+
+## 10 실습 100 좌표로 보내 집고 놓기
+수업 12/02는 navigation_transport를 켜고 `/nav_goal` 토픽에 좌표를 보냈습니다. 첫 번째 목표에 도착하면 집고, 두 번째 목표에 도착하면 놓습니다. 지금 위치는 soo_pose_now.py(TF 판)로 읽어 position_dict 한 줄과 /nav_goal 명령을 만들었습니다. 연습용 운반 노드(transport.py)와 launch(transport.launch.py)로 같은 순서를 해 봅니다.
+{{file:practice/01_transport/positions.py}}
+{{file:practice/01_transport/pose_now.py}}
+{{file:practice/01_transport/transport.launch.py}}
+{{file:practice/01_transport/transport.py}}
+{{file:practice/01_transport/100_nav_goal.py}}
+## 결과 예상과 실행
+red cube 좌표를 보내면 어떤 순서로 기록이 나올지(Nav2 → 집기) 예상합니다.
+{{run:practice/01_transport/100_nav_goal.py}}
+## 개념과 원리
+**받는 일과 하는 일 나누기** 운반 노드는 토픽을 받으면 할 일을 줄(queue)에 넣기만 하고, 따로 도는 worker 스레드가 하나씩 꺼내 Nav2 액션을 보내고 결과를 기다립니다. 받는 함수 안에서 오래 기다리면 그동안 다른 메시지(action_finish 등)를 받지 못해 영원히 기다리게 됩니다. 그래서 여러 스레드로 받는 실행기(MultiThreadedExecutor)를 씁니다.
+**yaw와 z, w** 바닥에서 도는 로봇의 방향 yaw(도)는 쿼터니언 z = sin(yaw ÷ 2), w = cos(yaw ÷ 2)로 바뀝니다(49권). pose_now.py는 TF의 쿼터니언에서 yaw를 다시 계산해 position_dict 모양으로 출력합니다. 수업 첫 판은 /amcl_pose를 읽었고, 둘째 판은 TF(map → base_footprint)를 읽었습니다.
+**도착 위치는 조금 다르다** 목표 (−0.3, −0.55)에 도착한 위치는 몇 cm 다릅니다(연습용 Nav2의 도착 범위 3 cm와 마지막에 미끄러진 만큼). 실제 로봇은 이 차이가 더 크므로 집기는 카메라로 다시 맞춥니다(10 실습 98).
+?? 수업 12/02에는 navigation_transport.py에서 18초가 지나면 목표를 다시 보내는 부분을 주석 처리했고, 원래 좌표가 새로 잰 좌표보다 정확해서 원래 좌표로 시도했습니다. 연습용 노드에는 다시 보내기가 없습니다. 수업 기록대로 origin 복귀(send_goal)는 운반 노드가 일하지 않을 때만 보내야 합니다(send_goal이 운반 노드의 목표를 취소시킴).
+
+## 10 실습 101 LLM 답 모양으로 운반 시키기
+수업 12/03은 말 대신 LLM 답을 `/agent_process/result`에 직접 보내 시험했습니다. 먼저 "아무데서나"(pick, place만: 지금 앞에 있는 물건), 다음에 "지도에서"(move → pick → move → place), 마지막으로 검사에 막히는 답을 보냅니다. 운반 노드가 대답을 보내는 /tts_node/tts_text와 Nav2 목표 상태도 함께 봅니다.
+{{file:practice/01_transport/plan_lib.py}}
+{{file:practice/01_transport/101_agent_result.py}}
+## 결과 예상과 실행
+`pick('red box')`, `move('kitchen')`이 든 답을 받으면 운반 노드가 무엇을 하고 무엇을 말할지 예상합니다.
+{{run:practice/01_transport/101_agent_result.py}}
+## 개념과 원리
+**준비 확인** 수업 12/03의 실행 순서는 먼저 `ros2 topic info /agent_process/result`(Subscription count 1 이상), `ros2 action list | grep navigate`, 지도 이름을 확인한 뒤 시험합니다. 받는 노드가 없는데 보내면 메시지는 그냥 사라집니다.
+**목표 상태** 지켜보기(status_watch.py)에서 1 → 2(이동 중) → 4(도착)가 move마다 한 번씩 나옵니다. 수업 기록의 "2=이동 중, 4=도착, 5=취소, 6=실패"입니다.
+**막히는 답** 운반 노드는 50권처럼 답 전체를 먼저 검사해서 하나라도 이상하면 아무것도 하지 않고 "그 일은 할 수 없어요"라고 말합니다. 여기에 "큐브만 집고 상자에만 놓음" 규칙을 더했습니다.
+?? 수업 12/03에는 지도 파일이 바뀌었는지 `md5sum`으로 src와 install의 map_01.pgm을 비교하고, 다르면 slam 패키지를 다시 빌드했습니다. 연습용 launch는 practice 폴더의 지도를 바로 엽니다.
+
+## 10 실습 102 고치기 전의 대답 보내기
+수업 12/03에는 `self.tts_text_pub.publish(vllm_result)`를 `publish(msg)`로 고쳤습니다. 이유는 "VLM이 물체를 못 찾을 때 처리 스레드가 죽어 로봇이 반응 없이 멈춤 → 토픽에는 String 메시지를 보내야 함 → 그대로 보내면 TypeError"였습니다. 운반 노드를 `old_tts:=true`로 켜서 같은 일을 일부러 일으킵니다.
+{{run:practice/01_transport/102_tts_bug.py}}
+## 개념과 원리
+**토픽에는 메시지 객체만** `/tts_node/tts_text`의 타입은 std_msgs/msg/String이므로 `String(data="글")`로 감싸야 합니다. 글자(str)를 그대로 주면 rclpy가 TypeError를 냅니다.
+**스레드가 죽으면 말이 없다** 오류는 worker 스레드에서 났으므로 노드 자체는 살아 있고, 다음 답도 받아 "받은 할 일"을 기록합니다. 그러나 일을 하는 스레드가 없어서 아무것도 하지 않고 기다리기만 합니다. 오류 기록을 보지 않으면 "로봇이 반응 없이 멈춤"으로만 보입니다. 오래 도는 스레드는 오류를 잡아 기록하고 계속 돌게 만드는 것이 안전합니다.
+
+## 10 실습 103 운반 LLM 시험
+수업 12/03 오후에는 LLM_PROMPT의 예시를 두 가지로 나누었습니다: 아무데서나 시험할 때는 move 없이 pick·place만, 지도에서 실행할 때는 move를 먼저. 그리고 "빨간 큐브를 집어", "빨간 상자에 넣어", "빨간 큐브를 빨간 상자에 넣어", "빨간 큐브랑 파란 큐브를 각자 색 상자에 넣어"를 말해 보았습니다. 같은 문장(그리고 할 수 없는 "부엌")을 이 PC의 LLM에 두 역할 글로 묻고, 운반 노드와 같은 검사에 넣어 봅니다.
+{{file:practice/01_transport/prompts.py}}
+{{file:practice/01_transport/103_prompts.py}}
+## 결과 예상과 실행
+"빨간 상자에 넣어"(무엇을 넣을지 없음)와 "부엌에 갖다 놔"(없는 곳)에 LLM이 어떻게 답할지 예상합니다.
+{{run:practice/01_transport/103_prompts.py}}
+## 개념과 원리
+**예시가 모양을 정한다** 두 역할 글은 규칙이 같고 예시만 다른데, 답의 모양(move가 있는지)이 예시를 그대로 따릅니다. 로봇이 지도 위에 있는지에 맞는 역할 글을 골라야 합니다.
+**검사를 통과한 엉뚱한 답** "부엌"은 목록에 없는데도 LLM이 그럴듯한 다른 곳(green box, origin)으로 바꾸어 답할 수 있고, 낱말만 보는 검사는 통과합니다. response도 "가져갑니다"처럼 한 적 없는 일을 말하거나, 다른 나라 글자가 섞이기도 합니다. 이 PC에서 실제로 나온 답은 위 결과에 있습니다. 다음 실습에서 이런 답을 로봇이 실행하면 어떻게 되는지 봅니다.
+?? 수업의 OpenAI gpt-4o-mini가 같은 문장에 어떻게 답했는지는 기록이 없어 비교하지 못했습니다.
+
+## 10 실습 104 말(글)로 시켜서 운반까지
+Windows의 LLM이 "빨간 큐브를 빨간 상자에 넣어"를 지도용 답으로 바꾸고, 검사를 통과하면 운반 노드에 보냅니다. 이어서 10 실습 103에서 LLM이 "부엌"에 실제로 만든 답(검사는 통과함)도 보냅니다.
+{{file:practice/01_transport/104_say_to_carry.py}}
+## 결과 예상과 실행
+"부엌" 답에서 로봇이 어디까지 하고 멈출지, 그때 큐브는 어디에 있을지 예상합니다.
+{{run:practice/01_transport/104_say_to_carry.py}}
+## 개념과 원리
+**한 줄 명령이 일곱 단계로** 첫 문장 하나로 LLM, Nav2 두 번, 색 추적 두 번, 팔 두 번이 이어졌습니다. 어느 단계든 실패하면 남은 일은 하지 않고 "운반하지 못했어요"라고 말합니다.
+**순서가 틀린 계획** "부엌" 답은 origin으로 간 다음 green box에 놓으라고 하므로, origin의 카메라에는 상자가 없어 놓기에서 멈췄습니다. 로봇은 큐브를 든 채 origin에 서 있고, 대답은 이미 "가져갑니다"라고 해 버렸습니다. 움직이기 **전에** 계획을 차례로 따라가 보는 검사가 있었다면 막을 수 있었습니다. 이것을 10 실습 106에서 만듭니다.
+**대답을 먼저 말하는 문제** 수업 노드도 이 교재의 노드도 일을 시작할 때 response를 먼저 보냅니다. 그래서 "넣었습니다"처럼 끝난 말투는 틀린 말이 될 수 있습니다. 역할 글에 "앞으로 할 일을 말하라"는 규칙을 더하거나, 끝난 뒤에 결과를 다시 말하게 할 수 있습니다.
+
+# 10 빈칸을 채워 완성하기
+## 10 실습 105 운반에 쓰는 작은 함수 빈칸
+10 실습 98~104에서 쓴 계산 여섯 가지를 모았습니다. 빈칸 여섯 곳을 채웁니다. ROS·Ollama 없이 Windows의 파이썬으로 됩니다.
+{{file:practice/01_transport/105_fill_transport.py}}
+01_transport 폴더에서 `py 105_fill_check.py`로 확인합니다. 아직 채우지 않았으면 이렇게 나옵니다.
+{{run:practice/01_transport/105_fill_check.py}}
+|@ 4 | 3 | 3 |
+| 확인 | 나와야 하는 값 | 내 결과 |
+| yaw_to_zw(93.5) | (0.7284, 0.6852) |  |
+| speed(140), speed(50) | 0.1, 0.04 |  |
+| goal_job(1), goal_job(2) | pick, place |  |
+
+# 10 계획 검사기를 가리고 만들기
+## 10 실습 106 my_plan.py 만들기
+01_transport 폴더에 my_plan.py를 만드세요. transport.py와 plan_lib.py를 보지 않고 씁니다.
+{{file:practice/01_transport/README.md}}
+01_transport 폴더에서 `py 106_make_it_check.py`(다른 곳의 파일은 뒤에 경로)로 확인합니다. 확인 스크립트는 열한 줄짜리 계획 파일(좋은 계획, 10 실습 104의 "부엌" 계획, 아무데서나 계획, 두 개를 한꺼번에 집기, 든 채로 끝남, 빈 계획, 없는 곳, 든 것 없이 놓기, 긴 계획, JSON이 아닌 줄, 빈 줄)로 여러분의 프로그램을 실행합니다. 아직 만들지 않았으면 이렇게 나옵니다.
+{{run:practice/01_transport/106_make_it_check.py}}
+## 스스로 확인하기
+1. 확인 스크립트가 여섯 항목 모두 ✔와 "통과"를 출력하나요?
+2. 더 해 보기: 큐브와 상자의 색이 다르면(예: red cube를 blue box에) `(색이 다름)`으로 막는 규칙을 더하고, 사용자가 일부러 다른 색 상자를 말한 경우는 어떻게 할지 생각해 보세요.
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 10 실습 105 빈칸 힌트
+1. 빈칸 1: 쿼터니언은 각도의 절반을 씁니다.
+2. 빈칸 2: 위로는 V_MAX를 넘지 않게 하는 함수입니다(아래는 max).
+3. 빈칸 3: 함수의 매개변수 중 멈춤 범위입니다.
+4. 빈칸 4: 인자가 변수가 아니라 글자·숫자 그대로인지 보는 ast 종류입니다(50권).
+5. 빈칸 5: 1번째, 3번째...는 2로 나눈 나머지가 얼마일까요?
+6. 빈칸 6: 앞에서 계산한 두 값 중 아직 쓰지 않은 것입니다.
+## 10 실습 106 혼자 만들기 힌트
+1. 지금 있는 곳(처음 "origin")과 들고 있는 것(처음 None) 두 변수를 두고, 동작마다 바꿉니다.
+2. 이름과 곳은 `ast.parse(동작, mode="eval").body`가 `ast.Call`인지 보고 `.func.id`, `.args[0].value`로 꺼냅니다.
+3. 처음 틀린 곳에서 멈추려면 검사를 함수로 만들고 `return`으로 빠져나오면 쉽습니다.
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| 집기가 멀리서 멈추고 빗나감 | 집기 기준점이 화면 위쪽. pick_stop_pixel_coordinate를 화면 가운데 쪽으로(수업 [320, 240]) |
+| 기준점을 지나쳐서 멈춤 | P가 큼, 영상이 늦음. P를 줄이기(수업 0.0008), 속도 한계 줄이기 |
+| 큐브 대신 상자를 따라감 | 같은 색의 더 큰 덩어리가 보임. 집는 곳에서 큐브만 보이게, 색 범위 좁히기 |
+| action_finish가 오지 않음 | 실패해도 신호가 없음. 시간 제한을 두고 기다리기, 노드 기록 보기 |
+| 로봇이 반응 없이 멈춤 | 처리 스레드가 오류로 죽음. 기록에서 Traceback 찾기, 토픽에는 String(data=...) |
+| /nav_goal을 보냈는데 출발하지 않음 | --once가 연결 전에 끝남. 같은 명령을 한 번 더(수업 12/02), 또는 -t 3 |
+| Unknown service type study_transport_msgs/... | 빌드하지 않았거나 source install/setup.bash를 안 함 |
+| 위치를 모름: 2D Pose Estimate를 먼저 | 처음 위치를 주지 않음. /initialpose를 보내기(49권) |
+| LLM이 없는 곳을 다른 곳으로 바꿈 | 낱말 검사만으로는 못 막음. 차례로 따라가는 계획 검사(10 실습 106) |
+
+# 해답과 다음 학습
+## 10 실습 105 해답
+{{file:practice/answers/10_105_fill_answer.py}}
+{{shell:practice/01_transport|py 105_fill_check.py ..\answers\10_105_fill_answer.py}}
+## 10 실습 106 해답
+{{file:practice/answers/10_106_my_plan_answer/my_plan.py}}
+{{shell:practice/01_transport|py 106_make_it_check.py ..\answers\10_106_my_plan_answer\my_plan.py}}
+## 예상 질문의 답
+10 실습 98은 원래 값이 멀리서 멈춰 못 잡고, P만 고쳐도 기준점이 위쪽이라 못 잡으며, 기준점만 고치면 지나칩니다. 둘 다 고쳐야 잡습니다. 10 실습 99는 큐브를 지정해도 더 큰 빨간 상자를 따라가서 실패합니다. 10 실습 100은 Nav2 도착 → 색 채취 → 다가가기 → 팔 동작 → action_finish 순서입니다. 10 실습 101은 아무것도 하지 않고 "그 일은 할 수 없어요"라고 말합니다. 10 실습 103은 "빨간 상자에 넣어"에 빈 action을 주는 일이 많고, "부엌"은 다른 곳으로 바꾸어 답할 수 있습니다. 10 실습 104는 green cube를 집은 뒤 origin에서 놓기에 실패하고 큐브를 든 채 멈춥니다.
+## 다음 날 복습하기
+교재를 보지 말고 (1) 99_pick_parts.py에서 /study_scene을 "blue cube"로 바꾸고 상자를 파란 큐브 위치로 주어 집기를 해 봅니다. (2) prompts.py의 MAP 예시에 "끝나면 origin으로 돌아와"를 하나 더하고 10 실습 103으로 답이 바뀌는지 봅니다. (3) my_plan.py를 104_say_to_carry.py에 넣어, 검사에 틀린 계획은 보내지 않게 바꿉니다. 막히면 [[쪽:10 LLM 지시로 집고 운반하기]]의 설명을 다시 읽습니다.
+## 52권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음은 10-15 시뮬레이션으로 로봇 없이 연습하기입니다. 이 교재의 연습용 노드 대신 시뮬레이터(Gazebo) 안의 로봇으로 같은 명령을 해 보는 방법을 다룹니다. 이번 권의 운반 노드와 계획 검사기는 그대로 다시 씁니다.

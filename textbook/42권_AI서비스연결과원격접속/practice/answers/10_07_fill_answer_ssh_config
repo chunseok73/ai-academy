@@ -1,0 +1,6 @@
+# 42권 · 10 실습 7 해답
+Host robot-a
+    HostName 192.168.1.120
+    User pi
+    Port 2222
+    IdentityFile ~/.ssh/study_robot_a

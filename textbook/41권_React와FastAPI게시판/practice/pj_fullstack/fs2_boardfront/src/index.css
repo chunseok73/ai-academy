@@ -1,0 +1,31 @@
+/* 41권 · 수업 fs2_boardfront index.css + 오류, 안내 글자 */
+*{margin:5px;}
+body{font-family:'Malgun Gothic', sans-serif; font-size:14px;}
+input,textarea { width:95%; }
+input[type=submit] { width:100px; }
+select { width:auto; }
+form.search input { width:220px; }
+form.search button { width:auto; }
+
+#boardTable{
+  border: 1px solid gray; border-collapse: collapse; width: 500px;
+}
+#boardTable tr{
+  text-align: center;
+}
+#boardTable th, td{
+  border: 1px solid gray;
+}
+#boardTable td{
+  text-align: left;
+}
+#boardTable td.cen{
+  text-align: center;
+}
+
+a{
+  text-decoration:none;
+}
+nav a, nav button { margin-right:12px; }
+.err { color:#c00000; }
+.info { color:#555; }

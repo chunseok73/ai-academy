@@ -1,0 +1,185 @@
+@vol 48
+@dir 48권_SLAM지도만들기와저장
+@title Python 학습 48권
+@subtitle 10-10 SLAM으로 지도 만들고 저장하기
+@python _pyenv
+@clean practice/01_slam/_out practice/01_slam/saved_maps
+@exclude __pycache__ _out saved_maps
+@unit 10-10 = 10 SLAM으로 지도 만들고 저장하기 | SLAM 전에 확인할 것(라이다, odom, TF map·odom·base_footprint·laser_frame)·slam_toolbox로 지도 만들기와 map_saver_cli로 저장(수업 11/27, 11/30 순서)·만든 지도와 진짜 경기장, 바퀴 계산과 SLAM 위치 비교·pgm과 yaml 읽기, map_server가 회색을 읽는 방법·지도 좌표와 칸 번호(수업 1팀이 잰 좌표)·SLAM이 없으면(바퀴 위치로 붙인 지도)·새 지도가 안 열리는 이유(수업 12/03 md5sum, colcon build)·지도 계산 빈칸 채우기와 목표 좌표 점검기 직접 만들기
+
+이번 권은 **10-10 SLAM으로 지도 만들고 저장하기** 한 단원입니다. 수업 11/27에 로봇에서 SLAM을 켜고(ros2 launch slam slam.launch.py), VNC의 RViz로 지도가 그려지는 것을 보며 teleop으로 천천히 경기장을 돌고, `map_saver_cli`로 지도를 map_01.pgm과 map_01.yaml로 저장했습니다. 11/30에는 그 순서를 정리하고 팀마다 지도를 만들어 올렸으며, Nav2에서 tf2_echo로 물체 앞 좌표를 쟀습니다. 12/03에는 새로 저장한 지도가 Nav2에서 열리지 않는 문제를 md5sum과 colcon build로 확인했습니다. 이 PC에는 로봇이 없지만, WSL Ubuntu-22.04에 **slam_toolbox**(수업 로봇의 RViz 화면에 보이는 SLAM 프로그램)와 **nav2_map_server**가 이미 설치되어 있었습니다. 그래서 45권의 연습용 라이다 로봇을 수업 경기장 지도 안에서 달리게 하고, **진짜 slam_toolbox로 지도를 만들어 저장**합니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+SLAM(Simultaneous Localization and Mapping, 위치 찾기와 지도 만들기를 함께), 라이다(/scan)와 바퀴 계산 위치(/odom), TF와 좌표계(map, odom, base_footprint, laser_frame), tf2_echo, 바퀴 계산 오차가 쌓이는 이유, slam_toolbox(async_slam_toolbox_node)와 설정 파일(params-file), 스캔 맞추기와 루프 닫기(loop closing), /map(OccupancyGrid)과 TRANSIENT_LOCAL, map_saver_cli와 map_subscribe_transient_local, pgm(P5, 0 검정, 205 회색, 254 흰색)과 yaml(resolution, origin, occupied_thresh, free_thresh, negate, mode trinary), map_server와 lifecycle(configure, activate), 지도 좌표와 그림의 행·열, origin은 그림 왼쪽 아래 모서리, 수업 좌표를 지도에 찍기, colcon build의 install 복사와 md5sum.
+## 준비 확인
+**필요한 환경** 새로 설치하거나 내려받은 것은 없습니다. WSL Ubuntu-22.04에 이미 있던 ROS 2 Humble, slam_toolbox 2.6.10, nav2_map_server, colcon과 Windows 파이썬(_pyenv)의 numpy, matplotlib을 씁니다. 여러분의 Ubuntu에 slam_toolbox가 없으면 `ros2 pkg list | grep slam_toolbox`로 확인한 뒤 설치해야 합니다(이 교재는 설치하지 않았습니다).
+**실행 방법** 44권과 같습니다. Ubuntu-22.04 창에서 practice/01_slam 폴더로 와서 `source ros_env.sh`를 한 번 한 뒤 "$ " 뒤의 명령을 입력합니다. "(터미널 2) $ ..."는 창을 하나 더 열어(그 창도 source ros_env.sh) 켜 두는 프로그램입니다. 이 권의 ROS_DOMAIN_ID는 48입니다. 10 실습 64~67은 10 실습 63에서 만든 지도와 기록(saved_maps, _out 폴더)을 쓰므로 63을 먼저 실행합니다.
+**네트워크** 쓰지 않습니다. ROS_LOCALHOST_ONLY=1로 이 PC 안에서만 통신합니다.
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자와 그림은 이 PC에서 실제로 실행한 결과입니다. 라이다 값에 잡음이 있고 SLAM 계산 순서도 매번 조금씩 달라서, 여러분이 실행하면 지도 크기, 거리, 시간이 조금 다를 수 있습니다. △ 표시는 이 PC에서 확인하지 못한 내용입니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 10 실습 62~68 | practice/01_slam (TF 확인, 지도 만들고 저장, 비교, 지도 파일, 좌표, 바퀴 위치 지도, 지도 패키지) |
+| 10 실습 69 | practice/01_slam/69_fill_map.py, 확인은 69_fill_check.py |
+| 10 실습 70 | practice/01_slam/my_goal_check.py를 만들고, 확인은 70_make_it_check.py (설명은 README.md) |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+> 관련 수업 기록: Slack 11/27(slam 패키지 구조, stop_ros.sh, slam.launch.py, rviz_slam.launch.py, RViz TopDown 보기, teleop_key_control, maps 폴더에서 map_saver_cli, 팀별 지도 이름, cv2로 pgm 보기, pgm 편집 방법, Nav2 시작과 2D Pose Estimate), 11/30(SLAM 순서 정리와 터미널 구성, 팀 지도 pgm·yaml, tf2_echo로 잰 Origin·Green·Red·Blue 좌표, 손질한 지도 map_01_hc_nb_cw90), 12/03(ros2 param get /map_server yaml_filename, src와 install의 md5sum, colcon build --packages-select slam). 10영역 실습 번호는 47권에 이어 62부터이고 해답 파일은 10_NN_입니다.
+?? 다음은 실행하지 않았습니다(로봇이 필요하거나 이 PC에서 화면을 띄우지 않음): 수업 로봇의 slam.launch.py와 rviz_slam.launch.py, RViz 화면, teleop_key_control 키보드 조종, VNC, 실제 라이다(/scan_raw)와 바퀴, cv2.imshow 창, VS Code pgm 확장, GIMP 편집. 수업 slam 패키지의 설정값은 확인하지 못해서 이 교재의 slam_params.yaml은 설치된 기본 설정에서 몇 값만 바꾼 것입니다.
+
+# 10 SLAM으로 지도 만들고 저장하기
+로봇이 처음 보는 곳에서 지도를 만들려면, 라이다가 본 벽을 **로봇이 그때 있던 위치**에 맞춰 붙여야 합니다. 그런데 위치를 알려면 지도가 있어야 합니다. 그래서 둘을 **함께** 풉니다: 새 라이다 한 장을 지금까지의 지도와 맞춰 보며 위치를 고치고(위치 찾기), 고친 위치로 그 라이다를 지도에 더합니다(지도 만들기). 이것이 SLAM입니다. 수업 11/27의 RViz 화면에서 SlamToolboxPlugin 패널이 보이는데, 수업 로봇도 slam_toolbox를 쓴다는 뜻입니다.
+{{img:practice/01_slam/course/rviz_slam_1127.png}}
+## 10 실습 62 SLAM 전에 확인할 것
+SLAM에는 라이다(/scan), 바퀴로 계산한 위치(/odom), 그리고 **좌표 관계(TF)** 가 필요합니다. 45권의 연습용 라이다 로봇에 TF와 **바퀴 계산 오차**를 더한 연습용 로봇을 만들었습니다. 진짜 위치는 수업 경기장 지도(world/arena) 안에서 움직이고, /odom은 바퀴로 계산해서 오차가 쌓입니다.
+{{file:practice/01_slam/map_tools.py}}
+{{file:practice/01_slam/fake_robot.py}}
+{{file:practice/01_slam/62_frames.py}}
+## 결과 예상과 실행
+SLAM을 켜기 전에 map → base_footprint 관계가 있을지 예상합니다.
+{{run:practice/01_slam/62_frames.py}}
+!! 이 권의 ROS 2 실습은 Windows의 파이썬이 WSL Ubuntu-22.04의 ROS 2 Humble 명령을 실행한 결과입니다(사용자 이름과 컴퓨터 이름은 user, PC로 가림).
+## 개념과 원리
+**좌표계 네 개** laser_frame은 라이다 자신(라이다가 잰 거리의 기준), base_footprint는 로봇 바닥 가운데, odom은 바퀴 계산을 시작한 자리, map은 지도의 기준입니다. TF는 이 좌표계들 사이의 관계(얼마나 떨어져 있고 얼마나 돌아 있는지)를 알려 주는 토픽(/tf, /tf_static)입니다. base_footprint → laser_frame은 라이다가 로봇에 붙은 위치라 변하지 않으므로 /tf_static으로 한 번 알리고(위로 0.1 m), odom → base_footprint는 로봇이 움직일 때마다 /tf로 알립니다(1초에 20번).
+**map은 SLAM이 만든다** map → base_footprint를 물어보면 "map이라는 좌표계가 없음"이 나옵니다. map → odom 관계는 SLAM이 계산해서 알려 주기 때문입니다. SLAM은 "바퀴 계산이 이만큼 틀렸다"를 map → odom으로 고쳐 주고, 그래서 map → odom → base_footprint로 이어 보면 고친 위치가 됩니다.
+**바퀴 계산 오차** 바퀴가 미끄러지거나 바퀴 크기가 조금 다르면 바퀴로 계산한 위치가 조금씩 틀리고, 그 오차는 **계속 쌓입니다**. 연습용 로봇은 거리를 3% 길게(odom_scale 1.03), 움직일 때 1초에 0.01 rad씩 더 돈 것으로(odom_yaw_bias 0.01) 계산하게 했습니다.
+?? 수업 로봇의 실제 좌표계 이름(base_footprint, lidar_frame 등)과 라이다 위치는 확인하지 못했습니다. 로봇에서 `ros2 run tf2_tools view_frames`로 확인할 수 있습니다.
+
+## 10 실습 63 지도 만들고 저장하기
+수업 11/30의 순서 그대로입니다: 로봇을 출발 자리에 두고 SLAM 켜기 → 천천히 경기장 돌기(벽 따라 한 바퀴, 물체 주변, 처음 자리로) → SLAM이 켜진 채로 지도 폴더에서 map_saver_cli로 저장(수업은 slam 패키지의 maps 폴더, 교재는 saved_maps 폴더). 수업의 teleop 키보드 조종 대신, SLAM이 알려 주는 위치를 보며 정해진 길을 천천히 도는 프로그램(drive_path.py)을 썼습니다. 주행 중 기록(record_run.py)은 다음 실습들에서 씁니다.
+{{file:practice/01_slam/slam_params.yaml}}
+{{file:practice/01_slam/drive_path.py}}
+{{file:practice/01_slam/record_run.py}}
+{{file:practice/01_slam/63_mapping.py}}
+## 결과 예상과 실행
+경기장 안쪽은 약 2.8 m × 3.2 m입니다. 칸 하나가 5 cm인 지도가 몇 칸 × 몇 칸일지 예상합니다.
+{{run:practice/01_slam/63_mapping.py}}
+## 개념과 원리
+**slam_toolbox** async_slam_toolbox_node는 라이다를 받아 지도를 만들고, /map 토픽과 map → odom TF를 알립니다. 설정 파일의 minimum_travel_distance(0.2 m)와 minimum_travel_heading(0.3 rad)만큼 움직일 때마다 라이다 한 장을 지도와 맞춰 보고(스캔 맞추기) 지도에 더합니다. 처음 자리로 돌아오면 처음 본 벽과 지금 본 벽을 맞춰 그동안 쌓인 어긋남을 한꺼번에 고칩니다(루프 닫기, do_loop_closing). 수업에서 "벽 따라 한 바퀴 → 처음 자리로"를 강조한 이유입니다. 수업의 "최대한 천천히, 회전은 더 천천히"는 한 장과 다음 장 사이의 차이를 작게 해서 맞추기 쉽게 하려는 것입니다.
+**/map** 은 nav_msgs/OccupancyGrid로, info(칸 크기 resolution, 가로·세로 칸 수, 그림 왼쪽 아래의 위치 origin)와 칸마다 값(0 빈 곳, 100 벽, -1 모름)을 담습니다. 지도는 커질 때만 바뀌므로 자주 보내지 않고, 늦게 연결한 프로그램도 받도록 TRANSIENT_LOCAL로 남겨 둡니다(43권). 그래서 map_saver_cli에 `map_subscribe_transient_local:=true`를 줍니다.
+**저장** map_saver_cli는 /map을 한 번 받아 `-f` 이름으로 pgm(그림)과 yaml(설명)을 씁니다. 지금 폴더에 저장되므로 수업은 먼저 `cd ~/ros2_ws/src/slam/maps`를 했고, `ls -l`로 파일 시각이 방금인지 확인했습니다. 팀 지도는 `-f team1_map`처럼 이름만 바꿉니다. "Free threshold unspecified" 경고는 기준값을 주지 않아 기본값(0.25, 0.65)을 쓴다는 뜻이라 괜찮습니다.
+**끝낼 때 저장하기** fake_robot.py와 record_run.py는 Ctrl+C로 끝날 때 기록을 저장합니다. rclpy는 원래 Ctrl+C를 받으면 ROS를 먼저 꺼서, 그 순간 실행 중이던 발행이 "context is invalid" 오류를 내고 저장 전에 멈출 수 있습니다(교재를 만들 때 실제로 겪음). 그래서 `rclpy.init(signal_handler_options=SignalHandlerOptions.NO)`로 Ctrl+C를 파이썬의 KeyboardInterrupt로 받고, 저장한 뒤 `rclpy.try_shutdown()`으로 끕니다. spin_once를 0.1초씩 돌려야 Ctrl+C를 바로 처리하고, 3초마다 저장도 해 두어 갑자기 꺼져도 기록이 남습니다.
+?? 수업 로봇에서 지도가 만들어지는 속도, 실제 경기장 바닥에서의 바퀴 미끄러짐, teleop으로 사람이 조종할 때의 지도 품질은 확인하지 못했습니다.
+**한 가지 바꾸기** 63_mapping.py의 `python3 drive_path.py`를 `python3 drive_path.py 3`(세 배 빠르게)으로 바꿔 지도를 만들고, 10 실습 64로 비교해 보세요.
+
+## 10 실습 64 만든 지도는 얼마나 맞을까
+연습용 로봇은 진짜 경기장을 알고 있으므로, SLAM이 만든 지도와 위치가 얼마나 맞는지 잴 수 있습니다. 로봇을 진짜 경기장의 (0, 0)에서 0도 방향으로 출발시켰으므로, SLAM의 map 좌표계와 진짜 경기장의 좌표가 같습니다(SLAM은 켠 자리를 지도의 (0, 0)으로 삼음).
+{{file:practice/01_slam/64_compare.py}}
+## 결과 예상과 실행
+주행이 끝났을 때 바퀴 계산 위치와 SLAM 위치 중 어느 쪽이 진짜에 가까울지 예상합니다.
+{{plot:practice/01_slam/64_compare.py}}
+## 개념과 원리
+SLAM 지도의 벽 칸은 진짜 벽에서 평균 4 cm쯤 떨어져 있고 절반 넘게(약 60~70%) 한 칸(5 cm) 안에 있습니다. 벽이 진짜 벽 둘레로 한 칸씩 두껍게 그려지기 때문입니다. 끝 위치는 진짜와 몇 cm 차이입니다. 반면 바퀴 계산 위치는 오른쪽 그림처럼 한 바퀴 도는 동안 점점 돌아가서, 끝에는 진짜보다 수십 도 더 돈 것으로 계산했습니다. **SLAM은 바퀴 계산을 버리는 것이 아니라** 바퀴 계산으로 대략의 위치를 잡고, 라이다를 지도와 맞춰 그 오차를 고칩니다.
+SLAM 지도의 상자는 안쪽이 회색(모름)입니다. 라이다는 벽 너머를 볼 수 없으므로 상자 속은 끝까지 "모름"입니다. 지도 가장자리 벽에 흰 틈이 보이면, 그 부분을 라이다가 충분히 보지 못한 것입니다. 수업에서 "RViz에서 벽이 한 줄로 깔끔한지 확인 후 저장"이라고 한 것이 이것입니다.
+?? 이 비교는 연습용 로봇이라 진짜 위치를 알아서 할 수 있습니다. 실제 로봇은 줄자로 몇 곳을 재어 지도와 비교해야 합니다.
+
+## 10 실습 65 지도 파일 읽기
+저장한 지도는 그림 파일(pgm)과 그 설명(yaml) 두 개입니다. 먼저 ROS 2의 map_server(Nav2가 지도를 여는 프로그램)로 수업 1팀 지도를 열어 /map의 칸 값을 세고, 다음으로 Windows 파이썬으로 파일을 직접 읽어 세 지도를 비교합니다.
+{{file:practice/01_slam/map_count.py}}
+{{file:practice/01_slam/65_read_map.py}}
+## 결과 예상과 실행
+pgm의 회색(205) 칸이 map_server에서 "모름"(-1)이 될지 예상합니다.
+{{plot:practice/01_slam/65_read_map.py}}
+## 개념과 원리
+**pgm** 은 가장 간단한 회색조 그림 형식입니다. 머리 `P5`, 가로 세로, 최댓값 255 뒤에 칸마다 1바이트가 그대로 들어 있습니다. map_saver는 벽을 0(검정), 빈 곳을 254(흰색), 모름을 205(회색)로 씁니다. 그래서 수업처럼 cv2.imread나 그림 프로그램으로 열 수 있고, GIMP로 잡티를 지우거나 돌릴 수도 있습니다(수업 손질한 지도).
+**yaml** 의 resolution은 칸 하나의 크기(m), origin은 **그림 왼쪽 아래 모서리**의 지도 좌표(x, y, 방향)입니다. 로봇을 켠 자리(0, 0)가 아닙니다. 수업 1팀 지도는 7.60×7.95 m인데 경기장 밖까지 라이다가 닿은 곳이 함께 그려져서 큽니다.
+**다시 읽을 때의 규칙(trinary)** map_server는 칸 값으로 p = (255 − 값) / 255("벽일 정도")를 계산해 occupied_thresh(0.65)보다 크면 벽, free_thresh(0.25)보다 작으면 빈 곳, 그 사이면 모름으로 읽습니다. 회색 205는 p = 0.196이라 **0.25보다 작아 빈 곳이 됩니다.** 실제로 이 PC의 map_server로 열었더니 모름 칸이 하나도 없었고, free_thresh를 0.19로 바꾸면 모름이 그대로 남았습니다. Nav2가 경기장 밖 회색 부분도 "갈 수 있는 곳"으로 볼 수 있다는 뜻입니다. 10 실습 70의 목표 좌표 점검기도 이 규칙을 따릅니다.
+?? 수업 로봇의 Nav2가 쓰는 map_server 버전과 지도 설정(free_thresh, 모름 칸을 어떻게 다루는지)은 확인하지 못했습니다. 로봇에서 /map을 받아 -1 칸이 있는지 세어 보면 알 수 있습니다.
+**한 가지 바꾸기** 손질한 지도(edited_map)도 map_server로 열어 칸 값을 세어 보세요. 65의 yaml_name 목록에 "course/edited_map.yaml"을 더하면 됩니다.
+
+## 10 실습 66 지도 좌표와 칸 번호
+수업 11/30에 1팀은 Nav2를 켜고 로봇을 물체 앞에 둔 뒤 `tf2_echo map base_footprint`로 좌표를 쟀습니다(Origin, Green, Red, Blue). 그 좌표를 1팀 지도 위에 찍고, 그림의 몇 행 몇 열인지 계산합니다.
+{{file:practice/01_slam/66_coordinates.py}}
+## 결과 예상과 실행
+지도 좌표 (0, 0)은 그림의 어디쯤일지, 네 좌표가 빈 곳일지 예상합니다.
+{{plot:practice/01_slam/66_coordinates.py}}
+## 개념과 원리
+**지도 좌표 → 칸** 열 = (x − origin x) ÷ 칸 크기, 행은 그림이 **위에서부터** 세므로 (세로 칸 수 − 1) − (y − origin y) ÷ 칸 크기입니다(소수는 버림). 지도의 y는 위로 갈수록 커지지만 그림의 행은 아래로 갈수록 커지기 때문입니다. **방향** tf2_echo의 RPY(degree) 셋째 값이 yaw이고, 0도는 지도의 +x(오른쪽), 90도는 +y(위)입니다. 화살표가 물체를 향하는지 보면 잰 좌표가 맞는지 대략 알 수 있습니다.
+수업 좌표는 이 지도를 만든 뒤 같은 지도로 Nav2를 켜고 잰 것이라 이 지도에서만 맞습니다. **지도를 새로 만들면** SLAM을 켠 자리와 방향이 조금만 달라도 (0, 0)과 방향이 바뀌므로 좌표를 다시 재야 합니다. 수업에서 팀 지도와 팀 좌표를 짝으로 올린 이유입니다.
+?? 수업 좌표가 잰 순간의 실제 로봇 위치와 얼마나 맞았는지는 확인하지 못했습니다.
+
+## 10 실습 67 SLAM이 없으면
+10 실습 63의 같은 라이다 기록을, 바퀴 계산 위치(odom)로 붙인 지도와 SLAM 위치(map)로 붙인 지도로 그려 비교합니다. 라이다가 닿은 점을 로봇 위치와 방향으로 지도 좌표로 옮겨 칸마다 세는 간단한 방법입니다.
+{{file:practice/01_slam/67_odom_map.py}}
+## 결과 예상과 실행
+바퀴 계산 위치로 붙인 지도에서 경기장 벽이 몇 겹으로 보일지 예상합니다.
+{{plot:practice/01_slam/67_odom_map.py}}
+## 개념과 원리
+바퀴 계산 위치로 붙이면 시간이 지날수록 방향 오차가 커져서, 같은 벽이 돌아간 채로 여러 번 찍힙니다. 점이 찍힌 칸 수가 SLAM 쪽의 약 두 배인 것도 같은 벽이 여러 곳에 찍혔기 때문입니다. 방향이 조금만 틀려도 멀리 있는 벽은 크게 어긋납니다(1도 틀리면 3 m 앞 벽은 약 5 cm). 그래서 SLAM 중에는 **회전을 더 천천히** 해야 합니다. 같은 기록인데 SLAM 위치로 붙이면 진짜 경기장과 같은 모양이 됩니다.
+
+## 10 실습 68 새 지도가 안 열리는 이유
+수업 12/03에 지도를 새로 저장했는데 Nav2가 옛 지도를 여는 문제를 `md5sum`으로 확인했습니다. 수업 로봇의 Nav2는 `~/ros2_ws/src/slam/maps`가 아니라 빌드할 때 복사된 `install/slam/share/slam/maps`의 지도를 엽니다. 같은 구조의 작은 패키지 study_slam(지도 파일만 있음)으로 재현합니다.
+{{file:practice/01_slam/study_slam/CMakeLists.txt}}
+{{file:practice/01_slam/68_install_map.py}}
+## 결과 예상과 실행
+src의 지도를 새 지도로 바꾼 직후 두 md5 값이 같을지 예상합니다.
+{{run:practice/01_slam/68_install_map.py}}
+## 개념과 원리
+**md5sum** 은 파일 내용으로 32글자 지문을 만듭니다. 한 바이트만 달라도 지문이 완전히 달라지므로, 두 파일이 같은지 빨리 확인할 수 있습니다. 빌드 직후에는 src와 install의 지문이 같고, src에 새 지도를 저장하면 달라지며, `colcon build --packages-select study_slam`을 다시 하면 install에 새 지도가 복사되어 같아집니다. 수업 순서는 Nav2 끄기 → `colcon build --packages-select slam` → `source install/setup.zsh` → md5sum 확인 → Nav2 다시 켜기였습니다. 지금 열린 지도 파일은 `ros2 param get /map_server yaml_filename`으로 확인합니다.
+`colcon build --symlink-install`로 빌드하면 install에 복사 대신 링크를 두어 다시 빌드하지 않아도 되지만, 수업 로봇의 빌드 방식은 확인하지 못했으므로 수업 순서를 따르세요.
+
+# 10 지도 계산 빈칸 채우기
+## 10 실습 69 지도 계산 함수 만들기
+10 실습 65~66에서 한 계산을 함수로 모읍니다. 밑줄 빈칸 다섯 곳을 채우세요. ROS 없이 Windows의 파이썬으로 확인합니다.
+{{file:practice/01_slam/69_fill_map.py}}
+{{file:practice/01_slam/69_fill_check.py}}
+아직 채우지 않았으면 이렇게 나옵니다.
+{{run:practice/01_slam/69_fill_check.py}}
+## 완성 조건
+|@ 4 | 4 | 2 |
+| 확인 | 나와야 하는 값 | 내 결과 |
+| map_size(152, 159, 0.05) | (7.6, 7.95) |  |
+| world_to_cell(0, 0, 1팀 지도) | (110, 86) |  |
+| cell_to_world(158, 0, 1팀 지도) | (-4.295, -2.385) |  |
+| cell_state(205) | 빈 곳 |  |
+
+# 10 목표 좌표 점검기를 가리고 만들기
+## 10 실습 70 my_goal_check.py 만들기
+01_slam 폴더에 my_goal_check.py를 만드세요. 10 실습 66을 보지 않고 씁니다. Nav2로 보내기 전에 목표 좌표가 지도의 빈 곳인지 점검하는 프로그램입니다.
+{{file:practice/01_slam/README.md}}
+01_slam 폴더에서 `py 70_make_it_check.py`(다른 곳의 파일은 뒤에 경로)로 확인합니다. 확인 스크립트는 수업 지도 두 개와 수업 좌표, 지도 밖 좌표, 벽 좌표로 여러분의 프로그램을 실행해 비교합니다. 아직 만들지 않았으면 이렇게 나옵니다.
+{{run:practice/01_slam/70_make_it_check.py}}
+## 스스로 확인하기
+1. 확인 스크립트가 세 항목 모두 ✔와 "통과"를 출력하나요?
+2. 더 해 보기: 빈 곳이어도 벽에 너무 가까우면 로봇(반지름 약 0.13 m)이 갈 수 없습니다. 좌표 둘레 3칸 안에 벽이 있으면 `벽 가까움`이라고 알려 주게 바꿔 보세요.
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 10 실습 69 빈칸 힌트
+1. 빈칸 1: 세로 칸 수에도 같은 칸 크기를 곱합니다.
+2. 빈칸 2: 그림의 행은 위에서부터 셉니다. 세로 칸 수가 들어 있는 매개변수입니다.
+3. 빈칸 3: 칸의 가운데는 칸 번호에 얼마를 더한 곳인가요?
+4. 빈칸 4: 칸 값의 최댓값입니다(흰색).
+5. 빈칸 5: 빈 곳을 나누는 기준값 매개변수입니다.
+## 10 실습 70 혼자 만들기 힌트
+1. `sys.argv[2:]`를 float로 바꾼 뒤 `zip(nums[0::2], nums[1::2])`로 (x, y) 짝을 만듭니다.
+2. `map_tools.load_map(yaml)`이 주는 state의 크기(h, w)와 info의 origin, resolution으로 칸을 계산하고, 범위 밖이면 `지도 밖`입니다.
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| Invalid frame ID "map" | SLAM이 아직 안 켜졌거나 라이다·TF를 못 받음. /scan과 odom → base_footprint부터 확인 |
+| 지도가 그려지지 않음 | scan_topic 이름이 다름(수업 로봇 /scan_raw), base_frame·odom_frame 이름이 다름 |
+| 벽이 두 겹, 지도가 휘어짐 | 너무 빠르게 돌았음, 바퀴가 미끄러짐. 천천히 다시 만들기, 처음 자리로 돌아와 루프 닫기 |
+| Map saved successfully가 안 나옴 | SLAM을 먼저 껐음. SLAM이 켜진 채로 저장, map_subscribe_transient_local:=true |
+| 저장한 지도 파일이 안 보임 | 다른 폴더에서 저장함. 지도 폴더로 cd 후 저장, ls -l로 시각 확인 |
+| 새 지도를 저장했는데 Nav2에 옛 지도 | install 폴더의 지도를 엶. colcon build --packages-select 후 md5sum 비교 |
+| 잰 좌표로 보냈는데 엉뚱한 곳으로 감 | 지도를 새로 만들어 좌표가 바뀜. 새 지도로 다시 재기 |
+| pgm을 편집했더니 위치가 어긋남 | 그림을 돌리거나 자르면 yaml origin도 맞춰 바꿔야 함 |
+| colcon build 실패(Target dependency) | 경로에 한글. 영어 경로 작업 공간 |
+
+# 해답과 다음 학습
+## 10 실습 69 해답
+{{file:practice/answers/10_69_fill_answer.py}}
+{{shell:practice/01_slam|py 69_fill_check.py ..\answers\10_69_fill_answer.py}}
+## 10 실습 70 해답
+{{file:practice/answers/10_70_my_goal_check_answer/my_goal_check.py}}
+{{shell:practice/01_slam|py 70_make_it_check.py ..\answers\10_70_my_goal_check_answer\my_goal_check.py}}
+## 예상 질문의 답
+10 실습 62는 없습니다(SLAM이 map을 만듦). 10 실습 63은 약 56×64칸입니다. 10 실습 64는 SLAM 위치가 훨씬 가깝습니다. 10 실습 65는 모름이 되지 않고 빈 곳이 됩니다(free_thresh 0.25). 10 실습 66은 (0, 0)이 왼쪽에서 약 86칸, 위에서 약 110칸이고 네 좌표 모두 빈 곳입니다. 10 실습 67은 돌아간 벽이 여러 겹 보입니다. 10 실습 68은 다릅니다(다시 빌드해야 같아짐).
+## 다음 날 복습하기
+교재를 보지 말고 (1) fake_robot.py의 odom_yaw_bias를 0.03으로 키워 10 실습 63과 64를 다시 하고, SLAM 지도가 여전히 맞는지 확인합니다. (2) drive_path.py의 ROUTE에서 마지막 (0.0, 0.0)을 빼서 처음 자리로 돌아오지 않게 하고 지도를 비교합니다. (3) 저장한 map_study.pgm을 그림 프로그램으로 열어 벽 칸 하나를 지운 뒤 10 실습 65로 칸 수가 바뀌었는지 확인합니다. 막히면 [[쪽:10 SLAM으로 지도 만들고 저장하기]]의 설명을 다시 읽습니다.
+## 48권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음은 10-11 Nav2 목표 위치 이동과 좌표 측정입니다. 수업 11/27, 11/30의 Nav2 시작, 2D Pose Estimate, 목표 위치 보내기(NavigateToPose)와 좌표 수집을 다룹니다. 이 권에서 만든 지도와 좌표 계산을 그대로 씁니다.

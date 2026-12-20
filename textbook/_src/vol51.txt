@@ -1,0 +1,208 @@
+@vol 51
+@dir 51권_카메라인식Color_YOLO_VLLM
+@title Python 학습 51권
+@subtitle 10-13 카메라 인식 Color YOLO VLLM
+@python _pyenv
+@clean practice/01_vision/_out
+@exclude __pycache__ _out yolo_models
+@unit 10-13 = 10 카메라로 물체 찾기 | 색 범위로 찾기(LAB, 마스크, 가장 큰 덩어리)·color_detect 함수(rect와 circle, 가운데 점과 크기)·메시지 패키지와 연습용 color_detect 노드(수업 12/07 set_param 서비스, color_info 토픽, topic hz)·YOLO(80가지 물건, 상자와 확실한 정도, conf, 26n과 11n의 빠르기)·비전 LLM(qwen2.5vl, 글과 그림을 함께 보내기, 상자 좌표를 픽셀로 고치기, 수업 12/03)·세 방법 비교와 집기 기준점·빈칸 채우기와 결과 모으기 프로그램 직접 만들기
+
+이번 권은 **10-13 카메라 인식 Color YOLO VLLM** 한 단원입니다. 수업 12/01에는 로봇 팔 카메라로 색을 골라(set_box, 색 뽑기) 따라가는 automatic_pick을 돌렸고, 12/03에는 빨간색 범위(lab_config.yaml)와 따라가기 P 값(0.0015 → 0.0008), 집기 기준점(화면 픽셀)을 고치고, 비전 모델이 알려 준 상자가 0~1 비율인지 픽셀인지 가려 쓰도록 코드를 고쳤습니다. 12/07에는 물체를 찾는 세 가지 방법, **색(Color)**, 로봇 안에서 도는 **YOLO**, 멀리 있는 **비전 LLM(VLLM)**을 차례로 실행하고 표로 비교했습니다. 이 PC에는 로봇과 카메라가 없고 외부 AI 서비스(API 키)도 쓰지 않으므로, **연습용 카메라 그림**(빨간·파란·초록 큐브, 파란 공, 노란 테두리 띠)을 만들어 같은 순서로 실습합니다. YOLO는 수업과 같은 ultralytics를 이 PC에서, 비전 LLM은 이 PC의 Ollama(qwen2.5vl)로 돌립니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+RGB와 LAB, 색 범위(아래값·위값)와 cv2.inRange, 마스크, 잡음 지우기(열기 연산), 윤곽선(findContours)과 넓이, 가장 큰 덩어리, 모멘트로 가운데 점, 사각형(minAreaRect)과 원(minEnclosingCircle), 수업 color_detect의 set_param 서비스와 color_info 토픽, 메시지(.msg)와 서비스(.srv) 정의, colcon build, ros2 service call, ros2 topic hz, YOLO와 COCO 80가지, 상자(x1, y1, x2, y2)와 확실한 정도(conf), conf 문턱값, 모델 크기와 빠르기(26n, 11n), 비전 LLM과 content 목록(글 + 그림), base64, 상자 좌표의 기준(0~1 비율, 보낸 그림의 픽셀), 겹침 정도(IoU), 집기 기준점과 P, 세 방법의 장단점.
+## 준비 확인
+**필요한 환경** 이 권을 만들며 _pyenv에 **ultralytics 8.4.250**(함께 torch 2.16.0, torchvision 0.29.2, opencv-python 5.1.0.95 등이 설치됨)을 설치하고, YOLO 가중치 yolo26n.pt와 yolo11n.pt(각 약 5.5 MB)를 ultralytics 공개 저장소(GitHub releases)에서 한 번 내려받았습니다. 비전 LLM은 Ollama에 **qwen2.5vl:3b**(약 3.2 GB)를 받았습니다(로그인·키 없음). 여러분은 `py -m pip install ultralytics`, `ollama pull qwen2.5vl:3b`를 하고, 가중치 두 파일을 practice/01_vision/yolo_models 폴더에 둡니다(ZIP에는 넣지 않음, 아래 '모델 준비'). 10 실습 90~91은 WSL Ubuntu-22.04의 ROS 2 Humble을 씁니다.
+**모델 준비** 브라우저로 `https://github.com/ultralytics/assets/releases/download/v8.4.0/yolo26n.pt`와 같은 주소의 `yolo11n.pt`를 내려받아 practice/01_vision/yolo_models에 넣습니다. vision_lib.py는 파일이 없으면 몰래 내려받지 않고 멈춥니다.
+**실행 방법** 10 실습 88~89, 92~97은 Windows에서 01_vision 폴더로 와서 `py 88_scene_mask.py`처럼 실행합니다. 10 실습 90~91은 44권처럼 Ubuntu-22.04 창에서 `source ros_env.sh`를 한 뒤 "$ " 뒤의 명령을 입력합니다. 이 권의 ROS_DOMAIN_ID는 51입니다.
+**네트워크** 설치와 모델을 내려받을 때만 씁니다. vision_lib.py는 `YOLO_OFFLINE=1`을 정해 ultralytics가 사용 기록이나 새 버전 확인을 인터넷으로 보내지 않게 하고, 설정 파일도 yolo_models 폴더 안에 만듭니다. 비전 LLM은 localhost의 Ollama이고, ROS 2는 ROS_LOCALHOST_ONLY=1입니다.
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자와 그림은 이 PC에서 실제로 실행한 결과입니다. 걸린 시간은 PC마다 다르고, 비전 LLM은 temperature 0, seed 42로 물어도 답이 실행마다 조금 달라질 수 있습니다. △ 표시는 이 PC에서 확인하지 못한 내용입니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 10 실습 88~89 | practice/01_vision (연습용 카메라 그림, 색 범위, color_detect 함수) |
+| 10 실습 90~91 | practice/01_vision (study_vision_msgs 패키지, 연습용 color_detect 노드) |
+| 10 실습 92~95 | practice/01_vision (YOLO, conf와 빠르기, 비전 LLM, 세 방법 비교) |
+| 10 실습 96 | practice/01_vision/96_fill_color.py, 확인은 96_fill_check.py |
+| 10 실습 97 | practice/01_vision/my_finder.py를 만들고, 확인은 97_make_it_check.py (설명은 README.md) |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+> 관련 수업 기록: Slack 12/01(automatic_pick, set_box로 색 뽑기, 색 따라가기), 12/03(lab_config.yaml의 red 범위, automatic_pick.py의 linear_pid P 0.0015 → 0.0008, automatic_pick_roi.yaml의 pick_stop_pixel_coordinate, vllm_navigation_transport.py에서 상자가 0~1 비율인지 픽셀인지 가려 쓰기), 12/07(찾는 방법 세 가지, color_detect_node.launch.py와 set_param·color_info·topic hz, qwen2.5vl:7b와 같은 주소 /v1/chat/completions, ultralytics와 yolo_node.py의 display 고치기, yolo_detect.launch.py conf:=0.5, /yolo_node/start와 object_detect, Color·YOLO·VLLM 비교표). 10영역 실습 번호는 50권에 이어 88부터이고 해답 파일은 10_NN_입니다.
+?? 다음은 실행하지 않았습니다(로봇이 필요하거나 외부 서비스·키가 필요함): 로봇 카메라와 수업 color_detect·yolo_node·automatic_pick 노드, rqt_image_view와 VNC 화면, lab_tool로 색 범위 고르기, OpenAI·OpenRouter의 비전 모델(gpt-4o, gpt-4.1, qwen2.5-vl-72b), 수업과 같은 qwen2.5vl:7b(이 PC는 남은 메모리가 적어 3b를 씀), 실제 로봇 팔로 집기. 수업의 /yolo_node/start(std_srvs/srv/Trigger) 서비스는 이 교재의 함수 yolo_detect로 대신했습니다.
+
+# 10 카메라로 물체 찾기
+카메라 그림은 숫자 배열입니다. 640×480 컬러 그림은 480줄 × 640칸 × 3색(R, G, B), 모두 0~255의 정수입니다. "물체를 찾는다"는 이 배열에서 **어디에(좌표) 무엇이(이름) 있는지**를 알아내는 일이고, 로봇은 그 좌표와 집기 기준점의 차이만큼 움직입니다. 수업 12/07은 이 일을 세 가지로 했습니다. **색**은 규칙(범위)만 정하면 되고 아주 빠르지만 색 말고는 모릅니다. **YOLO**는 사진으로 미리 공부한 물건 이름을 알지만 공부하지 않은 것은 못 찾습니다. **비전 LLM**은 말로 무엇이든 물을 수 있지만 느리고 비쌉니다. 이 권은 같은 연습용 그림에서 셋을 차례로 해 보고 비교합니다.
+## 10 실습 88 색 범위로 물체 찾기
+45권 10 실습 41에서 빨간색 범위 하나로 물체를 찾았습니다. 이번에는 연습용 카메라 그림(color_lib.make_scene)을 만들고 빨강, 초록, 파랑, 노랑 네 범위의 마스크를 봅니다. 그림에는 왼쪽이 조금 어두운 조명과 카메라 잡음을 넣었습니다.
+{{file:practice/01_vision/color_lib.py}}
+{{file:practice/01_vision/88_scene_mask.py}}
+## 결과 예상과 실행
+파랑 마스크에는 무엇이 하얗게 나올지, 노랑 마스크의 띠가 끊기는 곳이 있을지 예상합니다.
+{{plot:practice/01_vision/88_scene_mask.py}}
+## 개념과 원리
+**왜 LAB인가** RGB는 밝기와 색이 섞여 있어 그늘진 빨강과 밝은 빨강의 숫자가 크게 다릅니다. LAB는 L(밝기)과 a(초록 ↔ 빨강), b(파랑 ↔ 노랑)를 나누므로, 밝기(L)는 넓게 두고 a·b로 색만 고를 수 있습니다. OpenCV는 a·b를 0~255로 나타내고 128이 회색입니다. 그래서 빨강은 a가 크고(165 이상), 파랑은 b가 작고(105 이하), 노랑은 b가 큽니다(170 이상).
+**마스크와 잡음** `cv2.inRange`는 범위 안은 255(흰색), 밖은 0인 그림을 만듭니다. 잡음 때문에 생기는 작은 흰 점은 열기 연산(`MORPH_OPEN`, 깎았다 다시 불림)으로 지웁니다.
+**한 색에 여러 물체** 파랑 마스크에는 파란 큐브와 파란 공이 함께, 빨강에는 큐브와 작은 공이 함께 나옵니다. 색만으로는 둘을 구별할 수 없습니다. 노란 띠는 공에 가려 끊깁니다.
+?? 수업 12/03은 lab_tool로 로봇 카메라를 보며 red 범위를 고쳤습니다. 실제 조명에서 맞는 범위는 이 교재의 값과 다릅니다.
+**한 가지 바꾸기** color_lib.py의 red 범위 a 아래값 165를 135(수업 원래 값)로 바꿔 빨강 마스크에 노란 띠가 섞이는지 보세요(45권 10 실습 41).
+
+## 10 실습 89 color_detect 함수
+수업 12/07 color_detect 노드는 `{color_name: 'red', detect_type: 'rect'}`처럼 찾을 색과 모양을 받아, 그 색의 덩어리 하나를 color_info로 알려 줍니다. 같은 일을 하는 함수 color_detect(color_lib.py)로 여러 경우를 시험합니다.
+{{file:practice/01_vision/89_color_detect.py}}
+## 결과 예상과 실행
+"blue를 rect로" 찾으면 파란 큐브와 파란 공 중 무엇이 나올지 예상합니다.
+{{run:practice/01_vision/89_color_detect.py}}
+## 개념과 원리
+**가장 큰 덩어리 하나** 함수는 윤곽선 중 넓이가 가장 큰 것 하나만 알려 줍니다. 파란 공(반지름 38, 넓이 약 4500)이 파란 큐브(60×60 = 3600)보다 커서 rect로 물어도 공이 나왔습니다. **detect_type은 무엇을 찾을지가 아니라, 찾은 덩어리를 사각형으로 잴지 원으로 잴지**만 정합니다. 그래서 초록 큐브를 circle로 물으면 큐브를 둘러싼 원(반지름 35)이 나옵니다.
+**알려 주는 값** 가운데 (x, y)는 픽셀 좌표로, 왼쪽 위가 (0, 0)이고 x는 오른쪽, y는 아래로 커집니다. rect는 너비·높이·기울기(angle), circle은 반지름을 채웁니다. 로봇이 집으려면 가운데 점만 있으면 됩니다.
+**빠르기** 그림 한 장을 만들고 두 색을 찾는 데 약 20ms였습니다. 색 찾기는 단순한 계산이라 로봇의 작은 컴퓨터에서도 빠릅니다.
+**한 가지 바꾸기** color_lib.py의 MIN_AREA를 5000으로 바꿔 어떤 색이 결과에서 빠지는지 보세요.
+
+## 10 실습 90 메시지 패키지 만들기
+수업 로봇의 color_detect 노드는 `interfaces/srv/SetColorDetectParam` 서비스를 씁니다. 47권처럼 같은 모양의 연습용 패키지 study_vision_msgs를 만들어 빌드합니다. 메시지 세 개와 서비스 한 개입니다.
+{{file:practice/01_vision/study_vision_msgs/msg/ColorDetect.msg}}
+{{file:practice/01_vision/study_vision_msgs/msg/ColorInfo.msg}}
+{{file:practice/01_vision/study_vision_msgs/msg/ColorsInfo.msg}}
+{{file:practice/01_vision/study_vision_msgs/srv/SetColorDetectParam.srv}}
+{{file:practice/01_vision/study_vision_msgs/CMakeLists.txt}}
+{{file:practice/01_vision/90_build_msgs.py}}
+## 결과 예상과 실행
+`ros2 interface show`가 서비스의 요청과 응답을 어떻게 보여 줄지 예상합니다.
+{{run:practice/01_vision/90_build_msgs.py}}
+## 개념과 원리
+**서비스 정의(.srv)** `---` 위가 요청, 아래가 응답입니다. 요청 `ColorDetect[] data`는 "찾을 색" 메시지의 목록이라 한 번에 여러 색을 정할 수 있습니다. interface show는 목록 안 메시지의 칸(color_name, detect_type)까지 들여 써서 보여 줍니다.
+**왜 패키지를 만드나** ROS 2의 메시지·서비스 타입은 빌드해야 파이썬과 ros2 명령이 압니다. 47권처럼 작업 공간은 영어 경로(~/study_ws)에 두고, 빌드 뒤 `source install/setup.bash`를 해야 보입니다.
+
+## 10 실습 91 연습용 color_detect 노드
+연습용 노드(color_detect_node.py)는 카메라 대신 make_scene 그림을 1초에 15장 만들고(빨간 큐브가 8초마다 좌우로 움직임), 수업 노드와 같은 이름의 서비스와 토픽을 냅니다. 수업 12/07에 입력한 명령을 서비스 타입 이름만 바꿔 차례로 실행합니다.
+{{file:practice/01_vision/color_detect_node.py}}
+{{file:practice/01_vision/91_color_node.py}}
+## 결과 예상과 실행
+set_param을 부르기 전의 color_info에는 무엇이 들어 있을지, 없는 색(purple)을 주면 어떻게 될지 예상합니다.
+{{run:practice/01_vision/91_color_node.py}}
+!! 빨간 큐브가 움직이므로 x 값은 실행할 때마다 다릅니다.
+## 개념과 원리
+**서비스로 정하고 토픽으로 받는다** "무엇을 찾을지"는 가끔 한 번 정하면 되므로 서비스(요청 → 응답)로, "찾은 결과"는 계속 나오므로 토픽(1초에 15번)으로 보냅니다. 노드가 `~/set_param`처럼 ~를 붙이면 이름 앞에 노드 이름이 붙어 /color_detect/set_param이 됩니다. 나머지 /color_detect/get_parameters 등은 모든 노드에 자동으로 생기는 서비스입니다.
+**잘못된 요청** 모르는 색은 success=False와 이유를 돌려주고, 찾던 것은 그대로 둡니다. 수업 노드가 모르는 색을 어떻게 다루는지는 확인하지 못했습니다(△).
+**빠르기** 연습용 노드는 약 15 Hz로, 수업 로봇의 color_info(약 14.7 Hz)와 비슷합니다. 카메라가 1초에 보내는 장수보다 빠를 수는 없습니다.
+?? 수업은 enable_display:=true로 VNC 화면에 결과 그림을 띄웠습니다. 연습용 노드도 /color_detect/image_result를 내지만 이 교재는 창을 띄우지 않았습니다(rqt_image_view로 볼 수 있음).
+
+## 10 실습 92 YOLO로 물체 찾기
+수업 12/07에는 로봇의 yolo_node(ultralytics)를 켜고 /yolo_node/object_detect 토픽을 받았습니다. 같은 ultralytics를 이 PC에서 돌려, ultralytics에 들어 있는 시험 사진(bus.jpg)과 연습용 카메라 그림에서 물체를 찾습니다.
+{{file:practice/01_vision/vision_lib.py}}
+{{file:practice/01_vision/92_yolo.py}}
+## 결과 예상과 실행
+YOLO가 연습용 그림의 큐브를 무엇이라고 할지 예상합니다.
+{{plot:practice/01_vision/92_yolo.py}}
+## 개념과 원리
+**공부한 것만 안다** yolo26n은 COCO라는 사진 모음의 80가지 물건(사람, 버스, 컵, 공 등)으로 공부한 모델입니다. 버스와 사람은 이름·상자·확실한 정도(conf)까지 알려 주지만, 80가지에 "cube"나 "box"가 없으므로 연습용 그림에서는 아무것도 찾지 못했습니다. 수업 비교표의 "큐브 찾기: 못 찾음"과 같습니다. 큐브를 찾게 하려면 큐브 사진을 모아 다시 공부시켜야(학습) 합니다.
+**상자 좌표** YOLO 상자 [x1, y1, x2, y2]는 왼쪽 위와 오른쪽 아래 꼭짓점의 픽셀입니다. 가운데 점은 ((x1 + x2) ÷ 2, (y1 + y2) ÷ 2)입니다.
+?? 수업 12/07에는 yolo_node.py의 `if self.display == 'true':`를 `if str(self.display).lower() == 'true':`로 고쳐야 화면이 떴습니다(launch 인자가 글자 'true'가 아니라 참/거짓 값으로 올 수 있어서). 로봇 코드는 실행하지 못했습니다.
+**한 가지 바꾸기** 92_yolo.py의 "yolo26n"을 "yolo11n"으로 바꿔 상자와 conf가 달라지는지 보세요.
+
+## 10 실습 93 확실한 정도와 모델 빠르기
+수업은 `yolo_detect.launch.py conf:=0.5`로 실행했습니다. conf 문턱값을 바꾸며 bus.jpg에서 찾는 개수를 세고, 두 모델(yolo26n, yolo11n)의 빠르기를 잽니다.
+{{file:practice/01_vision/93_yolo_conf.py}}
+## 결과 예상과 실행
+conf를 0.1로 낮추면 무엇이 더 나올지 예상합니다.
+{{run:practice/01_vision/93_yolo_conf.py}}
+## 개념과 원리
+**conf 문턱값** 모델은 확실한 정도가 낮은 상자도 많이 만듭니다. 문턱값을 낮추면 놓치는 것은 줄지만 엉뚱한 것(정지 표지판, 스케이트보드)이 끼고, 높이면 엉뚱한 것은 없지만 가장자리에 반쯤 보이는 사람을 놓칩니다. 0.5는 그 사이에서 고른 값입니다.
+**빠르기** 이 PC의 CPU에서 640×480 한 장이 약 45~50ms(1초에 약 20장)였습니다. 수업 로봇(작은 컴퓨터)에서는 26n 약 4.5 Hz, 11n 약 4.0 Hz로 색 찾기(14.7 Hz)보다 훨씬 느렸습니다. 같은 모델도 컴퓨터에 따라 몇 배 차이가 납니다. 처음 한 번은 준비 시간이 길어서 빼고 쟀습니다.
+
+## 10 실습 94 비전 LLM에게 말로 묻기
+수업 12/07에는 비전 Qwen(qwen2.5vl:7b)을 텍스트 Qwen과 같은 주소(/v1/chat/completions)로 불렀습니다. 다른 점은 content가 글 하나가 아니라 **글과 그림의 목록**이라는 것입니다. 이 PC의 qwen2.5vl:3b에게 "빨간 큐브"의 상자를 묻습니다. 그림을 그대로 보낸 경우(A)와 모델이 보는 크기(1036×784)로 키워 보낸 경우(B)를 비교하고, 그림 설명도 받아 봅니다.
+{{file:practice/01_vision/94_vlm_box.py}}
+## 결과 예상과 실행
+A와 B 중 어느 상자가 실제 빨간 큐브와 겹칠지 예상합니다.
+{{plot:practice/01_vision/94_vlm_box.py}}
+## 개념과 원리
+**그림을 보내는 법** 그림을 PNG로 바꾼 뒤 base64(바이트 → 글자)로 만들고 `data:image/png;base64,...` 모양의 주소로 content에 넣습니다. 수업에서 쓴 OpenAI 모양과 같아서 주소와 모델 이름만 바꾸면 클라우드 모델에도 그대로 보낼 수 있습니다(△).
+**상자 좌표의 기준** A는 대답한 상자가 실제 큐브와 전혀 겹치지 않았습니다. 이 PC의 qwen2.5vl은 640×480 그림을 약 1036×784로 키워서 보고, 그 크기의 픽셀로 대답하기 때문입니다(교재를 만들며 큐브 위치와 그림 크기를 바꿔 가며 재 봄). B처럼 그 크기로 보내고 받은 상자에 640 ÷ 1036, 480 ÷ 784를 곱해 되돌리면 겹침(IoU)이 0.87로 맞습니다. 수업 12/03에 고친 코드(`if max(box) <= 1.0:` 이면 0~1 비율, 아니면 픽셀)도 같은 문제입니다. **모델마다 상자의 기준이 다르므로**, 새 모델을 쓰면 위치를 아는 물체로 먼저 확인해야 합니다.
+**겹침 정도(IoU)** 겹친 넓이 ÷ 합친 넓이로, 1이면 똑같고 0이면 안 겹칩니다. 상자가 맞았는지 숫자 하나로 볼 수 있습니다.
+**빠르기** 그래픽 카드 없는 이 PC에서 한 번 묻는 데 수십 초가 걸렸습니다. 같은 그림·같은 질문을 다시 물으면 Ollama가 앞부분 계산을 다시 써서 몇 초로 줄기도 합니다. 로봇이 따라가며 움직이는 데는 쓸 수 없고, "어느 것을 집을지" 한 번 정하는 데 씁니다.
+?? 수업의 qwen2.5vl:7b나 gpt-4o가 이 그림에 어떤 상자를 주는지는 확인하지 못했습니다.
+
+## 10 실습 95 세 방법 비교
+빨간 큐브가 왼쪽에 있는 그림에서 "빨간 큐브"와 "초록 큐브"를 세 방법으로 찾고, 가운데 점과 집기 기준점(320, 240, 수업 12/03에 고친 값)의 차이 × P(0.0008)를 봅니다.
+{{file:practice/01_vision/95_compare.py}}
+## 결과 예상과 실행
+세 방법 중 둘 다 찾는 것, 하나도 못 찾는 것, 가장 빠른 것을 예상합니다.
+{{run:practice/01_vision/95_compare.py}}
+## 개념과 원리
+**수업 비교표와 이 PC 결과**
+|@ 3 | 3 | 3 | 3 |
+| 항목 | Color | YOLO | VLLM |
+| 무엇을 찾나 | 색 이름 | 공부한 물건 80가지 | 말로 지정("빨간 큐브") |
+| 준비 | 색 범위 | 사진으로 공부한 모델 | 수업: API 키(요금), 이 PC: 큰 모델(3.2 GB) |
+| 알려 주는 것 | 가운데 점 (x, y) | 이름 + 상자 + 확실한 정도 | 상자(기준을 확인해야 함) |
+| 빠르기(수업 로봇) | 약 14.7 Hz | 26n 약 4.5 Hz, 11n 약 4.0 Hz | 한 번에 몇 초 |
+| 빠르기(이 PC) | 한 장 몇 ms | 한 장 약 50ms | 한 번에 수십 초 |
+| 큐브 찾기 | 찾음 | 못 찾음 | 말로 지정 가능 |
+**P를 곱하는 이유** 차이(픽셀)에 P를 곱한 값만큼 조금씩 움직이고, 다시 보고, 다시 움직입니다. 수업 12/03은 P 0.0015에서 지나쳐 흔들렸기 때문에 0.0008로 줄였습니다. 빠른 색 찾기는 이 반복을 1초에 15번 할 수 있지만, 비전 LLM은 한 번에 수십 초라 반복할 수 없습니다.
+**함께 쓰기** 실제로는 섞어 씁니다. 비전 LLM에게 "빨간 큐브를 빨간 상자에 넣어"를 한 번 묻고(무엇을, 어디로), 그다음 따라가기는 빠른 색 찾기로 합니다. 수업 12/03의 운반 프로그램도 LLM이 pick('red cube')를 정하면 automatic_pick이 색으로 따라갔습니다.
+
+# 10 빈칸을 채워 완성하기
+## 10 실습 96 색 찾기와 상자 좌표 빈칸
+10 실습 88~95에서 쓴 계산을 함수 세 개로 모았습니다. 빈칸 여섯 곳을 채웁니다. ROS·YOLO·Ollama 없이 Windows의 파이썬으로 됩니다.
+{{file:practice/01_vision/96_fill_color.py}}
+01_vision 폴더에서 `py 96_fill_check.py`로 확인합니다. 아직 채우지 않았으면 이렇게 나옵니다.
+{{run:practice/01_vision/96_fill_check.py}}
+|@ 4 | 3 | 3 |
+| 확인 | 나와야 하는 값 | 내 결과 |
+| find_color(빨간 큐브 그림, red 범위) | (320, 240) |  |
+| box_to_pixel([0.25, 0.5, 0.75, 1.0], 640, 480) | [160, 240, 480, 480] |  |
+| move((200, 240)) | (-0.096, 0.0) |  |
+
+# 10 결과 모으기 프로그램을 가리고 만들기
+## 10 실습 97 my_finder.py 만들기
+01_vision 폴더에 my_finder.py를 만드세요. 10 실습 94·95와 vision_lib.py를 보지 않고 씁니다.
+{{file:practice/01_vision/README.md}}
+01_vision 폴더에서 `py 97_make_it_check.py`(다른 곳의 파일은 뒤에 경로)로 확인합니다. 확인 스크립트는 아홉 줄짜리 결과 파일(세 방법, 낮은 conf, 0~1 비율과 1036×784 픽셀, 그림 밖, 모르는 종류, JSON이 아닌 줄, 빈 줄)로 여러분의 프로그램을 실행합니다. 아직 만들지 않았으면 이렇게 나옵니다.
+{{run:practice/01_vision/97_make_it_check.py}}
+## 스스로 확인하기
+1. 확인 스크립트가 여섯 항목 모두 ✔와 "통과"를 출력하나요?
+2. 더 해 보기: 같은 이름(예: red cube)이 여러 방법에서 나오면 가운데 점의 평균을 한 줄로 `같은 것: red cube 2개, 평균 (x, y)`처럼 더 출력해 보세요.
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 10 실습 96 빈칸 힌트
+1. 빈칸 1: RGB를 LAB로 바꾸는 OpenCV 상수 이름의 끝부분입니다.
+2. 빈칸 2: 범위 안은 255, 밖은 0으로 만드는 함수입니다(10 실습 88).
+3. 빈칸 3: 윤곽선의 넓이를 재는 함수입니다.
+4. 빈칸 4: 모멘트에서 넓이에 해당하는 값입니다. 오른쪽의 y 계산을 보세요.
+5. 빈칸 5: 0~1 비율이면 네 값이 모두 이 값 이하입니다.
+6. 빈칸 6: y는 튜플의 두 번째 값입니다.
+## 10 실습 97 혼자 만들기 힌트
+1. 줄 목록은 `[ln for ln in 파일.read_text(encoding="utf-8").splitlines() if ln.strip()]`로 빈 줄을 뺀 뒤 `enumerate(..., 1)`로 셉니다.
+2. 종류마다 "이름"과 "가운데 점"을 돌려주는 함수를 하나 만들고, 버릴 때는 가운데 점 대신 이유 글을 돌려주면 출력이 쉬워집니다.
+3. 가장 가까운 것은 지금까지의 (거리, 글)을 변수에 두고 더 짧으면 바꿉니다.
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| No module named 'ultralytics' | 설치 안 됨. py -m pip install ultralytics |
+| yolo_models\yolo26n.pt 가 없습니다 | 가중치를 받지 않음. 준비 확인의 '모델 준비' |
+| 색 마스크가 비거나 다른 물체가 섞임 | 범위가 조명과 맞지 않음. 픽셀의 LAB 값을 출력해 범위 다시 정하기(45권 10 실습 41) |
+| 원하는 물체 대신 다른 것이 나옴 | 같은 색의 더 큰 덩어리가 있음. 범위를 좁히거나, 관심 영역(ROI)만 보기 |
+| YOLO가 아무것도 못 찾음 | 공부한 80가지가 아님, conf가 너무 높음. 모델 바꾸기(다시 학습), conf 낮춰 보기 |
+| 비전 LLM 상자가 엉뚱한 곳 | 상자의 기준(0~1 비율, 보낸 그림 크기의 픽셀)이 다름. 위치를 아는 물체로 확인 후 되돌리기 |
+| model "qwen2.5vl:3b" not found | 모델을 받지 않음. ollama pull qwen2.5vl:3b |
+| Unknown service type study_vision_msgs/... | 빌드하지 않았거나 source install/setup.bash를 안 함(10 실습 90) |
+| set_param 응답 success=False | 모르는 색·모양. color_lib.LAB_RANGES의 이름과 rect, circle만 |
+
+# 해답과 다음 학습
+## 10 실습 96 해답
+{{file:practice/answers/10_96_fill_answer.py}}
+{{shell:practice/01_vision|py 96_fill_check.py ..\answers\10_96_fill_answer.py}}
+## 10 실습 97 해답
+{{file:practice/answers/10_97_my_finder_answer/my_finder.py}}
+{{shell:practice/01_vision|py 97_make_it_check.py ..\answers\10_97_my_finder_answer\my_finder.py}}
+## 예상 질문의 답
+10 실습 88은 파랑 마스크에 파란 큐브와 파란 공이 함께 나오고, 노란 띠는 공에 가려 끊깁니다. 10 실습 89는 더 큰 파란 공이 나옵니다. 10 실습 91은 set_param 전에는 빈 목록(data: [])이고, purple은 success=False입니다. 10 실습 92는 큐브를 찾지 못합니다(80가지에 없음). 10 실습 93은 conf 0.1에서 엉뚱한 물건이 하나 더 나옵니다. 10 실습 94는 B가 맞습니다. 10 실습 95는 색 찾기가 둘 다 가장 빨리 찾고, YOLO는 둘 다 못 찾고, 비전 LLM은 말로 찾지만 가장 느립니다.
+## 다음 날 복습하기
+교재를 보지 말고 (1) color_lib.py의 make_scene에 노란 큐브를 더하고 yellow 범위로 찾았을 때 테두리 띠와 섞이는지 10 실습 89 방식으로 확인합니다. (2) 91_color_node.py의 set_param을 green circle로 바꿔 color_info를 봅니다. (3) 94_vlm_box.py의 질문을 "blue ball"로 바꿔 B 방식의 상자가 맞는지 IoU로 확인합니다. 막히면 [[쪽:10 카메라로 물체 찾기]]의 설명을 다시 읽습니다.
+## 51권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음은 10-14 LLM 지시로 집기와 운반입니다. 수업 12/01~12/03의 운반 프로그램(말로 지시 → LLM이 pick·place를 정함 → 지도에서 이동 → 카메라로 찾아 집기)을 다룹니다. 이 권의 "찾은 좌표를 같은 기준으로 맞추고 차이만큼 움직이기"와 50권의 "LLM 답을 검사해서 움직이기"를 함께 씁니다.

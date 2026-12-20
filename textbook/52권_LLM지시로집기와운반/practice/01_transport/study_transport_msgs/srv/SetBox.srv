@@ -1,0 +1,8 @@
+# 화면에서 물체를 둘러싼 상자 (픽셀). 수업 interfaces/srv/SetBox와 같은 모양
+int32 x_min
+int32 y_min
+int32 x_max
+int32 y_max
+---
+bool success
+string message

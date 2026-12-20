@@ -1,0 +1,217 @@
+@vol 40
+@dir 40권_FastAPI검증과DB_CRUD_API
+@title Python 학습 40권
+@subtitle 9-6 FastAPI의 경로 요청 응답 검증과 9-7 DB 연결과 CRUD API
+@python _pyenv
+@clean practice/02_db/fs1_boardback/.env
+@exclude .env __pycache__
+@unit 9-6 = 9 FastAPI의 경로와 요청과 응답 | 경로 매개변수와 쿼리 매개변수, Query 검사, 경로 등록 순서(수업 10/20 routes.py의 search)·요청 본문과 Pydantic Field, 422의 detail(schemas.py)·response_model, status_code 201과 204, HTTPException 404·APIRouter의 prefix와 tags, Depends와 yield(get_db), TestClient와 의존성 바꿔 끼우기
+@unit 9-7 = 9 DB 연결과 CRUD API | 연습용 표 study_py_reboard(수업 reboard_maria.sql)·SQLAlchemy engine, 세션, 모델과 ORM 쿼리가 만드는 SQL(database.py, models.py)·CRUD 함수 add, commit, refresh, delete(crud.py)·라우터와 main.py, CORS로 API 완성하고 R1~R5, C, U, D 시험·uvicorn 서버로 켜고 requests로 부르기
+
+37권의 8-7에서 FastAPI로 챗봇 서버를 만들고, 38~39권에서 React 화면을 만들었습니다. 39권의 게시판은 새로 고치면 글이 사라졌습니다. 이번 권은 수업 10/20 오후의 **fs1_boardback**, 곧 글을 **DB에 저장하는 게시판 서버**를 만듭니다. 9-6은 DB 없이 FastAPI가 요청을 받고 검사하고 답하는 규칙을 하나씩 확인합니다(주소의 번호, ?검색어, 보낸 JSON, 돌려줄 모양, 상태 코드). 9-7은 MariaDB의 표를 **SQLAlchemy**(파이썬 객체로 DB를 다루는 ORM)로 읽고 쓰고, 그것을 9-6의 API에 연결합니다. 학습 순서는 앞 권과 같습니다: 문제 보기 → 개념 읽기 → 결과 예상 → 실행해서 비교 → 한 가지 바꾸기 → 예제를 가리고 작성 → 힌트·해답.
+## 이번에 공부하는 범위
+9-6: 경로 매개변수(/reboards/{idx})와 타입 변환, 쿼리 매개변수(?limit=2)와 기본값, Query(ge, le), 경로 등록 순서, 요청 본문(BaseModel), Field(..., min_length, max_length), 422 응답의 detail(loc, msg), 모르는 칸과 깨진 JSON, response_model로 내보낼 칸 고르기, status_code(200, 201, 204, 400, 404, 422, 500), HTTPException, APIRouter(prefix, tags), include_router, 끝의 / 와 307, Depends와 yield, OpenAPI 문서, TestClient, dependency_overrides. 9-7: requirements.txt, .env와 접속 주소(mysql+pymysql://), create_engine, sessionmaker, declarative_base, 모델 클래스와 Column, ORM 쿼리(query, filter, like, order_by, first, all, count)와 SQL, SQLAlchemy 2 모양(select, execute, scalars), CRUD(add, commit, refresh, setattr, delete), from_attributes, get_db, create_all, CORSMiddleware, uvicorn 패키지 경로(fs1_boardback.app.main:app).
+## 준비 확인
+**필요한 환경** 새로 설치한 것은 없습니다. 수업 requirements.txt의 fastapi, uvicorn(37권), SQLAlchemy(13권), pymysql(12권), python-dotenv(30권)가 모두 _pyenv에 있습니다. 판은 FastAPI 0.168.3, SQLAlchemy 2.1.10, PyMySQL 2.2.8, Pydantic 2.14.4입니다. DB는 2권부터 쓴 이 PC의 MariaDB 12.3.2(연습 계정 scott, python_schema)입니다.
+**DB 표** 수업은 reboard라는 표를 만들었습니다. 이 교재는 다른 표를 건드리지 않게 **study_py_reboard**(9-7)와 **study_py_todo**(9 실습 51)라는 연습용 표만 새로 만듭니다. 글쓴이 이름은 수업 자료 대신 역사 인물 이름으로 바꿨습니다.
+**결과 표시 구분** ✔ 표시가 붙은 회색 상자는 이 PC의 Python 3.14.5와 MariaDB로 실제 실행해 붙인 결과입니다. 날짜(regdate)는 실행한 시각이라 여러분과 다릅니다. △ 표시는 이 PC에서 확인하지 못한 내용입니다.
+|@ 2 | 6 |
+| 실습 | 파일 |
+| 9 실습 41~44 | practice/01_api (DB 없이, 파일마다 앱과 시험 코드가 함께 있음) |
+| 9 실습 45~49 | practice/02_db (fs1_boardback이 수업의 서버, 번호 붙은 파일은 확인용) |
+| 9 실습 50 | practice/03_fill/50_fill_api.py, 확인은 50_fill_check.py |
+| 9 실습 51 | practice/04_make/my_todo_api.py를 만들고, 확인은 51_make_it_check.py (설명은 README.md) |
+| 해답 | practice/answers (먼저 직접 시도한 뒤 엽니다) |
+> 관련 수업 기록: Slack 10/13(pj_fast, uvicorn), 10/15(서비스 구성 React ↔ FastAPI), 10/20 오후(ReactFast\pj_fullstack\fs1_boardback, requirements.txt, .env, reboard_maria.sql, main.py부터 routes.py까지, 호출 테스팅). 실습 번호는 39권에 이어 9 실습 41부터입니다.
+?? 다음은 실행하지 않았습니다: 브라우저로 /docs(Swagger UI) 화면 열기(화면의 JavaScript와 CSS를 인터넷 CDN에서 받음, 교재는 같은 정보를 /openapi.json으로 확인), mysql 명령 창의 source 명령(교재는 같은 SQL을 파이썬으로 실행), --host 0.0.0.0으로 다른 컴퓨터에서 접속하기(방화벽 설정이 필요), AWS 배포(RDS, EC2, Amplify).
+
+# 9 FastAPI의 경로와 요청과 응답
+FastAPI 함수의 **매개변수 이름과 타입**이 곧 "요청의 어디에서 무엇을 읽을지"입니다. 주소 틀의 {이름}과 같으면 경로에서, BaseModel 타입이면 본문(JSON)에서, 나머지는 ?쿼리에서 읽습니다. 그리고 읽은 값을 타입대로 바꾸고 검사해서, 안 맞으면 함수를 부르기도 전에 **422**로 돌려보냅니다. 이번 장의 예제는 서버를 켜지 않고 **TestClient**(앱에 바로 요청을 넣어 보는 시험용 클라이언트)로 부릅니다. 결과는 진짜 서버와 같습니다(9 실습 49에서 확인).
+## 9 실습 41 경로 매개변수와 쿼리 매개변수
+수업 routes.py의 R1~R5(전체, 번호, 이름 검색, 제목 검색)를 DB 없이 리스트로 만든 것입니다.
+{{file:practice/01_api/41_path_query.py}}
+## 결과 예상과 실행
+/reboards/abc, /reboards?limit=0, 그리고 등록 순서를 거꾸로 한 앱의 /reboards/search가 각각 어떤 상태 코드일지 예상합니다.
+{{run:practice/01_api/41_path_query.py}}
+## 개념과 원리
+`@app.get("/reboards/{idx}")`의 `{idx}`가 **경로 매개변수**입니다. 함수에 `idx: int`라고 쓰면 주소의 "3"을 정수 3으로 바꿔 넣고, "abc"처럼 바꿀 수 없으면 422(loc가 path.idx)입니다. 주소 틀에 없는 매개변수(limit, desc, name)는 **쿼리 매개변수**로 `?limit=2&desc=false`에서 읽습니다. 기본값을 주면 생략할 수 있고, `Optional[str] = None`이면 없을 때 None입니다. bool은 true, false, 1, 0을 알아듣습니다. `Query(10, ge=1, le=50)`은 "기본값 10, 1 이상 50 이하"라는 검사를 붙입니다.
+FastAPI는 **등록한 순서대로** 주소를 맞춰 봅니다. /reboards/search는 /reboards/{idx}의 틀에도 맞으므로, {idx}를 먼저 등록하면 "search"를 번호로 바꾸려다 422가 납니다. 수업 routes.py에 "먼저 search 라우트를 등록함"이라는 주석이 있던 이유입니다. 고정된 주소를 먼저, {변수}가 있는 주소를 나중에 둡니다. 검색 조건이 하나도 없을 때는 `HTTPException(status_code=400)`으로 "요청이 잘못됨"을 직접 알렸고, 없는 번호는 404입니다.
+> 상태 코드의 첫 자리: 2xx 성공, 3xx 다른 곳으로, 4xx 요청한 쪽의 잘못(400 잘못된 요청, 404 없음, 422 검사 실패), 5xx 서버의 잘못(500).
+
+## 9 실습 42 요청 본문 검사하기
+수업 schemas.py의 ReboardCreate입니다. 표의 칸 길이와 같게 Field로 길이를 제한했습니다.
+{{file:practice/01_api/42_request_body.py}}
+## 결과 예상과 실행
+여덟 가지 본문 가운데 함수까지 들어가는 것(“함수가 받은 것”이 찍힘)이 몇 개일지 예상합니다.
+{{run:practice/01_api/42_request_body.py}}
+## 개념과 원리
+함수 매개변수의 타입이 **BaseModel**이면 FastAPI는 요청 본문의 JSON을 그 모델로 바꿉니다(Pydantic 검사). `Field(...)`의 `...`(Ellipsis)는 "기본값 없음, 꼭 있어야 함"이고, min_length, max_length는 글자 수 검사입니다. 검사에 하나라도 걸리면 함수는 불리지 않고 422와 함께 detail에 **어느 칸(loc)이 왜(msg)** 틀렸는지가 목록으로 옵니다. body.name은 "본문의 name 칸"이라는 뜻입니다. (5)의 숫자 123은 글자로 바꿔 주지 않고 거절했고, (6)의 모르는 칸 hits는 오류 없이 **버려졌습니다**(model_dump에 없음). (8)처럼 JSON 자체가 깨지면 "JSON decode error"입니다.
+수업 schemas.py의 주석처럼, 칸 길이를 DB 표(VARCHAR(20))와 맞춰 두면 너무 긴 이름은 DB까지 가기 전에 422로 막힙니다. 검사가 없으면 DB가 오류를 내서 500(서버 잘못)이 되는데, 실제로는 보낸 쪽의 잘못이므로 422가 맞습니다.
+> 모르는 칸을 422로 막고 싶으면 모델에 `model_config = ConfigDict(extra="forbid")`를 둡니다.
+
+## 9 실습 43 응답 모델과 상태 코드
+수업 schemas.py의 ReboardResponse처럼 "내보낼 모양"을 따로 정합니다. 저장된 줄에는 밖에 보이면 안 되는 칸(password, ip)을 일부러 넣었습니다.
+{{file:practice/01_api/43_response.py}}
+## 결과 예상과 실행
+/raw/1과 /reboards/1의 차이, DELETE의 응답, /broken의 결과를 예상합니다.
+{{run:practice/01_api/43_response.py}}
+## 개념과 원리
+`response_model=ReboardOut`을 주면 함수가 돌려준 값을 그 모델로 다시 만들어 **모델에 있는 칸만** 내보냅니다. /raw/1은 password와 ip까지 그대로 나갔고 /reboards/1은 빠졌습니다. 그래서 DB에서 꺼낸 줄을 그대로 돌려줘도 안전합니다. datetime은 JSON에서 "2026-10-20T14:30:00" 같은 글자(ISO 8601)가 됩니다. 반대로 약속한 칸이 모자라면(/broken) 응답을 만들 수 없어 500입니다. 이것은 서버 코드의 잘못이라 422가 아닙니다.
+`status_code=201`은 "새로 만들었음"(Created), 204는 "성공했지만 돌려줄 본문 없음"(No Content)입니다. 수업 routes.py는 POST에 기본 200을, DELETE에 `{"result": True}`를 썼습니다. 둘 다 흔한 방식이니 **한 API 안에서 한 가지로 맞추는 것**이 중요합니다. 이 교재의 9-7 서버는 수업과 같게 두고, 9 실습 50과 51에서 201을 씁니다.
+
+## 9 실습 44 APIRouter와 Depends
+수업 routes.py의 `APIRouter(prefix="/reboards")`와 database.py의 get_db 모양입니다.
+{{file:practice/01_api/44_router_depends.py}}
+## 결과 예상과 실행
+(1)에서 세 줄이 찍히는 순서를 예상합니다.
+{{run:practice/01_api/44_router_depends.py}}
+## 개념과 원리
+**APIRouter**는 경로 묶음입니다. prefix를 주면 그 안의 `@router.get("")`은 /reboards, `"/{idx}"`는 /reboards/{idx}가 되고, tags는 문서(/docs)에서 묶어 보여 줄 이름입니다. 경로가 많아지면 파일마다 라우터를 만들고 main.py에서 `app.include_router(...)`로 모읍니다. 끝에 /를 붙인 /reboards/는 등록되지 않아 307(다른 주소로 가라)이 왔습니다. 브라우저와 requests는 따라가지만 POST 본문이 문제가 될 수 있어서, 수업 routes.py는 `""`와 `"/"`를 둘 다 등록했습니다.
+`Depends(get_store)`는 "이 함수를 부르기 전에 get_store()를 불러 그 값을 넣어 달라"는 **의존성**입니다. get_store처럼 yield를 쓰면 yield 앞은 요청 전에, finally는 **응답이 끝난 뒤**에 실행되어(1의 순서), 연결 열기와 닫기를 한곳에 둘 수 있습니다. 9-7의 get_db가 이 모양으로 요청마다 DB 세션을 열고 닫습니다. 시험할 때는 `app.dependency_overrides`로 진짜 DB 대신 가짜 저장소를 끼워 넣을 수 있습니다(4).
+FastAPI는 등록한 경로, 매개변수, 모델로 **OpenAPI 문서**(/openapi.json)를 자동으로 만들고, /docs는 그것을 화면(Swagger UI)으로 보여 줍니다. 수업에서 127.0.0.1/docs로 시험한 화면입니다.
+
+# 9 DB 연결과 CRUD API
+9-6의 API는 리스트에 저장해서 서버를 끄면 사라집니다. 이제 저장소를 MariaDB 표로 바꿉니다. SQL을 글자로 만들어 보내던 12권의 pymysql 대신, **SQLAlchemy ORM**으로 표의 줄을 파이썬 객체처럼 다룹니다. 수업 fs1_boardback의 파일 구조를 그대로 따릅니다.
+{{tree:practice/02_db}}
+|@ 2 | 6 |
+| 파일 | 하는 일 (수업 번호) |
+| requirements.txt | (1) 필요한 패키지 목록 (pip install -r) |
+| .env | (2) DB 접속 정보. 깃에 올리지 않음 |
+| app/__init__.py | (3) app 폴더를 패키지로 (빈 파일) |
+| app/main.py | (4) 앱 만들기, CORS, 라우터 붙이기 |
+| app/database.py | (5) 엔진, 세션, Base, get_db |
+| app/models.py | (6) 표 = 클래스 (ORM 모델) |
+| app/schemas.py | (7) 요청과 응답의 모양 (Pydantic, DTO) |
+| app/crud.py | (8) 표를 읽고 쓰는 함수 |
+| app/routes.py | (9) 주소와 crud 함수 잇기 |
+## 9 실습 45 연습용 표 만들기
+수업은 mysql 창에서 `source reboard_maria.sql`로 표를 만들었습니다. 같은 SQL을 표 이름만 바꿔 study_py_reboard.sql에 두었습니다. 먼저 접속 정보 .env를 예시 파일에서 복사합니다(30권 7 실습 9와 같은 방법).
+{{shell:practice/02_db/fs1_boardback|copy .env.example .env >nul && type .env}}
+{{file:practice/02_db/study_py_reboard.sql}}
+{{file:practice/02_db/45_setup_db.py}}
+## 결과 예상과 실행
+{{run:practice/02_db/45_setup_db.py}}
+## 개념과 원리
+`idx BIGINT AUTO_INCREMENT PRIMARY KEY`는 번호를 DB가 1부터 매기게 하고, `regdate TIMESTAMP DEFAULT CURRENT_TIMESTAMP`는 넣는 순간의 시각을 DB가 채웁니다. 그래서 INSERT에는 name, subject, content만 적었습니다. 이 스크립트는 .env를 `dotenv_values`로 dict로만 읽었고(환경 변수에 넣지 않음), SQL 파일을 ;로 나눠 한 문장씩 실행했습니다. 처음의 `DROP TABLE IF EXISTS study_py_reboard`가 표를 지우고 새로 만들므로 다시 실행하면 처음 19개로 돌아갑니다. 이 줄 때문에 표 이름을 꼭 연습용 이름으로 해야 합니다.
+
+## 9 실습 46 SQLAlchemy로 연결하고 읽기
+{{file:practice/02_db/fs1_boardback/app/database.py}}
+{{file:practice/02_db/fs1_boardback/app/models.py}}
+{{file:practice/02_db/46_orm_basics.py}}
+## 결과 예상과 실행
+(4)의 like 검색에 몇 번 글이 나올지 예상합니다.
+{{run:practice/02_db/46_orm_basics.py}}
+## 개념과 원리
+**engine**은 DB 주소(`mysql+pymysql://사용자:비밀번호@호스트:포트/DB이름`)를 들고 연결을 모아 두는 객체이고, **세션**(SessionLocal())은 "한 번의 작업 단위"입니다. 세션으로 읽고, 바꾸고, commit으로 확정하고, close로 돌려줍니다. 주소를 출력할 때 render_as_string(hide_password=True)로 비밀번호를 가렸습니다.
+**모델**은 `Base`를 상속한 클래스이고 `__tablename__`이 표 이름, `Column`이 칸입니다. `db.query(Reboard).filter(Reboard.name == "이순신")`처럼 파이썬 식을 쓰면 SQLAlchemy가 SELECT 문을 만들어 보내고, 결과의 줄마다 Reboard 객체를 만들어 줍니다(row.name, row.regdate는 datetime). `==`가 True, False가 아니라 WHERE 조건이 되는 것이 ORM의 요령입니다. like('%제목1%')는 제목1, 제목10~19까지 11개였습니다. first()는 없으면 None, all()은 없으면 빈 목록입니다.
+수업 코드는 `db.query(...)` 모양(1.x 방식)이고, SQLAlchemy 2에서 권하는 모양은 (7)의 `select(...)`와 `db.execute(...).scalars()`입니다. 같은 SQL이 만들어지고 둘 다 지금 판에서 동작합니다.
+> 수업 database.py의 `load_dotenv()`는 실행한 위치에 따라 .env를 못 찾을 수 있어서, 교재는 database.py 파일 기준의 경로를 줬습니다. DB_HOST와 DB_PORT에는 기본값을 줬습니다(30권 7 실습 9의 TypeError 이야기).
+
+## 9 실습 47 CRUD 함수
+{{file:practice/02_db/fs1_boardback/app/schemas.py}}
+{{file:practice/02_db/fs1_boardback/app/crud.py}}
+{{file:practice/02_db/47_crud_demo.py}}
+## 결과 예상과 실행
+새 글의 번호가 몇일지, 지운 글을 다시 지우면 무엇이 돌아올지 예상합니다.
+{{run:practice/02_db/47_crud_demo.py}}
+## 개념과 원리
+쓰기는 **객체를 만들어 세션에 add하고 commit**합니다. commit할 때 INSERT가 실행되고, refresh가 DB가 정한 idx와 regdate를 다시 읽어 옵니다(그래서 regdate가 있음). 고치기는 객체를 찾아 속성을 바꾸고 commit하면 세션이 바뀐 칸만 UPDATE합니다(setattr(obj, "name", 값)은 obj.name = 값과 같음). 지우기는 db.delete(obj)와 commit입니다. 찾지 못하면 crud 함수는 None이나 False를 돌려주고, 404로 바꾸는 일은 routes.py가 합니다. **DB 일과 HTTP 일을 나누는** 구조입니다.
+`ReboardCreate(**...)`의 `model_dump()`는 Pydantic 객체를 dict로, `models.Reboard(**dict)`는 그 dict로 ORM 객체를 만듭니다. 응답 모델의 `from_attributes=True`는 반대로 ORM 객체의 속성에서 칸을 읽어 응답을 만들게 합니다. 지운 20번은 다시 쓰이지 않습니다(AUTO_INCREMENT는 계속 올라감). 그래서 9 실습 48의 새 글은 21번입니다.
+
+## 9 실습 48 API로 묶고 시험하기
+{{file:practice/02_db/fs1_boardback/app/routes.py}}
+{{file:practice/02_db/fs1_boardback/app/main.py}}
+수업의 "호출 테스팅" 순서(R1~R5, C, U, D)를 TestClient로 차례로 부릅니다.
+{{file:practice/02_db/48_api_test.py}}
+## 결과 예상과 실행
+{{run:practice/02_db/48_api_test.py}}
+## 개념과 원리
+routes.py의 함수들은 `db: Session = Depends(database.get_db)`로 요청마다 세션을 받고(9 실습 44), crud 함수를 부르고, 결과를 `response_model`(9 실습 43)로 내보냅니다. 응답의 idx, name...은 ORM 객체에서 from_attributes로 읽은 것입니다. main.py는 앱을 만들고, CORS를 켜고, 라우터를 붙입니다. 맨 위의 `Base.metadata.create_all(bind=engine)`은 모델에 적은 표가 **없을 때만** 만듭니다(있는 표의 칸을 바꾸지는 않음). 그래서 수업은 SQL로 표를 먼저 만들었고, 칸을 바꿀 때는 마이그레이션 도구(Alembic, 18권의 Django migrate와 같은 역할)를 씁니다.
+수업 폴더 구조에서 서버는 fs1_boardback의 **바깥**(pj_fullstack, 교재는 02_db)에서 `uvicorn fs1_boardback.app.main:app`으로 켭니다. app 안의 파일들이 `from . import crud`처럼 **상대 import**를 쓰므로, 패키지 경로(점으로 이은 이름)로 불러야 하기 때문입니다. 확인용 스크립트들이 sys.path에 02_db 폴더를 넣은 것도 같은 이유입니다.
+
+## 9 실습 49 uvicorn 서버로 켜고 부르기
+마지막으로 진짜 서버를 켜고(127.0.0.1:8000) requests로 부릅니다. 37권의 server_lib와 같은 도우미가 켜고 끕니다.
+{{file:practice/02_db/49_run_server.py}}
+## 결과 예상과 실행
+React 개발 서버(http://localhost:5173)에서 보낸 것처럼 Origin 헤더를 붙인 사전 확인 요청에, 서버가 어떤 출처를 허락할지 예상합니다.
+{{run:practice/02_db/49_run_server.py}}
+## 개념과 원리
+여러분은 02_db 폴더의 터미널에서 `python -m uvicorn fs1_boardback.app.main:app --port 8000`으로 켜고 http://127.0.0.1:8000/docs 를 엽니다. 한글 검색어는 주소에 넣을 때 %EC%9D%B4...처럼 바뀝니다(URL 인코딩, 수업 Slack에 남은 주소 모양). requests와 브라우저가 알아서 바꿔 줍니다.
+`allow_origins=["*"]`는 어느 출처의 페이지든 응답을 읽게 허락합니다. allow_credentials=True와 함께 쓰면 "*" 대신 요청한 출처(http://localhost:5173)를 그대로 돌려줍니다. 38권 9 실습 16에서 본 CORS의 서버 쪽 설정이고, 다음 권에서 React 화면(fs2_boardfront)이 이 서버를 부를 수 있는 이유입니다. 연습용이 아닌 서비스에서는 허락할 출처를 정확히 적습니다.
+> `--host 0.0.0.0 --port 8080`(수업의 응용값)은 이 PC의 모든 네트워크 주소로 받겠다는 뜻이라, 같은 망의 다른 컴퓨터가 http://이PC주소:8080 으로 들어올 수 있습니다. 방화벽이 허락해야 하고, 보안상 연습이 끝나면 끕니다(△ 교재는 127.0.0.1에서만 켬).
+
+# 9 메모 API 빈칸을 완성하기
+## 9 실습 50 메모 API
+"빈칸" 표시가 있는 네 곳을 고쳐, 확인 스크립트가 모두 O가 되게 하세요. DB 없이 9-6의 규칙만 씁니다.
+{{file:practice/03_fill/50_fill_api.py}}
+## 처음 상태로 실행하면
+{{file:practice/03_fill/50_fill_check.py}}
+{{run:practice/03_fill/50_fill_check.py}}
+## 완성 조건
+|@ 3 | 4 | 3 |
+| 요청 | 나와야 하는 결과 | 내 결과 |
+| GET /memos/1, /memos/99, /memos/abc | 200, 404, 422 |  |
+| POST 바른 본문, 빈 제목, 11글자 제목 | 201(id 2), 422, 422 |  |
+막히면 [[쪽:힌트와 오류 해결]], 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 9 할 일 API를 가리고 만들기
+## 9 실습 51 my_todo_api.py 만들기
+04_make 폴더에 my_todo_api.py를 만들어, MariaDB의 study_py_todo 표에 할 일을 저장하는 API를 한 파일로 만드세요. 9-7을 보지 않고 씁니다.
+|@ 3 | 7 |
+| 만들 것 | 조건 |
+| 모델 Todo | 표 study_py_todo. id(자동 증가 기본 키), title(30자, 비면 안 됨), done(참거짓, 기본 False) |
+| POST /todos | 201과 만든 할 일. 빈 제목, 31자 제목은 422 |
+| GET /todos | id 순서. ?done=true 또는 false로 거르기 |
+| GET, PUT, DELETE /todos/{id} | 하나 보기, 바꾸기, 지우기({"result": true}). 없으면 404 |
+모듈에는 app, Base, engine이라는 이름이 있어야 합니다. DB 접속은 02_db/fs1_boardback/.env를 같이 씁니다. 자세한 조건은 practice/04_make/README.md에 있습니다. 04_make 폴더에서 `python 51_make_it_check.py`(다른 곳의 파일은 뒤에 경로)로 확인합니다. 확인 스크립트는 표 이름이 study_py_todo 하나일 때만, 그 표를 지우고 새로 만든 뒤 시험합니다. 아직 만들지 않았으면 이렇게 나옵니다.
+{{file:practice/04_make/51_make_it_check.py}}
+{{run:practice/04_make/51_make_it_check.py}}
+## 스스로 확인하기
+1. 확인 스크립트가 열두 항목 모두 O와 "성공"을 출력하나요?
+2. `python -m uvicorn my_todo_api:app --port 8000`으로 켜고 http://127.0.0.1:8000/docs 에서 Try it out으로 직접 불러 봅니다.
+3. 더 해 보기: GET /todos/search?keyword=복습 으로 제목에 그 글자가 든 할 일을 찾는 경로를 더합니다. 어디에 등록해야 하는지(9 실습 41)도 생각합니다.
+**기록** 막힌 곳과 해결 방법을 적어 두세요. 해답은 [[쪽:해답과 다음 학습]]에 있습니다.
+
+# 힌트와 오류 해결
+## 9 실습 50 빈칸 힌트
+1. 빈칸 1: 최소 글자 수는 Field의 min_length입니다.
+2. 빈칸 2: 경로 매개변수의 타입을 int로 쓰면 "1"이 1로 바뀌고, "abc"는 422가 됩니다. MEMOS의 키는 정수입니다.
+3. 빈칸 3: None을 돌려주면 200에 null 본문입니다. `raise HTTPException(status_code=404, detail=...)`로 멈춥니다.
+4. 빈칸 4: 데코레이터에 `status_code=201`을 줍니다.
+## 9 실습 51 혼자 만들기 힌트
+1. 9 실습 46의 database.py와 models.py를 한 파일에 줄여 씁니다: create_engine, sessionmaker, declarative_base, class Todo(Base). Boolean 칸은 `Column(Boolean, default=False)`.
+2. 받을 모양(TodoIn: title, done=False)과 내보낼 모양(TodoOut: 거기에 id, from_attributes=True)을 나눕니다. 없는 번호는 `db.get(Todo, id)`가 None이면 404입니다.
+## 자주 만나는 문제
+|@ 4 | 6 |
+| 증상 | 원인과 해결 |
+| 422 Unprocessable Entity | 보낸 값이 모델과 다름. 응답 detail의 loc(어느 칸)와 msg(이유)를 읽음 |
+| /reboards/search가 422 | {idx} 경로를 먼저 등록함. 고정 경로를 위로 |
+| 500 Internal Server Error | 서버 코드 잘못. uvicorn을 켠 터미널의 Traceback을 봄 (응답 모델 칸 모자람, DB 오류 등) |
+| Access denied for user | .env의 DB_USER, DB_PASS가 틀림. .env를 만들었는지도 확인 |
+| Can't connect to MySQL server | MariaDB가 꺼짐. 서비스 확인(7권) |
+| Table doesn't exist | 표를 먼저 만듦(9 실습 45) 또는 create_all |
+| ImportError: attempted relative import with no known parent package | app 안의 파일을 직접 실행함. 02_db에서 uvicorn fs1_boardback.app.main:app |
+| ModuleNotFoundError: No module named 'fs1_boardback' | uvicorn을 켠 위치가 다름. fs1_boardback의 바깥 폴더에서 켬 |
+| Address already in use (8000) | 이미 켠 서버가 있음. 그 창에서 Ctrl+C 또는 --port 8001 |
+| 응답에 숨길 칸이 보임 | response_model을 주지 않음 |
+| 고쳤는데 DB에 그대로 | commit을 빠뜨림 |
+
+# 해답과 다음 학습
+## 9 실습 50 해답
+{{file:practice/answers/09_50_fill_answer.py}}
+{{shell:practice/03_fill|py 50_fill_check.py ..\answers\09_50_fill_answer.py}}
+## 9 실습 51 해답
+{{file:practice/answers/09_51_todo_answer/my_todo_api.py}}
+{{shell:practice/04_make|py 51_make_it_check.py ..\answers\09_51_todo_answer\my_todo_api.py}}
+## 예상 질문의 답
+9 실습 41의 /reboards/abc와 /reboards?limit=0은 422, 거꾸로 등록한 앱의 search도 422입니다. 9 실습 42는 (1)과 (6) 두 개만 함수까지 들어갑니다. 9 실습 43의 /raw/1만 password가 보이고, DELETE는 204에 본문 0바이트, /broken은 500입니다. 9 실습 44의 순서는 열기, 실행, 닫기입니다. 9 실습 46의 like는 11개(1, 10~19)입니다. 9 실습 47의 새 글은 20번, 다시 지우면 False입니다. 9 실습 49의 허락된 출처는 http://localhost:5173입니다.
+## 다음 날 복습하기
+교재를 보지 말고 (1) DB 없이 책(book) API를 만듭니다: GET /books, GET /books/{id}(없으면 404), POST /books(제목 1~30자, 값 0 이상, 201). TestClient로 각각 한 번씩 부릅니다. (2) 그 저장소를 study_py_book_demo 같은 연습용 표로 바꿉니다. 막히면 [[쪽:9 FastAPI의 경로와 요청과 응답]]과 [[쪽:9 DB 연결과 CRUD API]]의 설명을 다시 읽습니다.
+## 40권 학습 기록
+|@ 4 | 6 |
+| 항목 | 내 기록 |
+| 어려웠던 실습 |  |
+| 결과가 예상과 달랐던 곳 |  |
+| 해결한 방법 |  |
+## 이어서 배울 내용
+다음 41권은 9-8 React와 FastAPI 연결과 9-9 검색, 수정, 삭제를 포함한 게시판(수업 10/20 오후 fs2_boardfront)입니다. 39권의 게시판 화면이 이번 권의 서버를 fetch로 부르게 바꿉니다.

@@ -1,0 +1,27 @@
+# 42권 · 10 실습 2 SSH 접속 설정 파일 (실제로는 C:\Users\<사용자>\.ssh\config)
+# 수업 11/23: VS Code > Remote-SSH > Add New SSH Host > "ssh pi@192.168.1.101" 를 입력하면 이런 내용이 저장됨
+
+# 로봇(라즈베리파이)의 운영 계정
+Host landerpi
+    HostName 192.168.1.101
+    User pi
+    Port 22
+    IdentityFile ~/.ssh/study_landerpi
+    ConnectTimeout 5
+
+# 같은 로봇을 다른 이름으로 (팀마다 IP가 다를 때 Host 이름만 외우면 됨)
+Host team1-robot
+    HostName 192.168.1.102
+    User pi
+
+# 교재 시험용: 이 PC 자신(127.0.0.1)의 22번 포트 (SSH 서버가 없어서 거절됨)
+Host study-refused
+    HostName 127.0.0.1
+    User pi
+    ConnectTimeout 3
+
+# 교재 시험용: 문서 예시용 주소(192.0.2.1, 어디에도 닿지 않음)
+Host study-timeout
+    HostName 192.0.2.1
+    User pi
+    ConnectTimeout 3

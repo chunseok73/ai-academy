@@ -1,0 +1,9 @@
+# 42권 · 10 실습 7 빈칸 채우기: 팀 로봇 접속 설정
+# "____" 다섯 곳을 고치세요. 확인: python 07_fill_check.py
+# 조건: 이름 robot-a 로 192.168.1.120 의 pi 계정에 2222번 포트로, 열쇠 ~/.ssh/study_robot_a 를 써서 접속
+
+____ robot-a
+    ____ 192.168.1.120
+    User ____
+    Port ____
+    ____ ~/.ssh/study_robot_a

@@ -1,0 +1,9 @@
+# 연습용 로봇이 사는 '진짜 경기장' (45권과 같은 수업 11/30 지도, 원래 이름 map_01_hc_nb_cw90.pgm)
+# SLAM은 이 파일을 보지 않음. 연습용 로봇이 라이다 거리를 계산할 때만 씀
+image: arena.pgm
+mode: trinary
+resolution: 0.05
+origin: [-6.610, -8.305, 0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.25

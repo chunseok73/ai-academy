@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>study_slam</name>
+  <version>0.1.0</version>
+  <description>48권 연습용 지도 패키지 (지도 파일만 들어 있음)</description>
+  <maintainer email="learner@example.com">학습자</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,6 +1,6 @@
 // 전체 학습 목차 데이터. 학습화면.html이 읽습니다. 새 권을 만들면 volumes와 단원의 book 항목을 추가합니다.
 window.COURSE = {
- "updated": "2026-12-19",
+ "updated": "2026-12-20",
  "volumes": [
   {
    "id": "01",
@@ -472,6 +472,177 @@ window.COURSE = {
    "units": [
     "9-4",
     "9-5"
+   ]
+  },
+  {
+   "id": "40",
+   "dir": "40권_FastAPI검증과DB_CRUD_API",
+   "pdf": "40권_FastAPI검증과DB_CRUD_API/40권_FastAPI검증과DB_CRUD_API.pdf",
+   "title": "9-6 FastAPI의 경로 요청 응답 검증과 9-7 DB 연결과 CRUD API",
+   "pages": 44,
+   "zip": "40권_FastAPI검증과DB_CRUD_API.zip",
+   "units": [
+    "9-6",
+    "9-7"
+   ]
+  },
+  {
+   "id": "41",
+   "dir": "41권_React와FastAPI게시판",
+   "pdf": "41권_React와FastAPI게시판/41권_React와FastAPI게시판.pdf",
+   "title": "9-8 React와 FastAPI 연결과 9-9 검색 수정 삭제를 포함한 게시판",
+   "pages": 38,
+   "zip": "41권_React와FastAPI게시판.zip",
+   "units": [
+    "9-8",
+    "9-9"
+   ]
+  },
+  {
+   "id": "42",
+   "dir": "42권_AI서비스연결과원격접속",
+   "pdf": "42권_AI서비스연결과원격접속/42권_AI서비스연결과원격접속.pdf",
+   "title": "9-10 AI 기능과 서비스 구조 연결과 10-1 SSH VNC 원격 개발 컨테이너 접속",
+   "pages": 45,
+   "zip": "42권_AI서비스연결과원격접속.zip",
+   "units": [
+    "9-10",
+    "10-1"
+   ]
+  },
+  {
+   "id": "43",
+   "dir": "43권_ROS2노드토픽과발행구독",
+   "pdf": "43권_ROS2노드토픽과발행구독/43권_ROS2노드토픽과발행구독.pdf",
+   "title": "10-2 ROS 2의 노드 토픽 메시지와 10-3 토픽 조회 발행 구독",
+   "pages": 44,
+   "zip": "43권_ROS2노드토픽과발행구독.zip",
+   "units": [
+    "10-2",
+    "10-3"
+   ]
+  },
+  {
+   "id": "44",
+   "dir": "44권_이동명령과서보그리퍼제어",
+   "pdf": "44권_이동명령과서보그리퍼제어/44권_이동명령과서보그리퍼제어.pdf",
+   "title": "10-4 이동 명령과 속도 및 방향과 10-5 서보와 그리퍼 제어",
+   "pages": 46,
+   "zip": "44권_이동명령과서보그리퍼제어.zip",
+   "units": [
+    "10-4",
+    "10-5"
+   ]
+  },
+  {
+   "id": "45",
+   "dir": "45권_라이다카메라와IMU",
+   "pdf": "45권_라이다카메라와IMU/45권_라이다카메라와IMU.pdf",
+   "title": "10-6 라이다의 각도·거리·주기와 10-7 카메라 영상과 IMU 데이터",
+   "pages": 53,
+   "zip": "45권_라이다카메라와IMU.zip",
+   "units": [
+    "10-6",
+    "10-7"
+   ]
+  },
+  {
+   "id": "46",
+   "dir": "46권_마이크와스피커확인",
+   "pdf": "46권_마이크와스피커확인/46권_마이크와스피커확인.pdf",
+   "title": "10-8 마이크와 스피커 확인",
+   "pages": 29,
+   "zip": "46권_마이크와스피커확인.zip",
+   "units": [
+    "10-8"
+   ]
+  },
+  {
+   "id": "47",
+   "dir": "47권_배터리부저LED제어",
+   "pdf": "47권_배터리부저LED제어/47권_배터리부저LED제어.pdf",
+   "title": "10-9 배터리, 부저, LED, RGB 제어",
+   "pages": 32,
+   "zip": "47권_배터리부저LED제어.zip",
+   "units": [
+    "10-9"
+   ]
+  },
+  {
+   "id": "48",
+   "dir": "48권_SLAM지도만들기와저장",
+   "pdf": "48권_SLAM지도만들기와저장/48권_SLAM지도만들기와저장.pdf",
+   "title": "10-10 SLAM으로 지도 만들고 저장하기",
+   "pages": 41,
+   "zip": "48권_SLAM지도만들기와저장.zip",
+   "units": [
+    "10-10"
+   ]
+  },
+  {
+   "id": "49",
+   "dir": "49권_Nav2목표이동과좌표측정",
+   "pdf": "49권_Nav2목표이동과좌표측정/49권_Nav2목표이동과좌표측정.pdf",
+   "title": "10-11 Nav2 목표 위치 이동과 좌표 측정",
+   "pages": 43,
+   "zip": "49권_Nav2목표이동과좌표측정.zip",
+   "units": [
+    "10-11"
+   ]
+  },
+  {
+   "id": "50",
+   "dir": "50권_음성웨이크업과명령해석",
+   "pdf": "50권_음성웨이크업과명령해석/50권_음성웨이크업과명령해석.pdf",
+   "title": "10-12 음성 AI 웨이크업 ASR TTS 명령 해석",
+   "pages": 43,
+   "zip": "50권_음성웨이크업과명령해석.zip",
+   "units": [
+    "10-12"
+   ]
+  },
+  {
+   "id": "51",
+   "dir": "51권_카메라인식Color_YOLO_VLLM",
+   "pdf": "51권_카메라인식Color_YOLO_VLLM/51권_카메라인식Color_YOLO_VLLM.pdf",
+   "title": "10-13 카메라 인식 Color YOLO VLLM",
+   "pages": 37,
+   "zip": "51권_카메라인식Color_YOLO_VLLM.zip",
+   "units": [
+    "10-13"
+   ]
+  },
+  {
+   "id": "52",
+   "dir": "52권_LLM지시로집기와운반",
+   "pdf": "52권_LLM지시로집기와운반/52권_LLM지시로집기와운반.pdf",
+   "title": "10-14 LLM 지시로 집기와 운반",
+   "pages": 57,
+   "zip": "52권_LLM지시로집기와운반.zip",
+   "units": [
+    "10-14"
+   ]
+  },
+  {
+   "id": "53",
+   "dir": "53권_시뮬레이션으로로봇없이연습",
+   "pdf": "53권_시뮬레이션으로로봇없이연습/53권_시뮬레이션으로로봇없이연습.pdf",
+   "title": "10-15 시뮬레이션으로 로봇 없이 연습하기",
+   "pages": 33,
+   "zip": "53권_시뮬레이션으로로봇없이연습.zip",
+   "units": [
+    "10-15"
+   ]
+  },
+  {
+   "id": "54",
+   "dir": "54권_문제정의주제선정과벤치마킹",
+   "pdf": "54권_문제정의주제선정과벤치마킹/54권_문제정의주제선정과벤치마킹.pdf",
+   "title": "11-1 문제 정의, 주제 선정과 벤치마킹",
+   "pages": 29,
+   "zip": "54권_문제정의주제선정과벤치마킹.zip",
+   "units": [
+    "11-1"
    ]
   }
  ],
@@ -1787,6 +1958,16 @@ window.COURSE = {
      "name": "react-router 8.5.5, zustand 5.1.0, Redux Toolkit 2.16.0, react-redux 9.3.1",
      "state": "ok",
      "how": "39권 r02-state 프로젝트의 node_modules에만 npm install(14개 패키지). ZIP에는 넣지 않음"
+    },
+    {
+     "name": "SQLAlchemy 2.1.10, PyMySQL 2.2.8, MariaDB 12.3.2",
+     "state": "ok",
+     "how": "40권은 새로 설치한 것 없음(_pyenv와 이 PC의 MariaDB를 그대로 씀). DB에는 연습용 표 study_py_reboard, study_py_todo만 새로 만들고 다른 표는 건드리지 않음"
+    },
+    {
+     "name": "fs2_boardfront (react 19.3.1, react-router 8.5.5)",
+     "state": "ok",
+     "how": "41권은 내려받은 것 없음. 39권 r02-state의 node_modules를 복사하고 zustand·Redux Toolkit을 npm uninstall --offline으로 뺌. ZIP에는 node_modules·dist를 넣지 않음"
     }
    ],
    "units": [
@@ -1865,14 +2046,24 @@ window.COURSE = {
       "2026-10-13",
       "2026-10-15",
       "2026-10-20"
-     ]
+     ],
+     "book": {
+      "vol": "40",
+      "page": 5,
+      "scope": "경로 매개변수와 쿼리 매개변수, Query 검사, 경로 등록 순서(수업 10/20 routes.py의 search)·요청 본문과 Pydantic Field, 422의 detail(schemas.py)·response_model, status_code 201과 204, HTTPException 404·APIRouter의 prefix와 tags, Depends와 yield(get_db), TestClient와 의존성 바꿔 끼우기"
+     }
     },
     {
      "id": "9-7",
      "title": "DB 연결과 CRUD API",
      "slack": [
       "2026-10-20"
-     ]
+     ],
+     "book": {
+      "vol": "40",
+      "page": 17,
+      "scope": "연습용 표 study_py_reboard(수업 reboard_maria.sql)·SQLAlchemy engine, 세션, 모델과 ORM 쿼리가 만드는 SQL(database.py, models.py)·CRUD 함수 add, commit, refresh, delete(crud.py)·라우터와 main.py, CORS로 API 완성하고 R1~R5, C, U, D 시험·uvicorn 서버로 켜고 requests로 부르기"
+     }
     },
     {
      "id": "9-8",
@@ -1880,21 +2071,36 @@ window.COURSE = {
      "slack": [
       "2026-10-19",
       "2026-10-20"
-     ]
+     ],
+     "book": {
+      "vol": "41",
+      "page": 5,
+      "scope": "두 프로젝트(fs1_boardback, fs2_boardfront)를 나란히 두고 서버 켜기(수업 10/20 오후 pj_fullstack)·fetch를 한곳에 모은 api.js, 응답 객체와 json, 4xx와 꺼진 서버의 오류·useEffect로 목록 받아 오기, 불러오는 중과 오류 화면(List.jsx)·useParams로 글 하나 보기(Content.jsx)·폼 값을 JSON으로 POST하고 목록으로 이동(Write.jsx)"
+     }
     },
     {
      "id": "9-9",
      "title": "검색 수정 삭제를 포함한 게시판",
      "slack": [
       "2026-10-20"
-     ]
+     ],
+     "book": {
+      "vol": "41",
+      "page": 22,
+      "scope": "검색 폼과 주소의 ?name=…, useSearchParams, encodeURIComponent(Search.jsx)·useEffect의 두 번째 인자를 빼면 생기는 반복 요청·원래 값을 채운 수정 폼과 PUT(Update.jsx)·confirm 뒤 DELETE, 없는 글과 없는 주소·서버 기록으로 보는 사전 확인 요청(OPTIONS)"
+     }
     },
     {
      "id": "9-10",
      "title": "AI 기능과 서비스 구조 연결",
      "slack": [
       "2026-10-13"
-     ]
+     ],
+     "book": {
+      "vol": "42",
+      "page": 5,
+      "scope": "화면, 서버, DB, AI 모델의 자리 나누기(수업 10/13 pj_fast의 _engine과 api.py)·AI 엔진 모듈과 mock 모드, 받을 준비 확인(/health)·글 번호만 받는 요약 API와 서버가 정하는 프롬프트, 저장해 두고 다시 쓰기·모델이 꺼지거나 느릴 때 503, AI가 죽어도 게시판은 살아 있게·React 화면에 AI 요약 버튼, 켜진 서버에 연동 시험"
+     }
     }
    ]
   },
@@ -1907,6 +2113,26 @@ window.COURSE = {
      "name": "로봇 접속 SSH/VNC",
      "state": "todo",
      "how": "실제 로봇(LanderPi)이 있을 때만"
+    },
+    {
+     "name": "Windows OpenSSH 클라이언트 9.5p2 (ssh, ssh-keygen)",
+     "state": "ok",
+     "how": "Windows에 들어 있던 것. 42권은 ssh -G(접속 없이 설정 확인), 연습용 열쇠(_work, 빌드 후 지움), 일부러 실패시키기(127.0.0.1, 192.0.2.1)만. docker·SSH 서버는 설치하지 않음"
+    },
+    {
+     "name": "ROS 2 Humble (WSL Ubuntu-22.04)",
+     "state": "ok",
+     "how": "이 PC의 Ubuntu-22.04에 이미 설치되어 있던 것(rclpy 3.3.22, turtlesim 1.4.3). 43권은 turtlesim과 연습용 라이다로 노드·토픽·발행·구독, ROS_DOMAIN_ID=43, ROS_LOCALHOST_ONLY=1(네트워크로 안 나감). 44권은 turtlesim 이동·tf2_echo와 연습용 서보 메시지(colcon build, 한글 경로에서는 빌드 실패라 /tmp 작업 공간, 빌드 후 지움)·연습용 팔 노드. 45권은 연습용 라이다 로봇(수업 11/30 지도 map_01에서 /scan·/odom)·연습용 카메라(cv_bridge, OpenCV 4.5.4)·연습용 IMU, ROS_DOMAIN_ID=45. 47권은 연습용 보드 메시지(study_board_msgs, colcon build)와 연습용 보드 노드(배터리·부저·LED·RGB), ROS_DOMAIN_ID=47. 48권은 이미 있던 slam_toolbox 2.6.10과 nav2_map_server(map_saver_cli, map_server)로 연습용 로봇이 수업 경기장을 돌며 지도 만들기·저장, 지도 패키지 colcon build, ROS_DOMAIN_ID=48. 49권은 이미 있던 nav2_map_server와 nav2_msgs로 연습용 Nav2(/initialpose, /navigate_to_pose 액션)를 만들어 좌표 재기·send_goal·차례로 돌기, ROS_DOMAIN_ID=49(진짜 Nav2 경로 계획기·AMCL은 설치되어 있지 않아 쓰지 않음). 50권은 연습용 운반 노드(/agent_process/result, /tts_node/tts_text), ROS_DOMAIN_ID=50. 51권은 연습용 색 찾기 메시지(study_vision_msgs: SetColorDetectParam 서비스, ColorsInfo 메시지, colcon build)와 연습용 color_detect 노드, ROS_DOMAIN_ID=51. 52권은 연습용 automatic_pick(study_transport_msgs: SetBox 서비스, colcon build)과 운반 노드(Nav2 목표 → 집기 → 놓기), ROS_DOMAIN_ID=52. 53권은 이미 있던 Gazebo(Ignition Fortress 6.18)와 ros_gz_bridge로 메카넘 로봇 세계(arena.sdf)를 화면 없이 켜서 수업 /cmd_vel 명령 시험, ROS_DOMAIN_ID=53, IGN_IP=127.0.0.1·IGN_PARTITION=study53(이 PC 안에서만). ROS 쪽 설치·내려받기 없음"
+    },
+    {
+     "name": "faster-whisper 1.2.1 (이 PC에서 Whisper 음성 인식)",
+     "state": "ok",
+     "how": "50권에서 _pyenv에 설치(함께 av 19.1.0, ctranslate2 4.9.4, tokenizers 1.0.0→0.23.3). Whisper 모델 tiny(약 75 MB)·small(약 460 MB)을 한 번 내려받음(로그인·키 없음, 사용 통계 끔). TTS는 Windows의 Heami 목소리로 WAV 파일만, LLM은 Ollama qwen2.5. 스피커 재생·마이크 녹음과 OpenAI 음성 API는 쓰지 않음(△)"
+    },
+    {
+     "name": "ultralytics 8.4.250 (YOLO)과 Ollama qwen2.5vl:3b (비전 LLM)",
+     "state": "ok",
+     "how": "51권에서 _pyenv에 ultralytics 설치(함께 torch 2.16.0, torchvision 0.29.2, opencv-python 5.1.0.95 등). 가중치 yolo26n.pt·yolo11n.pt(각 약 5.5 MB)를 ultralytics 공개 저장소에서 _src/_models/yolo에 받음(교재 기본은 practice/01_vision/yolo_models, 몰래 내려받지 않음). YOLO_OFFLINE=1로 사용 기록·새 버전 확인 끔, 설정 파일은 모델 폴더 안. Ollama에 qwen2.5vl:3b(약 3.2 GB)를 받음(수업 7b는 메모리가 부족해 △). OpenAI 등 클라우드 비전 모델은 쓰지 않음(△)"
     },
     {
      "name": "M1-Lab 시뮬레이터",
@@ -1922,7 +2148,12 @@ window.COURSE = {
       "2026-11-27",
       "2026-11-30",
       "2026-12-01"
-     ]
+     ],
+     "book": {
+      "vol": "42",
+      "page": 25,
+      "scope": "PC에서 로봇(라즈베리파이)과 그 안의 컨테이너로 들어가는 길(수업 11/23 Remote-SSH, docker exec, Dev Containers)·ssh 명령과 접속 설정 파일(ssh -G로 접속 없이 확인)·비밀번호 대신 쓰는 SSH 열쇠 만들기·접속이 안 될 때의 메시지 세 가지와 포트 확인·docker exec와 wsl 비교, VNC와 DISPLAY(수업 11/24 VNC Viewer)"
+     }
     },
     {
      "id": "10-2",
@@ -1931,7 +2162,12 @@ window.COURSE = {
       "2026-11-24",
       "2026-11-26",
       "2026-12-01"
-     ]
+     ],
+     "book": {
+      "vol": "43",
+      "page": 5,
+      "scope": "왜 ROS 2인가(수업 11/26 한 파일 프로그램과 노드 나누기 비교)·ROS 2 준비와 ros_env.sh·노드와 토픽(talker, listener, ros2 node·topic list, node info)·메시지 형식(ros2 interface show, Twist, LaserScan, 자료형 검사)·통신 세 가지(토픽, 서비스, 액션, 수업 12/01 그림)·ROS_DOMAIN_ID"
+     }
     },
     {
      "id": "10-3",
@@ -1940,7 +2176,12 @@ window.COURSE = {
       "2026-11-24",
       "2026-12-01",
       "2026-12-02"
-     ]
+     ],
+     "book": {
+      "vol": "43",
+      "page": 19,
+      "scope": "수업 11/24 cmd_vel 명령(ros2 topic pub -r -t, 직진 후 정지)을 turtlesim으로·조회 명령(type, echo --field, hz, info -v)과 // 주석 오류·파이썬 발행 노드로 정사각형 그리기·라이다 /scan 구독(수업 nearest)·QoS TRANSIENT_LOCAL(수업 12/02 soo_pose_now)·토픽 이름 바꾸기(--ros-args -r)·빈칸 채우기와 직접 만들기"
+     }
     },
     {
      "id": "10-4",
@@ -1949,7 +2190,12 @@ window.COURSE = {
       "2026-11-24",
       "2026-11-27",
       "2026-12-02"
-     ]
+     ],
+     "book": {
+      "vol": "44",
+      "page": 5,
+      "scope": "속도 × 시간 = 거리와 각도(수업 11/24 이동 명령 15가지를 거북이로)·cmd_vel은 로봇 기준 방향·속도 벡터 목록과 안전 한계(수업 11/26 llm_control_move 시험)·지금 위치와 방향 읽기(수업 11/27 tf2_echo map base_footprint, yaw와 쿼터니언, position_dict)·위치를 보며 목표로 가기(Nav2의 생각)·Nav2 이동 명령 빈칸 채우기"
+     }
     },
     {
      "id": "10-5",
@@ -1958,7 +2204,12 @@ window.COURSE = {
       "2026-11-24",
       "2026-11-26",
       "2026-12-02"
-     ]
+     ],
+     "book": {
+      "vol": "44",
+      "page": 23,
+      "scope": "서보 명령 메시지 만들기(colcon build)·서보 명령 보내기(수업 11/24 ServosPosition, 베이스, 그리퍼, 여러 서보 동시)·서보 값과 각도, 음수 오류(수업 11/26 질문)·도착을 확인하며 동작 순서 만들기(수업 베이스 흔들기, 그리퍼 집기)·고장 방지(범위, 속도 상한, 비상 정지, 처음 자세)·명령 검사 노드 직접 만들기"
+     }
     },
     {
      "id": "10-6",
@@ -1967,7 +2218,12 @@ window.COURSE = {
       "2026-11-24",
       "2026-11-26",
       "2026-11-30"
-     ]
+     ],
+     "book": {
+      "vol": "45",
+      "page": 5,
+      "scope": "라이다 토픽 확인(수업 11/24 hz, info, echo --field)·빔 번호와 각도, 방향별 거리, 못 잰 값(inf, 0.0) 거르기·스캔을 극좌표와 수업 11/30 지도 위에 그리기·주기 10 Hz와 처리가 느릴 때(depth)·앞 거리로 속도를 줄이고 서기·스캔 계산 빈칸 채우기"
+     }
     },
     {
      "id": "10-7",
@@ -1976,7 +2232,12 @@ window.COURSE = {
       "2026-11-24",
       "2026-11-25",
       "2026-12-03"
-     ]
+     ],
+     "book": {
+      "vol": "45",
+      "page": 25,
+      "scope": "카메라 토픽 확인(수업 11/24 hz, 12/03 rgb0/image)과 큰 영상의 QoS·Image 메시지와 numpy(cv_bridge), 깊이 영상(mm)·LAB 색 범위로 물체 찾기(수업 12/03 lab_config 노란 테두리 문제)·IMU 토픽 확인(수업 11/24 /imu)·가속도로 기울기, 자이로로 회전 각도와 쌓이는 오차·기울기 알림 노드 직접 만들기"
+     }
     },
     {
      "id": "10-8",
@@ -1985,7 +2246,12 @@ window.COURSE = {
       "2026-11-24",
       "2026-11-25",
       "2026-11-26"
-     ]
+     ],
+     "book": {
+      "vol": "46",
+      "page": 4,
+      "scope": "장치 목록과 장치 이름(수업 11/24 arecord -l, aplay -l, plughw:2,0, 11/25 .asoundrc)·소리는 숫자(S16_LE, 16000 Hz, WAV 크기, 부저 소리)·소리 크기 재기와 threshold(수업 11/25 check_level)·말이 끝난 것 알기(수업 record_vad)·48 kHz 스피커와 Invalid sample rate(수업 11/26)·웨이크워드 바이트 찾기(수업 11/25 시리얼)·소리 계산 빈칸 채우기와 말 구간 찾기 직접 만들기"
+     }
     },
     {
      "id": "10-9",
@@ -1994,7 +2260,12 @@ window.COURSE = {
       "2026-11-24",
       "2026-11-26",
       "2026-12-03"
-     ]
+     ],
+     "book": {
+      "vol": "47",
+      "page": 4,
+      "scope": "연습용 보드 메시지 빌드(BuzzerState, LedState, RGBState, RGBStates)·보드 토픽과 메시지 확인(수업 11/24 topic list -t, interface show)·배터리 전압 mV를 V로, 평균과 낮은 전압 경고·부저 명령과 학교종 연주(보내는 간격)·RGB 색과 신호등(수업 노랑 명령의 225)·번갈아 깜빡이기와 끝날 때 끄기(finally)·보드 계산 빈칸 채우기와 배터리 상태 표시등 직접 만들기"
+     }
     },
     {
      "id": "10-10",
@@ -2003,7 +2274,12 @@ window.COURSE = {
       "2026-11-27",
       "2026-11-30",
       "2026-12-03"
-     ]
+     ],
+     "book": {
+      "vol": "48",
+      "page": 4,
+      "scope": "SLAM 전에 확인할 것(라이다, odom, TF map·odom·base_footprint·laser_frame)·slam_toolbox로 지도 만들기와 map_saver_cli로 저장(수업 11/27, 11/30 순서)·만든 지도와 진짜 경기장, 바퀴 계산과 SLAM 위치 비교·pgm과 yaml 읽기, map_server가 회색을 읽는 방법·지도 좌표와 칸 번호(수업 1팀이 잰 좌표)·SLAM이 없으면(바퀴 위치로 붙인 지도)·새 지도가 안 열리는 이유(수업 12/03 md5sum, colcon build)·지도 계산 빈칸 채우기와 목표 좌표 점검기 직접 만들기"
+     }
     },
     {
      "id": "10-11",
@@ -2012,7 +2288,12 @@ window.COURSE = {
       "2026-11-27",
       "2026-11-30",
       "2026-12-01"
-     ]
+     ],
+     "book": {
+      "vol": "49",
+      "page": 4,
+      "scope": "Nav2 켜고 준비 확인(map_server, lifecycle, /navigate_to_pose 액션)·2D Pose Estimate(/initialpose)와 map → odom·tf2_echo로 물체 앞 좌표 재기와 수업 기록 틀·send_goal 명령(orientation z, w)과 --feedback, 목표 상태 번호(수업 11/27, 11/30, 12/03)·파이썬 액션 클라이언트로 여러 곳 차례로 가기(수업 12/01 position_dict)·잘 안 될 때(물체 안, 경기장 밖, 취소, 위치 추정이 틀렸을 때)·좌표 계산 빈칸 채우기와 순찰 노드 직접 만들기"
+     }
     },
     {
      "id": "10-12",
@@ -2021,7 +2302,12 @@ window.COURSE = {
       "2026-11-25",
       "2026-11-26",
       "2026-12-03"
-     ]
+     ],
+     "book": {
+      "vol": "50",
+      "page": 4,
+      "scope": "글을 말로(TTS, WAV 파일로 저장)·말을 글로(ASR, Whisper 모델 크기와 힌트, 글자 오류율)·들을 때 말 구간 자르기(수업 SooASR VAD)·한 파일 음성 비서(웨이크워드, 듣기, ASR, LLM, 검사, 움직이기, 대답)·명령 해석 시험(수업 11/26 llm_control_move 시험 문장, LLM이 계산 vs 파이썬이 계산)·LLM 답 검사(JSON 꺼내기, ast, 허용 목록, 범위, eval이 위험한 이유)·귀·뇌·입·다리 나누기(ROS 2 /agent_process/result, 수업 12/03)·음성 명령 계산 빈칸 채우기와 답 검사기 직접 만들기"
+     }
     },
     {
      "id": "10-13",
@@ -2030,7 +2316,12 @@ window.COURSE = {
       "2026-12-01",
       "2026-12-03",
       "2026-12-07"
-     ]
+     ],
+     "book": {
+      "vol": "51",
+      "page": 4,
+      "scope": "색 범위로 찾기(LAB, 마스크, 가장 큰 덩어리)·color_detect 함수(rect와 circle, 가운데 점과 크기)·메시지 패키지와 연습용 color_detect 노드(수업 12/07 set_param 서비스, color_info 토픽, topic hz)·YOLO(80가지 물건, 상자와 확실한 정도, conf, 26n과 11n의 빠르기)·비전 LLM(qwen2.5vl, 글과 그림을 함께 보내기, 상자 좌표를 픽셀로 고치기, 수업 12/03)·세 방법 비교와 집기 기준점·빈칸 채우기와 결과 모으기 프로그램 직접 만들기"
+     }
     },
     {
      "id": "10-14",
@@ -2039,7 +2330,12 @@ window.COURSE = {
       "2026-12-01",
       "2026-12-02",
       "2026-12-03"
-     ]
+     ],
+     "book": {
+      "vol": "52",
+      "page": 4,
+      "scope": "집기 정렬(색 추적, P·d_y·집기 기준점, 수업 12/02·12/03에 고친 값)·집기 부품만 따로(수업 12/01 automatic_pick의 pick·place·set_box 서비스와 action_finish, 빨간 상자가 함께 보일 때)·좌표로 보내 집고 놓기(수업 12/02 soo_pose_now와 /nav_goal, origin 복귀)·LLM 답 모양으로 운반 시키기(수업 12/03 /agent_process/result, 아무데서나와 지도에서, 막히는 답)·고치기 전의 대답 보내기(TypeError로 멈추는 스레드)·운반 LLM 시험(역할 글 두 가지, 수업 문장)·말로 시켜서 운반까지·빈칸 채우기와 계획 검사기 직접 만들기"
+     }
     },
     {
      "id": "10-15",
@@ -2058,7 +2354,12 @@ window.COURSE = {
        "M1-Lab 수업 명령",
        "../../M1-Lab/guide/class-commands.txt"
       ]
-     ]
+     ],
+     "book": {
+      "vol": "53",
+      "page": 4,
+      "scope": "시뮬레이터란(상태와 시간 조각)·수업 11/24 /cmd_vel 명령을 운동학 모형으로(직진 후 정지, 전진하며 좌회전, 옆걸음, 제자리 회전)·시간 조각 dt와 가운데 방향·메카넘 바퀴 네 개의 속도·M1 연습장 엔진을 화면 없이(수업 12/03 /agent_process/result 그대로, 집기 → 운반 → 상자 안)·시뮬레이터가 막는 것과 집기 거리 검사·물리 시뮬레이터 Gazebo(Ignition Fortress)와 ros_gz_bridge·운동학 모형과 Gazebo 비교(명령 사이의 틈, 벽)·미끄러짐과 도착 자리의 흩어짐(수업 11/30 좌표 오차)·빈칸 채우기와 시뮬레이터 자체 시험 직접 만들기"
+     }
     }
    ]
   },
@@ -2080,7 +2381,12 @@ window.COURSE = {
      "slack": [
       "2026-11-26",
       "2026-12-15"
-     ]
+     ],
+     "book": {
+      "vol": "54",
+      "page": 4,
+      "scope": "최종 프로젝트의 기획 순서(수업 12/15: 주제 선정 → 벤치마킹 → 시나리오 → 아키텍처 → DB → 화면 → 로봇 → 기획 발표)·주제 후보(수업 11/26: 물류, 제조, 주방/서빙, 요양보호 도우미, 협동로봇)를 기준과 가중치로 점수 매기기·팀원 의견의 흩어짐과 가중치 민감도·문제 정의 여섯 칸과 막연한 말 검사·기술 검토: 필요한 라이브러리가 이 PC에 있는지 확인·벤치마킹 비교표와 새로 만들 것의 우선순위(M, S, C)·LLM에게 시나리오 초안을 받고 검사하기·일정을 거꾸로 세어 주별 목표 정하기·빈칸 채우기와 팀 투표 집계 프로그램 직접 만들기"
+     }
     },
     {
      "id": "11-2",

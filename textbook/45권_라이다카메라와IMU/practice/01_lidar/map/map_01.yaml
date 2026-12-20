@@ -1,0 +1,8 @@
+# 수업 11/30에 받은 지도 (원래 이름 map_01_hc_nb_cw90.pgm). 칸 하나 0.05 m, 왼쪽 아래 모서리가 origin
+image: map_01.pgm
+mode: trinary
+resolution: 0.05
+origin: [-6.610, -8.305, 0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.25
